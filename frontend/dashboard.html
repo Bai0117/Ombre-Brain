@@ -1477,7 +1477,7 @@
   @keyframes seasonSnowFall { to { top:105vh; } }
   @keyframes seasonSnowSway { from { margin-left:-14px; } to { margin-left:14px; } }
   .notes-month-row { display:flex; align-items:center; justify-content:center; gap:6px; }
-  .notes-month-deco { height:42px; width:auto; }
+  .notes-month-deco { height:52px; width:auto; }
   .notes-month-deco.mirrored { transform:scaleX(-1); }
   .note-glyph { font-size:1.6em; line-height:1; }
   .note-sticker-big .note-glyph { font-size:54px; }
@@ -6946,7 +6946,9 @@ var NOTES_DECO = {
   snowSoft: ['/static/deco-snow-soft-1.png', '/static/deco-snow-soft-2.png', '/static/deco-snow-soft-3.png', '/static/deco-snow-soft-4.png'],
   // 月份标题装饰：月份号 → { left, right }。图放 frontend/stickers/deco-month-<两位月份>-left.png / -right.png
   // 例：12: { left: '/static/deco-month-12-left.png', right: '' }。只给一边就镜像到另一边。
-  months: {}
+  months: {
+    12: { left: '/static/deco-holly.png', right: '/static/deco-snowman.png' }   // 她画的冬青和雪人；圣诞树 deco-tree.png 先存着
+  }
 };
 function _seasonPreview() { try { return /(^|[#&])xmas($|&)/.test(location.hash.slice(1)) || location.hash === '#xmas'; } catch (e) { return false; } }
 window.addEventListener('hashchange', function() { if (_seasonPreview()) startSeasonSnow(); });

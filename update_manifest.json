@@ -12,8 +12,8 @@
     },
     {
       "path": "frontend/dashboard.html",
-      "sha256": "f309ef5b6d02a617f0a0b3bb9b1c8b49fc68109450248dd808991b7157f919e0",
-      "size": 681250
+      "sha256": "274c7d1f20eedb113edd6fe949682f395bc85cd06781397d63e2d530cc9e1d2f",
+      "size": 681397
     },
     {
       "path": "frontend/favicon-64.png",
@@ -56,6 +56,11 @@
       "size": 10589
     },
     {
+      "path": "frontend/stickers/deco-holly.png",
+      "sha256": "c0324e41a98196923e3cb624c6a27443353d944d7e7ec33eca6cf75f94ac9f81",
+      "size": 36564
+    },
+    {
       "path": "frontend/stickers/deco-snow-1.png",
       "sha256": "082daa7612227e0db9d98885c72d7df700a3285ef8e460bb0b56d042db785179",
       "size": 52823
@@ -94,6 +99,16 @@
       "path": "frontend/stickers/deco-snow-soft-4.png",
       "sha256": "6e0b8ffca00559fc098894396502f8cabfa91f7a10334bfa0b979b64b25211a4",
       "size": 27382
+    },
+    {
+      "path": "frontend/stickers/deco-snowman.png",
+      "sha256": "8c8886db1ed60c55c33f771fab4b8d49f1003bf1bb95c36435246845d5c74935",
+      "size": 63547
+    },
+    {
+      "path": "frontend/stickers/deco-tree.png",
+      "sha256": "cf67abf5d9ae5edcfa0adfdae89c168c2fdde96b91482edcd38d12346abd48c9",
+      "size": 69690
     },
     {
       "path": "frontend/stickers/sticker-both-10.png",
