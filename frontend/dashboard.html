@@ -6998,7 +6998,7 @@ function startSeasonSnow() {
   var box = document.createElement('div');
   box.id = 'season-snow';
   box.setAttribute('aria-hidden', 'true');
-  var n = window.innerWidth < 600 ? 22 : 36;
+  var n = window.innerWidth < 600 ? 42 : 70;   // 她说不够多
   var flakes = NOTES_DECO.snow || [], soft = NOTES_DECO.snowSoft || [];
   for (var i = 0; i < n; i++) {
     var f = document.createElement('div');
