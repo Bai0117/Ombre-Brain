@@ -12894,6 +12894,15 @@ function stitchRender() {
   if (!d) return;
   var sc = Math.max(1, +_stitchEl('stitch-src-cell').value || 1);
   var cols = Math.ceil(d.width / sc), rows = Math.ceil(d.height / sc), a = d.data, W = d.width;
+  // 太大的保护：格子超过 240 就不画（手机会卡死），成品边长超过 4096 就自动把每针缩小
+  if (cols > 240 || rows > 240) {
+    cv.width = 1; cv.height = 1;
+    _stitchEl('stitch-size').textContent = '这张图有 ' + cols + ' × ' + rows + ' 格，太大了。把「原图一格」改大一点，或者先把图缩小再放进来。';
+    _stitchEl('stitch-save').disabled = true;
+    return;
+  }
+  var maxSide = 4096;
+  if (Math.max(cols, rows) * cell > maxSide) cell = Math.max(4, Math.floor(maxSide / Math.max(cols, rows)));
   var white = _stitchEl('stitch-white').checked, under = _stitchEl('stitch-under').checked;
   var oneColor = document.querySelector('input[name=stitch-color]:checked').value === 'one';
   var thread = _stitchEl('stitch-thread').value;
