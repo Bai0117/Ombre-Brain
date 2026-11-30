@@ -62,9 +62,15 @@ echo "  记忆目录：$DATA_DIR"
 # ---------- 1. 基础工具 ----------
 say "安装基础工具"
 export DEBIAN_FRONTEND=noninteractive
-apt-get update -qq
-apt-get install -y -qq git curl ca-certificates openssl >/dev/null
-ok "git / curl 就绪"
+if command -v git >/dev/null 2>&1 && command -v curl >/dev/null 2>&1 && command -v openssl >/dev/null 2>&1 && [ -d /etc/ssl/certs ]; then
+  # 更新的时候这些早就装好了：不再碰 apt。apt 连软件源慢的时候会一声不响地卡很久（11.30 她更新时就卡在这里）
+  ok "git / curl 已经装好，跳过"
+else
+  # 不加 -qq：连软件源慢的时候能看到卡在哪个地址，不像死机
+  apt-get update
+  apt-get install -y -qq git curl ca-certificates openssl >/dev/null
+  ok "git / curl 就绪"
+fi
 
 # ---------- 2. swap ----------
 MEM_MB=$(awk '/MemTotal/ {print int($2/1024)}' /proc/meminfo)
