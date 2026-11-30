@@ -7024,7 +7024,9 @@ var NOTES_DECO = {
   },
   // 小记外面绕一圈十字绣花边（她画的示意图：外圈雪花、里圈蝴蝶结）：月份号 → { cell }。翻到哪个月绕哪个月的。
   frame: {
-    12: { cell: [1.5, 2.5] }   // 一针多大（手机 / 电脑，像素）
+    // cell 一针多大（手机 / 电脑，像素）；colors 线的颜色（她原图的颜色调淡了）；alpha 整圈透明度；
+    // every 雪花大约隔几格一朵；gap 两圈之间空几格
+    12: { cell: [1.15, 1.8], colors: { y: '#F8EDBE', p: '#FFCCF3' }, alpha: 0.8, every: 62, gap: 1 }
   }
 };
 
@@ -7092,13 +7094,13 @@ var STITCH = {
 // 一圈框按格子算：外圈黄雪花（四个角各一朵，雪花之间一串小山），里圈粉蝴蝶结（四边转过来，小菱形都朝外）。
 // 照她 11.30 画的示意图。花样都是「一条边」的样子：u 沿着边走，v 是离框外沿多深（v=0 在最外面），
 // 绣到上下左右四条边时再转过去。返回 { y: 黄针, p: 粉针 }，每针 [x, y]。
-function _stitchEdgeFlake(L, put) {
+function _stitchEdgeFlake(L, put, every) {
   var S = STITCH.flake, F = S.flake, H = S.hump, fw = F[0].length, hw = H[0].length;
   function rows(R, u0) {
     for (var r = 0; r < R.length; r++) for (var c = 0; c < R[r].length; c++) if (R[r].charAt(c) === 'x') put(u0 + c, r);
   }
   // 雪花大约每 93 格一朵（和她画的一样，两朵之间三座小山），两头总在角上
-  var nf = Math.max(2, Math.round((L - fw) / 93) + 1), pos = [];
+  var nf = Math.max(2, Math.round((L - fw) / (every || 93)) + 1), pos = [];
   for (var i = 0; i < nf; i++) pos.push(Math.round(i * (L - fw) / (nf - 1)));
   for (i = 0; i < nf; i++) rows(F, pos[i]);
   for (i = 0; i + 1 < nf; i++) {
@@ -7124,7 +7126,7 @@ function _stitchEdgeBow(L, put) {
       put(off + j, r);
     }
 }
-function _stitchFrameCells(Wc, Hc) {
+function _stitchFrameCells(Wc, Hc, every, gap) {
   var seen = {}, out = { y: [], p: [] };
   function adder(color, x0, y0, w, h) {
     // 四条边：上(u→x)、下(翻过来)、左(u→y)、右(翻过来)；v=0 都在外沿
@@ -7143,10 +7145,10 @@ function _stitchFrameCells(Wc, Hc) {
   }
   // 外圈：四条边各走一遍，角上的雪花两条边共用（去重）
   var o = adder('y', 0, 0, Wc, Hc);
-  _stitchEdgeFlake(Wc, o[0]); _stitchEdgeFlake(Wc, o[1]);
-  _stitchEdgeFlake(Hc, o[2]); _stitchEdgeFlake(Hc, o[3]);
+  _stitchEdgeFlake(Wc, o[0], every); _stitchEdgeFlake(Wc, o[1], every);
+  _stitchEdgeFlake(Hc, o[2], every); _stitchEdgeFlake(Hc, o[3], every);
   // 里圈：比外圈缩进一朵雪花再空两格；角上留一个 13×13 的小方块，正中一颗小菱形
-  var d = STITCH.flake.flake.length + 2, bw = STITCH.bow.rows.length;
+  var d = STITCH.flake.flake.length + (gap == null ? 2 : gap), bw = STITCH.bow.rows.length;
   var x0 = d, y0 = d, w = Wc - 2 * d, h = Hc - 2 * d;
   if (w > 2 * bw + 21 && h > 2 * bw + 21) {
     var tb = adder('p', x0 + bw + 1, y0, w - 2 * bw - 2, h);
@@ -7175,16 +7177,17 @@ function renderNotesStitchFrame() {
   }
   var Wpx = sec.clientWidth, Hpx = sec.clientHeight;
   var edge = Wpx < 480 ? 5 : 12;                       // 框离卡片边多远
-  var sizes = f.cell || [1.5, 2.5];                     // 一针多大：手机 / 电脑
+  var sizes = f.cell || [1.15, 1.8];                     // 一针多大：手机 / 电脑
   var c = Wpx < 480 ? sizes[0] : sizes[1];
   var Wc = Math.floor((Wpx - 2 * edge) / c), Hc = Math.floor((Hpx - 2 * edge) / c);
   // 花边要占的厚度：雪花 + 空两格 + 蝴蝶结 + 再空几格，正文缩进这么多
-  var depth = (STITCH.flake.flake.length + 2 + STITCH.bow.rows.length + (Wpx < 480 ? 3 : 4)) * c + edge;
+  var gap = f.gap == null ? 2 : f.gap;
+  var depth = (STITCH.flake.flake.length + gap + STITCH.bow.rows.length + (Wpx < 480 ? 4 : 5)) * c + edge;
   sec.style.setProperty('--st-pt', Math.max(26, depth).toFixed(1) + 'px');
   sec.style.setProperty('--st-pb', Math.max(44, depth).toFixed(1) + 'px');
   sec.style.setProperty('--st-px', Math.max(28, depth).toFixed(1) + 'px');
   sec.classList.add('stitched');
-  var key = _notes.month + '|' + Wpx + '|' + Hpx;
+  var key = _notes.month + '|' + Wpx + '|' + Hpx + '|' + JSON.stringify(f);
   if (cv && key === _stitchLast) return;
   _stitchLast = key;
   if (!cv) {
@@ -7202,8 +7205,9 @@ function renderNotesStitchFrame() {
   ctx.setTransform(dpr * c, 0, 0, dpr * c, 0, 0);       // 之后按格子画
   ctx.lineCap = 'round';
   ctx.lineWidth = Math.max(0.19, 0.6 / c);               // 针太小时线别细到看不见（至少 0.6 像素）
-  var cells = _stitchFrameCells(Wc, Hc);
-  [['y', STITCH.flake.color], ['p', STITCH.bow.color]].forEach(function(pair) {
+  var cells = _stitchFrameCells(Wc, Hc, f.every, gap), cols = f.colors || {};
+  ctx.globalAlpha = f.alpha || 1;
+  [['y', cols.y || STITCH.flake.color], ['p', cols.p || STITCH.bow.color]].forEach(function(pair) {
     var list = cells[pair[0]];
     ctx.strokeStyle = pair[1];
     ctx.beginPath();
