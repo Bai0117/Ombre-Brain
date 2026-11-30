@@ -1499,7 +1499,8 @@
   @media (prefers-color-scheme: light) { .nx-scatter-flake { filter:brightness(.74) saturate(2.4); } }
   /* 绕花边的月份，还没到的日子先占着位置（看不见），月初卡片也是一整个月那么高，装饰不会挤到一起 */
   .note-cell.note-cell-future { visibility:hidden; }
-  .nx-globe { width:60%; max-width:340px; right:calc(var(--st-px, 28px) - 6px); bottom:calc(var(--st-pb, 44px) - 14px); }
+  /* 雪球跟着格子走（JS 摆）：右边贴着格子右沿，底边落在格子最后一行附近；她那块板底下有 + 圆钮，不能跟着卡片底边跑到圆钮后面 */
+  .nx-globe { width:60%; max-width:340px; right:calc(var(--st-px, 28px) - 6px); }
   /* 顶栏雪橇：只在十二月（或 #xmas 预览）出现。像素图按倍数放大，不糊 */
   /* 场景自己裁边（overflow:hidden）：雪橇滑出右边时不能把整个网页撑宽（11.30 她说雪橇把网页推走了） */
   .xmas-scene { display:none; position:absolute; left:0; right:0; bottom:calc(var(--px) * -12); height:calc(var(--px) * 54); overflow:hidden;
@@ -1535,40 +1536,28 @@
     .stitched .notes-nav .btn-secondary { padding:4px 3px !important; min-width:0; border:none !important; background:none !important; box-shadow:none !important; font-size:18px; }
     .stitched .notes-month-row { gap:2px; }
     .stitched .notes-month-deco { height:32px; }
-    .stitched #notes-month { font-size:26px !important; }
+    .stitched #notes-month { font-size:24px !important; }
     .stitched .note-cell { font-size:13px; }
   }
   .note-glyph { font-size:1.6em; line-height:1; }
   .note-sticker-big .note-glyph { font-size:54px; }
   .notes-board-toggle { display:flex; justify-content:center; gap:8px; margin:2px 0 14px; }
   .notes-board-toggle .filter-btn { position:relative; padding:6px 20px; }
-  /* 「大章鱼 / 小水母」开关：一条胶囊，底下一颗玻璃泡泡滑来滑去；滑的时候泡泡鼓一下、边上透出一点彩虹（仿 iOS 的液态玻璃） */
-  .notes-board-toggle.seg { display:grid; grid-template-columns:1fr 1fr; width:max-content; margin:2px auto 16px; padding:4px; position:relative;
-    border-radius:999px; background:color-mix(in srgb, var(--text) 7%, transparent);
-    border:0.5px solid color-mix(in srgb, var(--text) 12%, transparent);
-    box-shadow:inset 0 1px 0 rgba(255,255,255,.07), 0 4px 14px rgba(0,0,0,.12);
-    -webkit-backdrop-filter:blur(10px); backdrop-filter:blur(10px); }
-  .notes-board-toggle.seg .seg-btn { position:relative; z-index:1; min-width:84px; padding:8px 18px !important; margin:0 !important;
-    border:none !important; border-radius:999px !important; background:transparent !important; box-shadow:none !important; transform:none !important;
-    font-size:14px !important; font-weight:600; letter-spacing:.04em; color:var(--text-dim) !important; transition:color .3s ease; }
-  .notes-board-toggle.seg .seg-btn.active { color:var(--text) !important; font-weight:700; }
-  .notes-board-toggle.seg .seg-thumb { position:absolute; z-index:0; top:4px; bottom:4px; left:4px; width:calc(50% - 4px); border-radius:999px;
-    background:color-mix(in srgb, var(--text) 11%, transparent);
-    -webkit-backdrop-filter:blur(4px) saturate(1.8); backdrop-filter:blur(4px) saturate(1.8);
-    box-shadow:inset 0 1px 1px rgba(255,255,255,.35), inset 0 -1px 1px rgba(0,0,0,.18), 0 2px 8px rgba(0,0,0,.18);
-    transition:transform .5s cubic-bezier(.3,1.35,.45,1), box-shadow .35s ease, background .35s ease; }
-  .notes-board-toggle.seg[data-on="user"] .seg-thumb { transform:translateX(100%); }
-  .notes-board-toggle.seg.moving .seg-thumb { background:color-mix(in srgb, var(--text) 4%, transparent);
-    box-shadow:inset 3px 0 4px rgba(255,90,170,.45), inset -3px 0 4px rgba(70,170,255,.5), inset 0 2px 3px rgba(255,255,255,.55),
-      inset 0 -2px 3px rgba(120,255,200,.25), 0 6px 18px rgba(0,0,0,.25); }
-  .notes-board-toggle.seg.moving[data-on="ai"] .seg-thumb { transform:scale(1.16, 1.3); }
-  .notes-board-toggle.seg.moving[data-on="user"] .seg-thumb { transform:translateX(100%) scale(1.16, 1.3); }
-  .notes-board-toggle.seg .note-dot { top:4px; right:8px; }
-  /* 年月：和顶上 Bai&Luar 同一套斜体衬线（Cormorant Garamond，自带字体文件），比原来的黑体秀气一点 */
-  #notes-month { font-family:'BaiLuar Title', 'Cormorant Garamond', Didot, Georgia, serif; font-style:italic; font-weight:600;
-    font-size:30px; line-height:1.05; letter-spacing:.01em; }
-  #notes-year { font-family:'BaiLuar Title', 'Cormorant Garamond', Didot, Georgia, serif; font-style:italic; font-weight:600;
-    font-size:15px !important; letter-spacing:.18em; }
+  /* 「L / B」像素字母按钮：没有框，选中的亮起来、微微跳起，没选中的淡一点。字母图她来画，先用占位的 */
+  .notes-board-toggle.px { display:flex; justify-content:center; align-items:flex-end; gap:22px; margin:4px auto 14px; }
+  .notes-board-toggle.px .px-btn { position:relative; padding:4px 6px !important; margin:0 !important; min-width:0 !important; width:auto !important;
+    border:none !important; border-radius:6px !important; background:transparent !important; box-shadow:none !important;
+    opacity:.38; transform:none; transition:opacity .25s ease, transform .3s cubic-bezier(.3,1.6,.5,1) !important; }
+  .notes-board-toggle.px .px-btn img { display:block; height:34px; width:auto; image-rendering:pixelated; image-rendering:crisp-edges; }
+  .notes-board-toggle.px .px-btn.active { opacity:1; transform:translateY(-3px) !important; }
+  .notes-board-toggle.px .px-btn:not(.active):hover { opacity:.65; }
+  .notes-board-toggle.px .note-dot { top:0; right:0; }
+  /* 年月：倾斜的圆体（Nunito ExtraBold Italic，自带字体文件，她说要「倾斜的圆体」） */
+  @font-face { font-family:'BaiLuar Month'; src:url('/static/month-font.woff2') format('woff2'); font-style:italic; font-weight:800; font-display:swap; }
+  #notes-month { font-family:'BaiLuar Month', 'Nunito', 'Varela Round', ui-rounded, system-ui, sans-serif; font-style:italic; font-weight:800;
+    font-size:28px; line-height:1.1; letter-spacing:.01em; }
+  #notes-year { font-family:'BaiLuar Month', 'Nunito', ui-rounded, system-ui, sans-serif; font-style:italic; font-weight:800;
+    font-size:13px !important; letter-spacing:.2em; }
   .notes-board-toggle .note-dot { position:absolute; top:2px; right:6px; width:7px; height:7px; border-radius:50%; background:#e5534b; }
   .notes-write-page { z-index:9001; }
   /* 圆钮在月历框里、格子底下；点开团子圈时原地浮到圈上面，+ 转成 × */
@@ -3200,11 +3189,10 @@ body[data-space="system"] .tabs .tab[data-tab="stitch"] { display:none !importan
         <div id="nx-scatter"></div>
       </div>
       <h3><i data-lucide="notebook-pen" style="width:16px;height:16px;vertical-align:-2px;"></i> 小记</h3>
-      <!-- 两块板一个开关：液态玻璃的小泡泡在「大章鱼」「小水母」之间滑（大章鱼是他的板，小水母是她的） -->
-      <div class="notes-board-toggle seg" data-on="ai" role="tablist">
-        <span class="seg-thumb" aria-hidden="true"></span>
-        <button class="filter-btn seg-btn active" data-whose="ai" role="tab" onclick="notesSwitchBoard('ai')">大章鱼</button>
-        <button class="filter-btn seg-btn" data-whose="user" role="tab" onclick="notesSwitchBoard('user')">小水母</button>
+      <!-- 两块板两个像素字母按钮：L（Luar，大章鱼，他的板）和 B（Bai，小水母，她的板）。选中的亮、跳一下，没选中的淡淡的 -->
+      <div class="notes-board-toggle px" data-on="ai" role="tablist">
+        <button class="filter-btn px-btn active" data-whose="ai" role="tab" aria-label="大章鱼（他的）" title="大章鱼" onclick="notesSwitchBoard('ai')"><img src="/static/deco-board-l.png" alt="L" /></button>
+        <button class="filter-btn px-btn" data-whose="user" role="tab" aria-label="小水母（我的）" title="小水母" onclick="notesSwitchBoard('user')"><img src="/static/deco-board-b.png" alt="B" /></button>
       </div>
       <div id="notes-unseen" style="display:none;font-size:12px;background:var(--surface);border-radius:var(--radius-inner);padding:8px 12px;margin-bottom:12px;"></div>
       <div class="notes-nav" style="display:flex;align-items:center;justify-content:center;gap:14px;margin-bottom:14px;">
@@ -7287,6 +7275,11 @@ function _notesPlaceFlakes() {
   if (!gr.width) return;
   var pl = parseFloat(cs.paddingLeft) || 0, pr = parseFloat(cs.paddingRight) || 0, pt = parseFloat(cs.paddingTop) || 0, pb = parseFloat(cs.paddingBottom) || 0;
   var gx = gr.left - sr.left, gy = gr.top - sr.top;
+  var globe = sec.querySelector('.nx-globe');
+  if (globe) {
+    var gh = globe.offsetWidth || 0;   // 雪球图是正方形
+    globe.style.top = (gy + gr.height - gh * 0.93).toFixed(1) + 'px';
+  }
   NOTES_FLAKES.spots.forEach(function(sp, i) {
     var img = box.children[i], size = Math.max(24, Math.min(96, sp.s * gr.width)), half = size / 2;
     var cx = Math.min(Math.max(gx + (sp.x + (NOTES_FLAKES.dx || 0)) * gr.width, pl + half), sr.width - pr - half);
@@ -7392,13 +7385,9 @@ var _notes = { year: 0, month: 0, notes: [], selected: '', whose: 'ai', unseen: 
 // 当前这块板上的小记（他的 ai / 她的 user）
 function _notesBoard() { return _notes.notes.filter(function(n) { return (n.author || 'ai') === _notes.whose; }); }
 
-var _segMovingTimer = 0;
 function notesSwitchBoard(whose) {
   if (_notes.whose === whose) return;
   _notes.whose = whose;
-  // 玻璃泡泡滑过去的时候鼓一下
-  var seg = document.querySelector('.notes-board-toggle');
-  if (seg) { seg.classList.add('moving'); clearTimeout(_segMovingTimer); _segMovingTimer = setTimeout(function() { seg.classList.remove('moving'); }, 380); }
   closeNoteDay();
   _notesRenderChrome();
   renderNotesMonth();

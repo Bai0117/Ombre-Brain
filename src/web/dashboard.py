@@ -120,6 +120,9 @@ def register(mcp) -> None:
             # 标题 Bai&Luar 用的 Cormorant Garamond 斜体（SIL OFL 1.1，许可证见 title-font-OFL.txt）
             "title-font.woff2": "font/woff2",
             "title-font-OFL.txt": "text/plain; charset=utf-8",
+            # 小记年月用的 Nunito ExtraBold Italic（倾斜的圆体，SIL OFL 1.1，许可证见 month-font-OFL.txt）
+            "month-font.woff2": "font/woff2",
+            "month-font-OFL.txt": "text/plain; charset=utf-8",
         }
         # 小记的团子和装饰图，都放在 frontend/stickers/（格式见 _STICKER_RE）。
         if _STICKER_RE.match(name):
