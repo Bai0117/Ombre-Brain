@@ -1490,7 +1490,7 @@
   .notes-xmas-deco { display:none; position:absolute; inset:0; z-index:-1; pointer-events:none; }
   #notes-view .config-section.stitched .notes-xmas-deco { display:block; }
   .notes-xmas-deco img { position:absolute; display:block; height:auto; }
-  .nx-rose { width:62px; right:calc(var(--st-px, 28px) + 2px); top:calc(var(--st-pt, 26px) + 44px); }   /* 月份标题右边（她画箭头挪过来的） */
+  .nx-rose { width:62px; right:calc(var(--st-px, 28px) + 2px); top:calc(var(--st-pt, 26px) + 2px); }   /* 月份标题右边（她画箭头挪过来的） */
   .nx-scatter-flake { position:absolute; transform:translate(-50%, -50%) rotate(var(--rot, 0deg)); }
   .nx-scatter-flake.pixel { image-rendering:pixelated; image-rendering:crisp-edges; }
   /* 深色底上浅蓝太亮、抢团子的戏：雪花雪球都收一点 */
@@ -3189,7 +3189,6 @@ body[data-space="system"] .tabs .tab[data-tab="stitch"] { display:none !importan
         <img class="nx-globe" src="/static/deco-snow-globe.png" alt="" />
         <div id="nx-scatter"></div>
       </div>
-      <h3><i data-lucide="notebook-pen" style="width:16px;height:16px;vertical-align:-2px;"></i> 小记</h3>
       <!-- 两块板两个像素字母按钮：L（Luar，大章鱼，他的板）和 B（Bai，小水母，她的板）。选中的亮、跳一下，没选中的淡淡的 -->
       <div class="notes-board-toggle px" data-on="ai" role="tablist">
         <!-- 她 11.30 画的像素花体字母：L 是他（Luar，大章鱼的板）在左，B 是她（Bai，小水母的板）在右。画成 svg，颜色跟着深浅色走 -->
