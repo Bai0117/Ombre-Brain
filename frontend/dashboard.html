@@ -1498,25 +1498,32 @@
   /* 绕花边的月份，还没到的日子先占着位置（看不见），月初卡片也是一整个月那么高，装饰不会挤到一起 */
   .note-cell.note-cell-future { visibility:hidden; }
   .nx-globe { width:60%; max-width:340px; right:calc(var(--st-px, 28px) - 6px); bottom:calc(var(--st-pb, 44px) - 14px); }
-  /* 顶栏雪橇：只在十二月（或 #xmas 预览）出现。像素图按整数倍放大，不糊 */
-  .xmas-scene { display:none; position:absolute; left:0; right:0; bottom:0; height:0; pointer-events:none; z-index:2; --px:1.25px; }
+  /* 顶栏雪橇：只在十二月（或 #xmas 预览）出现。像素图按倍数放大，不糊 */
+  .xmas-scene { display:none; position:absolute; left:0; right:0; bottom:0; height:0; pointer-events:none; z-index:2; --px:1.25px; --snow:#C6EAFC; }
   body.xmas-season .xmas-scene { display:block; }
   .xmas-scene img { image-rendering:pixelated; image-rendering:crisp-edges; display:block; }
-  .xmas-ground { position:absolute; left:0; right:0; bottom:calc(var(--px) * -3); height:calc(var(--px) * 6);
-    background:url(/static/deco-snow-ground.png) repeat-x left top / calc(var(--px) * 4) calc(var(--px) * 6);
-    image-rendering:pixelated; image-rendering:crisp-edges; }
-  .xmas-tree { position:absolute; left:58%; bottom:calc(var(--px) * 3); width:calc(var(--px) * 27); height:calc(var(--px) * 34); }
-  .xmas-sleigh { position:absolute; left:0; bottom:calc(var(--px) * 3); width:calc(var(--px) * 42); height:calc(var(--px) * 35);
+  .xmas-sleigh { position:absolute; left:0; bottom:calc(var(--px) * 2); width:calc(var(--px) * 36); height:calc(var(--px) * 28);
     animation:xmasSleighRide 22s linear infinite; }
-  .xmas-sleigh img { width:100%; height:100%; animation:xmasSleighBob .5s steps(2, jump-none) infinite alternate; }
+  .xmas-sleigh img { position:relative; width:100%; height:100%; animation:xmasSleighBob .5s steps(2, jump-none) infinite alternate; }
   /* 从左边外面滑进来，滑出右边，歇一会儿再来 */
-  @keyframes xmasSleighRide { 0% { transform:translateX(calc(var(--px) * -46)); } 70%, 100% { transform:translateX(100vw); } }
+  @keyframes xmasSleighRide { 0% { transform:translateX(calc(var(--px) * -44)); } 70%, 100% { transform:translateX(100vw); } }
   @keyframes xmasSleighBob { from { transform:translateY(0); } to { transform:translateY(calc(var(--px) * -1)); } }
+  /* 雪橇周围的像素小雪：一格的小点和五格的小十字，从雪橇上头飘下来，往后（左）落一点，跟着雪橇走 */
+  .xmas-flake { position:absolute; top:calc(var(--px) * -10); width:var(--px); height:var(--px); background:var(--snow);
+    opacity:0; animation:xmasPixelSnow var(--dur, 2s) steps(14) var(--delay, 0s) infinite; }
+  .xmas-flake.plus { box-shadow:var(--px) 0 0 var(--snow), calc(var(--px) * -1) 0 0 var(--snow), 0 var(--px) 0 var(--snow), 0 calc(var(--px) * -1) 0 var(--snow); }
+  @keyframes xmasPixelSnow {
+    0% { opacity:0; transform:translate(0, 0); }
+    15% { opacity:1; }
+    80% { opacity:1; }
+    100% { opacity:0; transform:translate(calc(var(--px) * var(--drift, -8)), calc(var(--px) * var(--fall, 34))); }
+  }
   @media (min-width: 700px) { .xmas-scene { --px:1.75px; } }
-  /* 手机开了「减少动态效果」：雪橇停在树旁边不动 */
+  /* 手机开了「减少动态效果」：雪橇停在顶栏中间不动，小雪不下 */
   @media (prefers-reduced-motion: reduce) {
-    .xmas-sleigh { animation:none; left:calc(58% - var(--px) * 50); }
+    .xmas-sleigh { animation:none; left:calc(58% - var(--px) * 36); }
     .xmas-sleigh img { animation:none; }
+    .xmas-flake { display:none; }
   }
   /* 绕了花边以后里面窄了：手机上翻月按钮、冬青雪人收小一点，不顶到花边上 */
   @media (max-width: 520px) {
@@ -2720,11 +2727,9 @@ body[data-space="system"] .tabs .tab[data-tab="stitch"] { display:none !importan
     <img class="ob-logo" src="/static/icon.svg" alt="OB" />
     <span class="ob-title">Bai&amp;Luar</span><span class="version-badge" id="version-badge"></span>
   </h1>
-  <!-- 十二月：顶栏底下一条雪地，她画的像素圣诞树站着，小雪橇载着礼物从左滑到右 -->
+  <!-- 十二月：小雪橇载着礼物从左滑到右，周围飘着像素小雪（雪地和树 11.30 她说不要了，图还留着） -->
   <div id="xmas-scene" class="xmas-scene" aria-hidden="true">
-    <div class="xmas-ground"></div>
-    <img class="xmas-tree" src="/static/deco-pixel-tree.png" alt="" />
-    <div class="xmas-sleigh"><img src="/static/deco-sleigh.png" alt="" /></div>
+    <div class="xmas-sleigh" id="xmas-sleigh"><img src="/static/deco-sleigh.png" alt="" /></div>
   </div>
   <div class="header-meta">
     <!-- 记忆归属徽标：多人共用一套 OB 时（owner_count>=2）显示「这份记忆是谁的」，单人隐藏。
@@ -7211,34 +7216,44 @@ function _stitchFrameCells(Wc, Hc, every, gap) {
   return out;
 }
 
-// 十二月小记格子底下随手撒几片八角雪花（她画的，像素版和十字绣版两种），大小、角度、位置都随机；
-// 每次打开后台撒一次，之后不再动。避开右下的雪球和彼此，别挤成一堆。
-var NOTES_SCATTER = { n: 7, pixel: '/static/deco-flake-pixel.png', stitch: '/static/deco-flake-star.png', pixelShare: 0.6 };
-function _notesScatterFlakes() {
-  var box = document.getElementById('nx-scatter');
-  if (!box || box.childElementCount) return;
-  var pts = [], tries = 0;
-  while (pts.length < NOTES_SCATTER.n && tries++ < 400) {
-    var x = Math.random(), y = Math.random();
-    if (x > 0.42 && y > 0.5) continue;                       // 雪球那块
-    var ok = pts.every(function(p) { var dx = p[0] - x, dy = (p[1] - y) * 1.3; return dx * dx + dy * dy > 0.06; });
-    if (ok) pts.push([x, y]);
+// 十二月小记格子底下的八角雪花：照她 11.30 的参考图摆（不随机了）。
+// 位置和大小都按月历格子那一块的宽度算：x、y 是雪花中心离格子左上角多远（几个「格子区宽度」），s 是大小，r 是转多少度。
+// 右下是雪球，那块不放；离花边也留着距离（夹在卡片里面的留白里）。
+var NOTES_FLAKES = {
+  pixel: '/static/deco-flake-pixel.png', stitch: '/static/deco-flake-star.png',
+  spots: [
+    { x: 0.73, y: 0.07, s: 0.19, r: 10 },
+    { x: 0.19, y: 0.21, s: 0.16, r: 0 },
+    { x: 0.48, y: 0.17, s: 0.11, r: 22 },
+    { x: 0.46, y: 0.38, s: 0.17, r: 15 },
+    { x: 0.81, y: 0.42, s: 0.14, r: 28 },
+    { x: 0.07, y: 0.62, s: 0.14, r: 6 }
+  ]
+};
+function _notesPlaceFlakes() {
+  var box = document.getElementById('nx-scatter'), sec = document.querySelector('#notes-view .config-section'), grid = document.getElementById('notes-grid');
+  if (!box || !sec || !grid || !sec.classList.contains('stitched')) return;
+  if (box.childElementCount !== NOTES_FLAKES.spots.length) {
+    box.innerHTML = '';
+    NOTES_FLAKES.spots.forEach(function() {
+      var img = document.createElement('img');
+      img.src = NOTES_FLAKES.pixel; img.alt = ''; img.className = 'nx-scatter-flake pixel';
+      box.appendChild(img);
+    });
   }
-  pts.forEach(function(p) {
-    var img = document.createElement('img'), pix = Math.random() < NOTES_SCATTER.pixelShare;
-    img.src = pix ? NOTES_SCATTER.pixel : NOTES_SCATTER.stitch;
-    img.alt = '';
-    img.className = 'nx-scatter-flake' + (pix ? ' pixel' : '');
-    var size = Math.round(26 + Math.random() * 34);
-    img.style.width = img.style.height = size + 'px';
-    img.style.setProperty('--rot', Math.round(Math.random() * 45) + 'deg');   // 八角雪花，转 45° 以内就够看出不一样
-    // 撒在格子那片（月份标题往下），按卡片里面的宽高算百分比
-    img.style.left = 'calc(var(--st-px, 28px) + (100% - 2 * var(--st-px, 28px)) * ' + p[0].toFixed(3) + ')';
-    img.style.top = 'calc(var(--st-pt, 26px) + 120px + (100% - var(--st-pt, 26px) - var(--st-pb, 44px) - 130px) * ' + p[1].toFixed(3) + ')';
-    box.appendChild(img);
+  var sr = sec.getBoundingClientRect(), gr = grid.getBoundingClientRect(), cs = getComputedStyle(sec);
+  if (!gr.width) return;
+  var pl = parseFloat(cs.paddingLeft) || 0, pr = parseFloat(cs.paddingRight) || 0, pt = parseFloat(cs.paddingTop) || 0, pb = parseFloat(cs.paddingBottom) || 0;
+  var gx = gr.left - sr.left, gy = gr.top - sr.top;
+  NOTES_FLAKES.spots.forEach(function(sp, i) {
+    var img = box.children[i], size = Math.max(24, Math.min(96, sp.s * gr.width)), half = size / 2;
+    var cx = Math.min(Math.max(gx + sp.x * gr.width, pl + half), sr.width - pr - half);
+    var cy = Math.min(Math.max(gy + sp.y * gr.width, pt + half), sr.height - pb - half);
+    img.style.width = img.style.height = size.toFixed(1) + 'px';
+    img.style.left = cx.toFixed(1) + 'px'; img.style.top = cy.toFixed(1) + 'px';
+    img.style.setProperty('--rot', sp.r + 'deg');
   });
 }
-_notesScatterFlakes();
 
 var _stitchLast = '';
 function renderNotesStitchFrame() {
@@ -7264,6 +7279,7 @@ function renderNotesStitchFrame() {
   sec.style.setProperty('--st-pb', Math.max(44, depth).toFixed(1) + 'px');
   sec.style.setProperty('--st-px', Math.max(28, depth).toFixed(1) + 'px');
   sec.classList.add('stitched');
+  _notesPlaceFlakes();
   var key = _notes.month + '|' + Wpx + '|' + Hpx + '|' + JSON.stringify(f);
   if (cv && key === _stitchLast) return;
   _stitchLast = key;
@@ -7310,7 +7326,22 @@ window.addEventListener('hashchange', function() {
   if (typeof _notes !== 'undefined' && _notes.month !== 12) { _notes.month = 12; _notes.selected = ''; if (_notes.year) loadNotesView(); }
 });
 function _isSnowSeason() { return _seasonPreview() || new Date().getMonth() === 11; }
-// 顶栏的雪橇和雪地跟着雪一起：十二月或者 #xmas 预览
+// 雪橇周围的像素小雪：十来片，大小两种（一格的点、五格的十字），各落各的
+(function() {
+  var sl = document.getElementById('xmas-sleigh');
+  if (!sl) return;
+  for (var i = 0; i < 11; i++) {
+    var f = document.createElement('i');
+    f.className = 'xmas-flake' + (i % 3 === 0 ? ' plus' : '');
+    f.style.left = 'calc(var(--px) * ' + Math.round(-6 + Math.random() * 46) + ')';
+    f.style.setProperty('--dur', (1.6 + Math.random() * 1.4).toFixed(2) + 's');
+    f.style.setProperty('--delay', (-Math.random() * 3).toFixed(2) + 's');
+    f.style.setProperty('--drift', String(-4 - Math.round(Math.random() * 10)));
+    f.style.setProperty('--fall', String(26 + Math.round(Math.random() * 14)));
+    sl.insertBefore(f, sl.firstChild);
+  }
+})();
+// 顶栏的雪橇跟着雪一起：十二月或者 #xmas 预览
 function _syncXmasSeason() { try { document.body.classList.toggle('xmas-season', _isSnowSeason()); } catch (e) {} }
 if (document.body) _syncXmasSeason(); else document.addEventListener('DOMContentLoaded', _syncXmasSeason);
 window.addEventListener('hashchange', _syncXmasSeason);
@@ -7458,6 +7489,7 @@ function renderNotesMonth() {
     for (var fut = last + 1; fut <= monthEnd; fut++) cells.push('<div class="note-cell note-cell-future" aria-hidden="true"></div>');
   }
   document.getElementById('notes-grid').innerHTML = cells.join('');
+  _notesPlaceFlakes();
 }
 
 function _noteWho(a) { return a === 'user' ? '我' : '主人'; }
