@@ -7280,6 +7280,15 @@ function _notesPlaceFlakes() {
   // 玫瑰的底边和 December 的底边对齐（她说的）；字母、字体换了大小也跟着走
   var rose = sec.querySelector('.nx-rose'), mon = document.getElementById('notes-month');
   if (rose && mon) {
+    // 左右：放在翻月的 › 和花边中间，居中（她说的）；地方不够就把玫瑰缩小一点
+    var nxt = document.querySelector('#notes-view .notes-nav > button:last-child');
+    if (nxt) {
+      var x0 = nxt.getBoundingClientRect().right - sr.left, x1 = sr.width - (parseFloat(cs.paddingRight) || 0) + 4;
+      var rw = Math.max(36, Math.min(62, x1 - x0 - 8));
+      rose.style.width = rw.toFixed(1) + 'px';
+      rose.style.right = 'auto';
+      rose.style.left = ((x0 + x1) / 2 - rw / 2).toFixed(1) + 'px';
+    }
     var rh = rose.offsetHeight || rose.offsetWidth * 420 / 366;
     rose.style.top = (mon.getBoundingClientRect().bottom - sr.top - rh).toFixed(1) + 'px';
     if (!rose.complete) rose.onload = function() { _notesPlaceFlakes(); };
