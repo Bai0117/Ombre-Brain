@@ -1485,6 +1485,33 @@
     /* 花边就是边：卡片自己的底色、圆角框和阴影都不要了（她说做成无边的） */
     background:transparent !important; box-shadow:none !important; border:none !important; }
   .stitch-frame { position:absolute; pointer-events:none; display:block; }
+  /* 十二月小记里的十字绣雪花和雪球：垫在格子和团子底下（isolation 让 z-index:-1 不掉到卡片外面去） */
+  #notes-view .config-section { isolation:isolate; }
+  .notes-xmas-deco { display:none; position:absolute; inset:0; z-index:-1; pointer-events:none; }
+  #notes-view .config-section.stitched .notes-xmas-deco { display:block; }
+  .notes-xmas-deco img { position:absolute; display:block; height:auto; }
+  .nx-flake { width:64px; left:var(--st-px, 28px); top:calc(var(--st-pt, 26px) + 50px); }
+  .nx-globe { width:60%; max-width:340px; right:calc(var(--st-px, 28px) - 6px); bottom:calc(var(--st-pb, 44px) - 14px); }
+  /* 顶栏雪橇：只在十二月（或 #xmas 预览）出现。像素图按整数倍放大，不糊 */
+  .xmas-scene { display:none; position:absolute; left:0; right:0; bottom:0; height:0; pointer-events:none; z-index:2; --px:1.25px; }
+  body.xmas-season .xmas-scene { display:block; }
+  .xmas-scene img { image-rendering:pixelated; image-rendering:crisp-edges; display:block; }
+  .xmas-ground { position:absolute; left:0; right:0; bottom:calc(var(--px) * -3); height:calc(var(--px) * 6);
+    background:url(/static/deco-snow-ground.png) repeat-x left top / calc(var(--px) * 4) calc(var(--px) * 6);
+    image-rendering:pixelated; image-rendering:crisp-edges; }
+  .xmas-tree { position:absolute; left:58%; bottom:calc(var(--px) * 3); width:calc(var(--px) * 27); height:calc(var(--px) * 34); }
+  .xmas-sleigh { position:absolute; left:0; bottom:calc(var(--px) * 3); width:calc(var(--px) * 42); height:calc(var(--px) * 35);
+    animation:xmasSleighRide 22s linear infinite; }
+  .xmas-sleigh img { width:100%; height:100%; animation:xmasSleighBob .5s steps(2, jump-none) infinite alternate; }
+  /* 从左边外面滑进来，滑出右边，歇一会儿再来 */
+  @keyframes xmasSleighRide { 0% { transform:translateX(calc(var(--px) * -46)); } 70%, 100% { transform:translateX(100vw); } }
+  @keyframes xmasSleighBob { from { transform:translateY(0); } to { transform:translateY(calc(var(--px) * -1)); } }
+  @media (min-width: 700px) { .xmas-scene { --px:1.75px; } }
+  /* 手机开了「减少动态效果」：雪橇停在树旁边不动 */
+  @media (prefers-reduced-motion: reduce) {
+    .xmas-sleigh { animation:none; left:calc(58% - var(--px) * 50); }
+    .xmas-sleigh img { animation:none; }
+  }
   /* 绕了花边以后里面窄了：手机上翻月按钮、冬青雪人收小一点，不顶到花边上 */
   @media (max-width: 520px) {
     .stitched .notes-nav { gap:4px !important; }
@@ -2687,6 +2714,12 @@ body[data-space="system"] .tabs .tab[data-tab="stitch"] { display:none !importan
     <img class="ob-logo" src="/static/icon.svg" alt="OB" />
     <span class="ob-title">Bai&amp;Luar</span><span class="version-badge" id="version-badge"></span>
   </h1>
+  <!-- 十二月：顶栏底下一条雪地，她画的像素圣诞树站着，小雪橇载着礼物从左滑到右 -->
+  <div id="xmas-scene" class="xmas-scene" aria-hidden="true">
+    <div class="xmas-ground"></div>
+    <img class="xmas-tree" src="/static/deco-pixel-tree.png" alt="" />
+    <div class="xmas-sleigh"><img src="/static/deco-sleigh.png" alt="" /></div>
+  </div>
   <div class="header-meta">
     <!-- 记忆归属徽标：多人共用一套 OB 时（owner_count>=2）显示「这份记忆是谁的」，单人隐藏。
          由 loadOwnerBadge() 按 /api/config 的 owner_name / owner_count 填充。 -->
@@ -3114,6 +3147,11 @@ body[data-space="system"] .tabs .tab[data-tab="stitch"] { display:none !importan
 <div class="content" id="notes-view" style="display:none">
   <div style="max-width:920px;margin:0 auto;">
     <div class="config-section">
+      <!-- 十二月（绕了花边的时候）：左上一朵十字绣雪花，右下一个十字绣雪球，都垫在格子底下 -->
+      <div class="notes-xmas-deco" aria-hidden="true">
+        <img class="nx-flake" src="/static/deco-flake-lace.png" alt="" />
+        <img class="nx-globe" src="/static/deco-snow-globe.png" alt="" />
+      </div>
       <h3><i data-lucide="notebook-pen" style="width:16px;height:16px;vertical-align:-2px;"></i> 小记</h3>
       <div class="notes-board-toggle">
         <button class="filter-btn active" data-whose="ai" onclick="notesSwitchBoard('ai')">他的</button>
@@ -7022,7 +7060,7 @@ var NOTES_DECO = {
   // 月份标题装饰：月份号 → { left, right }。图放 frontend/stickers/deco-month-<两位月份>-left.png / -right.png
   // 例：12: { left: '/static/deco-month-12-left.png', right: '' }。只给一边就镜像到另一边。
   months: {
-    12: { left: '/static/deco-holly.png', right: '/static/deco-snowman.png' }   // 她画的冬青和雪人；圣诞树 deco-tree.png 先存着
+    // 12 月原来挂冬青（deco-holly.png）和雪人（deco-snowman.png），11.30 她说摘下来，图还留着
   },
   // 小记外面绕一圈十字绣花边（她画的示意图：外圈雪花、里圈蝴蝶结）：月份号 → { cell }。翻到哪个月绕哪个月的。
   frame: {
@@ -7236,6 +7274,10 @@ window.addEventListener('hashchange', function() {
   if (typeof _notes !== 'undefined' && _notes.month !== 12) { _notes.month = 12; _notes.selected = ''; if (_notes.year) loadNotesView(); }
 });
 function _isSnowSeason() { return _seasonPreview() || new Date().getMonth() === 11; }
+// 顶栏的雪橇和雪地跟着雪一起：十二月或者 #xmas 预览
+function _syncXmasSeason() { try { document.body.classList.toggle('xmas-season', _isSnowSeason()); } catch (e) {} }
+if (document.body) _syncXmasSeason(); else document.addEventListener('DOMContentLoaded', _syncXmasSeason);
+window.addEventListener('hashchange', _syncXmasSeason);
 var _notes = { year: 0, month: 0, notes: [], selected: '', whose: 'ai', unseen: {} };
 
 // 当前这块板上的小记（他的 ai / 她的 user）
