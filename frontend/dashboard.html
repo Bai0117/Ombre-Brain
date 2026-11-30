@@ -1499,14 +1499,16 @@
   .note-cell.note-cell-future { visibility:hidden; }
   .nx-globe { width:60%; max-width:340px; right:calc(var(--st-px, 28px) - 6px); bottom:calc(var(--st-pb, 44px) - 14px); }
   /* 顶栏雪橇：只在十二月（或 #xmas 预览）出现。像素图按倍数放大，不糊 */
-  .xmas-scene { display:none; position:absolute; left:0; right:0; bottom:0; height:0; pointer-events:none; z-index:2; --px:1.25px; --snow:#C6EAFC; }
+  /* 场景自己裁边（overflow:hidden）：雪橇滑出右边时不能把整个网页撑宽（11.30 她说雪橇把网页推走了） */
+  .xmas-scene { display:none; position:absolute; left:0; right:0; bottom:calc(var(--px) * -12); height:calc(var(--px) * 54); overflow:hidden;
+    pointer-events:none; z-index:2; --px:1.25px; --snow:#C6EAFC; }
   body.xmas-season .xmas-scene { display:block; }
   .xmas-scene img { image-rendering:pixelated; image-rendering:crisp-edges; display:block; }
-  .xmas-sleigh { position:absolute; left:0; bottom:calc(var(--px) * 2); width:calc(var(--px) * 36); height:calc(var(--px) * 28);
+  .xmas-sleigh { position:absolute; left:0; bottom:calc(var(--px) * 14); width:calc(var(--px) * 36); height:calc(var(--px) * 28);
     animation:xmasSleighRide 22s linear infinite; }
   .xmas-sleigh img { position:relative; width:100%; height:100%; animation:xmasSleighBob .5s steps(2, jump-none) infinite alternate; }
   /* 从左边外面滑进来，滑出右边，歇一会儿再来 */
-  @keyframes xmasSleighRide { 0% { transform:translateX(calc(var(--px) * -44)); } 70%, 100% { transform:translateX(100vw); } }
+  @keyframes xmasSleighRide { 0% { left:calc(var(--px) * -44); } 70%, 100% { left:100%; } }
   @keyframes xmasSleighBob { from { transform:translateY(0); } to { transform:translateY(calc(var(--px) * -1)); } }
   /* 雪橇周围的像素小雪：一格的小点和五格的小十字，从雪橇上头飘下来，往后（左）落一点，跟着雪橇走 */
   .xmas-flake { position:absolute; top:calc(var(--px) * -10); width:var(--px); height:var(--px); background:var(--snow);
