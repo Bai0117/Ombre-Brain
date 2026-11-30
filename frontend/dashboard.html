@@ -1506,6 +1506,9 @@
   .xmas-scene { display:none; position:absolute; left:0; right:0; bottom:calc(var(--px) * -12); height:calc(var(--px) * 54); overflow:hidden;
     pointer-events:none; z-index:2; --px:1.25px; --snow:#C6EAFC; }
   body.xmas-season .xmas-scene { display:block; }
+  /* 录屏模式（网址带 #rec）：顶栏只留雪橇，名字、按钮、底栏都藏起来；顶栏高度不变，雪橇照样滑 */
+  body.rec-mode .header h1, body.rec-mode .header-actions { visibility:hidden !important; }
+  body.rec-mode #ours-nav, body.rec-mode #ours-nav-veil { display:none !important; }
   .xmas-scene img { image-rendering:pixelated; image-rendering:crisp-edges; display:block; }
   .xmas-sleigh { position:absolute; left:0; bottom:calc(var(--px) * 14); width:calc(var(--px) * 36); height:calc(var(--px) * 28);
     animation:xmasSleighRide 22s linear infinite; }
@@ -7378,7 +7381,11 @@ function _isSnowSeason() { return _seasonPreview() || new Date().getMonth() === 
   }
 })();
 // 顶栏的雪橇跟着雪一起：十二月或者 #xmas 预览
-function _syncXmasSeason() { try { document.body.classList.toggle('xmas-season', _isSnowSeason()); } catch (e) {} }
+function _syncXmasSeason() { try {
+  document.body.classList.toggle('xmas-season', _isSnowSeason());
+  // 网址末尾带 rec（#rec 或 #xmas&rec）：录屏模式，藏起顶上的猫猫图标和 Bai&Luar、右上两个按钮、底下一排图标（她录屏给别人看，不想露名字）
+  document.body.classList.toggle('rec-mode', /(^|[#&])rec($|&)/.test(location.hash.slice(1)));
+} catch (e) {} }
 if (document.body) _syncXmasSeason(); else document.addEventListener('DOMContentLoaded', _syncXmasSeason);
 window.addEventListener('hashchange', _syncXmasSeason);
 var _notes = { year: 0, month: 0, notes: [], selected: '', whose: 'ai', unseen: {} };
