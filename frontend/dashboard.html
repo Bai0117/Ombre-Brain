@@ -1496,8 +1496,9 @@
   @media (prefers-color-scheme: dark) { .notes-xmas-deco { opacity:.55; } }
   /* 浅色底上她的浅蓝十字绣雪花几乎看不见：浅色模式下把雪花调深一点（跟着系统切换） */
   @media (prefers-color-scheme: light) { .nx-scatter-flake { filter:brightness(.74) saturate(2.4); } }
-  /* 绕花边的月份，还没到的日子先占着位置（看不见），月初卡片也是一整个月那么高，装饰不会挤到一起 */
-  .note-cell.note-cell-future { visibility:hidden; }
+  /* 绕花边的月份，还没到的日子也先摆出来（淡淡的），月初卡片也是一整个月那么高，装饰不会挤到一起 */
+  /* 还没到的日子：圆圈和数字都画出来，淡一点、点不了（12.1 她说只剩 Today 一个圈，光秃秃的） */
+  .note-cell.note-cell-future { opacity:.4; pointer-events:none; }
   /* 雪球跟着格子走（JS 摆）：右边贴着格子右沿，底边落在格子最后一行附近；她那块板底下有 + 圆钮，不能跟着卡片底边跑到圆钮后面 */
   .nx-globe { width:60%; max-width:340px; right:calc(var(--st-px, 28px) - 6px); }
   /* 顶栏雪橇：只在十二月（或 #xmas 预览）出现。像素图按倍数放大，不糊 */
@@ -7538,7 +7539,7 @@ function renderNotesMonth() {
   }
   if (isThisMonth && (NOTES_DECO.frame || {})[_notes.month]) {
     var monthEnd = new Date(_notes.year, _notes.month, 0).getDate();
-    for (var fut = last + 1; fut <= monthEnd; fut++) cells.push('<div class="note-cell note-cell-future" aria-hidden="true"></div>');
+    for (var fut = last + 1; fut <= monthEnd; fut++) cells.push('<div class="note-cell note-cell-future" aria-hidden="true">' + fut + '</div>');
   }
   document.getElementById('notes-grid').innerHTML = cells.join('');
   _notesPlaceFlakes();
