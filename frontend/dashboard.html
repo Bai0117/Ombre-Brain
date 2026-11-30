@@ -7012,7 +7012,7 @@ function _noteSticker(m, whose, day) {
 
 // 十二月：整个 Dashboard 飘雪。每个月的月历标题两边都可以挂她画的装饰，翻到哪个月就挂哪个月的。
 // 都是她画的，没画之前雪用软白点、装饰空着。
-// 网址末尾加 #xmas（/dashboard#xmas）可以提前看十二月的样子（服务端会吃掉 ?参数，所以用 #）。
+// 网址末尾加 #xmas（/dashboard#xmas）可以提前看十二月的样子：飘雪，小记月历直接翻到十二月（服务端会吃掉 ?参数，所以用 #）。
 var NOTES_DECO = {
   // 她画的雪：六角雪花（大一点、慢慢转）和软软的小雪团（小一点、不转）
   snow: ['/static/deco-snow-1.png', '/static/deco-snow-2.png', '/static/deco-snow-3.png', '/static/deco-snow-4.png'],
@@ -7222,7 +7222,12 @@ function renderNotesStitchFrame() {
   new ResizeObserver(function() { renderNotesStitchFrame(); }).observe(sec);
 })();
 function _seasonPreview() { try { return /(^|[#&])xmas($|&)/.test(location.hash.slice(1)) || location.hash === '#xmas'; } catch (e) { return false; } }
-window.addEventListener('hashchange', function() { if (_seasonPreview()) startSeasonSnow(); });
+// #xmas 预览：雪下起来，小记月历直接翻到十二月（冬青雪人、花边都看得到）
+window.addEventListener('hashchange', function() {
+  if (!_seasonPreview()) return;
+  startSeasonSnow();
+  if (typeof _notes !== 'undefined' && _notes.month !== 12) { _notes.month = 12; _notes.selected = ''; if (_notes.year) loadNotesView(); }
+});
 function _isSnowSeason() { return _seasonPreview() || new Date().getMonth() === 11; }
 var _notes = { year: 0, month: 0, notes: [], selected: '', whose: 'ai', unseen: {} };
 
@@ -7310,7 +7315,7 @@ function _notesPad(n) { return (n < 10 ? '0' : '') + n; }
 function _notesMonthKey() { return _notes.year + '-' + _notesPad(_notes.month); }
 
 async function loadNotesView() {
-  if (!_notes.year) { var now = new Date(); _notes.year = now.getFullYear(); _notes.month = now.getMonth() + 1; }
+  if (!_notes.year) { var now = new Date(); _notes.year = now.getFullYear(); _notes.month = _seasonPreview() ? 12 : now.getMonth() + 1; }
   var grid = document.getElementById('notes-grid');
   if (!grid) return;
   try {
