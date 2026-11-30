@@ -1481,7 +1481,9 @@
   .notes-month-deco.mirrored { transform:scaleX(-1); }
   /* 月历外面一圈十字绣花边（NOTES_DECO.frame）：在框的留白里，点不到，不挡格子 */
   #notes-view .config-section { position:relative; }
-  #notes-view .config-section.stitched { padding:var(--st-pt) var(--st-px) var(--st-pb) !important; }
+  #notes-view .config-section.stitched { padding:var(--st-pt) var(--st-px) var(--st-pb) !important;
+    /* 花边就是边：卡片自己的底色、圆角框和阴影都不要了（她说做成无边的） */
+    background:transparent !important; box-shadow:none !important; border:none !important; }
   .stitch-frame { position:absolute; pointer-events:none; display:block; }
   /* 绕了花边以后里面窄了：手机上翻月按钮、冬青雪人收小一点，不顶到花边上 */
   @media (max-width: 520px) {
@@ -7026,7 +7028,7 @@ var NOTES_DECO = {
   frame: {
     // cell 一针多大（手机 / 电脑，像素）；colors 线的颜色（她原图的颜色调淡了）；alpha 整圈透明度；
     // every 雪花大约隔几格一朵；gap 两圈之间空几格
-    12: { cell: [1.15, 1.8], colors: { y: '#F8EDBE', p: '#FFCCF3' }, alpha: 0.8, every: 62, gap: 1 }
+    12: { cell: [0.9, 1.4], colors: { y: '#FFDCA4', p: '#6A9ED5' }, every: 62, gap: 1 }   // 颜色是她挑的：花边 FFDCA4、蝴蝶结 6A9ED5
   }
 };
 
@@ -7177,7 +7179,7 @@ function renderNotesStitchFrame() {
   }
   var Wpx = sec.clientWidth, Hpx = sec.clientHeight;
   var edge = Wpx < 480 ? 5 : 12;                       // 框离卡片边多远
-  var sizes = f.cell || [1.15, 1.8];                     // 一针多大：手机 / 电脑
+  var sizes = f.cell || [0.9, 1.4];                     // 一针多大：手机 / 电脑
   var c = Wpx < 480 ? sizes[0] : sizes[1];
   var Wc = Math.floor((Wpx - 2 * edge) / c), Hc = Math.floor((Hpx - 2 * edge) / c);
   // 花边要占的厚度：雪花 + 空两格 + 蝴蝶结 + 再空几格，正文缩进这么多
@@ -7204,7 +7206,7 @@ function renderNotesStitchFrame() {
   var ctx = cv.getContext('2d');
   ctx.setTransform(dpr * c, 0, 0, dpr * c, 0, 0);       // 之后按格子画
   ctx.lineCap = 'round';
-  ctx.lineWidth = Math.max(0.19, 0.6 / c);               // 针太小时线别细到看不见（至少 0.6 像素）
+  ctx.lineWidth = Math.max(0.19, 0.45 / c);              // 针太小时线别细到看不见（至少 0.45 像素）
   var cells = _stitchFrameCells(Wc, Hc, f.every, gap), cols = f.colors || {};
   ctx.globalAlpha = f.alpha || 1;
   [['y', cols.y || STITCH.flake.color], ['p', cols.p || STITCH.bow.color]].forEach(function(pair) {
