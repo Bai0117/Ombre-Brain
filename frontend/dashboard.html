@@ -7028,7 +7028,8 @@ var NOTES_DECO = {
   frame: {
     // cell 一针多大（手机 / 电脑，像素）；colors 线的颜色（她原图的颜色调淡了）；alpha 整圈透明度；
     // every 雪花大约隔几格一朵；gap 两圈之间空几格
-    12: { cell: [0.9, 1.4], colors: { y: '#FFDCA4', p: '#6A9ED5' }, every: 62, gap: 1 }   // 颜色是她挑的：花边 FFDCA4、蝴蝶结 6A9ED5
+    // 颜色照她 Procreate 导出的图取的：花边 #C6C4B3；蝴蝶结 #77A5D5，图层是六成透明
+    12: { cell: [0.9, 1.4], colors: { y: '#C6C4B3', p: 'rgba(119,165,213,0.6)' }, every: 62, gap: 1 }
   }
 };
 
@@ -7206,7 +7207,7 @@ function renderNotesStitchFrame() {
   var ctx = cv.getContext('2d');
   ctx.setTransform(dpr * c, 0, 0, dpr * c, 0, 0);       // 之后按格子画
   ctx.lineCap = 'round';
-  ctx.lineWidth = Math.max(0.19, 0.45 / c);              // 针太小时线别细到看不见（至少 0.45 像素）
+  ctx.lineWidth = Math.max(0.19, 0.35 / c);              // 针太小时线别细到看不见（至少 0.35 像素，手机上正好一个物理像素）
   var cells = _stitchFrameCells(Wc, Hc, f.every, gap), cols = f.colors || {};
   ctx.globalAlpha = f.alpha || 1;
   [['y', cols.y || STITCH.flake.color], ['p', cols.p || STITCH.bow.color]].forEach(function(pair) {
