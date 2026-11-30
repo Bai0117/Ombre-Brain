@@ -1536,28 +1536,29 @@
     .stitched .notes-nav .btn-secondary { padding:4px 3px !important; min-width:0; border:none !important; background:none !important; box-shadow:none !important; font-size:18px; }
     .stitched .notes-month-row { gap:2px; }
     .stitched .notes-month-deco { height:32px; }
-    .stitched #notes-month { font-size:24px !important; }
+    .stitched #notes-month { font-size:34px !important; }
     .stitched .note-cell { font-size:13px; }
   }
   .note-glyph { font-size:1.6em; line-height:1; }
   .note-sticker-big .note-glyph { font-size:54px; }
   .notes-board-toggle { display:flex; justify-content:center; gap:8px; margin:2px 0 14px; }
   .notes-board-toggle .filter-btn { position:relative; padding:6px 20px; }
-  /* 「L / B」像素字母按钮：没有框，选中的亮起来、微微跳起，没选中的淡一点。字母图她来画，先用占位的 */
+  /* 「B / L」像素字母按钮（她画的）：没有框，选中的亮起来、微微跳起，没选中的淡一点 */
   .notes-board-toggle.px { display:flex; justify-content:center; align-items:flex-end; gap:22px; margin:4px auto 14px; }
   .notes-board-toggle.px .px-btn { position:relative; padding:4px 6px !important; margin:0 !important; min-width:0 !important; width:auto !important;
     border:none !important; border-radius:6px !important; background:transparent !important; box-shadow:none !important;
     opacity:.38; transform:none; transition:opacity .25s ease, transform .3s cubic-bezier(.3,1.6,.5,1) !important; }
-  .notes-board-toggle.px .px-btn img { display:block; height:34px; width:auto; image-rendering:pixelated; image-rendering:crisp-edges; }
+  .notes-board-toggle.px .px-btn svg { display:block; height:34px; width:auto; color:var(--text); }
   .notes-board-toggle.px .px-btn.active { opacity:1; transform:translateY(-3px) !important; }
   .notes-board-toggle.px .px-btn:not(.active):hover { opacity:.65; }
   .notes-board-toggle.px .note-dot { top:0; right:0; }
-  /* 年月：倾斜的圆体（Nunito ExtraBold Italic，自带字体文件，她说要「倾斜的圆体」） */
-  @font-face { font-family:'BaiLuar Month'; src:url('/static/month-font.woff2') format('woff2'); font-style:italic; font-weight:800; font-display:swap; }
-  #notes-month { font-family:'BaiLuar Month', 'Nunito', 'Varela Round', ui-rounded, system-ui, sans-serif; font-style:italic; font-weight:800;
-    font-size:28px; line-height:1.1; letter-spacing:.01em; }
-  #notes-year { font-family:'BaiLuar Month', 'Nunito', ui-rounded, system-ui, sans-serif; font-style:italic; font-weight:800;
-    font-size:13px !important; letter-spacing:.2em; }
+  /* 年月：倾斜的花体（Pinyon Script，铜版手写体，自带字体文件，SIL OFL 1.1，许可证见 month-font-OFL.txt） */
+  @font-face { font-family:'BaiLuar Month'; src:url('/static/month-font.woff2') format('woff2'); font-style:normal; font-weight:400; font-display:swap; }
+  /* 主题里有一条 body * { font-family: … !important } 把全站字体钉死了，这里要用 !important 才压得过（之前两次换字体都没生效就是因为它） */
+  #notes-month { font-family:'BaiLuar Month', 'Snell Roundhand', 'Apple Chancery', cursive !important; font-style:normal; font-weight:400 !important;
+    font-size:40px; line-height:1.05; letter-spacing:0 !important; padding:0 .12em; }
+  #notes-year { font-family:'BaiLuar Month', 'Snell Roundhand', 'Apple Chancery', cursive !important; font-style:normal; font-weight:400;
+    font-size:20px !important; letter-spacing:.06em !important; }
   .notes-board-toggle .note-dot { position:absolute; top:2px; right:6px; width:7px; height:7px; border-radius:50%; background:#e5534b; }
   .notes-write-page { z-index:9001; }
   /* 圆钮在月历框里、格子底下；点开团子圈时原地浮到圈上面，+ 转成 × */
@@ -3191,8 +3192,9 @@ body[data-space="system"] .tabs .tab[data-tab="stitch"] { display:none !importan
       <h3><i data-lucide="notebook-pen" style="width:16px;height:16px;vertical-align:-2px;"></i> 小记</h3>
       <!-- 两块板两个像素字母按钮：L（Luar，大章鱼，他的板）和 B（Bai，小水母，她的板）。选中的亮、跳一下，没选中的淡淡的 -->
       <div class="notes-board-toggle px" data-on="ai" role="tablist">
-        <button class="filter-btn px-btn active" data-whose="ai" role="tab" aria-label="大章鱼（他的）" title="大章鱼" onclick="notesSwitchBoard('ai')"><img src="/static/deco-board-l.png" alt="L" /></button>
-        <button class="filter-btn px-btn" data-whose="user" role="tab" aria-label="小水母（我的）" title="小水母" onclick="notesSwitchBoard('user')"><img src="/static/deco-board-b.png" alt="B" /></button>
+        <!-- 她 11.30 画的像素花体字母：B 是她（Bai，小水母的板），L 是他（Luar，大章鱼的板）。画成 svg，颜色跟着深浅色走 -->
+        <button class="filter-btn px-btn" data-whose="user" role="tab" aria-label="B · 小水母（我的）" title="小水母" onclick="notesSwitchBoard('user')"><svg viewBox="0 0 15 17" width="30" height="34" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M9 1h5v1h-5zM7 2h2v1h-2zM13 2h2v1h-2zM6 3h1v1h-1zM12 3h1v1h-1zM14 3h1v1h-1zM5 4h1v1h-1zM8 4h1v1h-1zM11 4h1v1h-1zM14 4h1v1h-1zM5 5h1v1h-1zM7 5h1v1h-1zM10 5h1v1h-1zM14 5h1v1h-1zM5 6h2v1h-2zM9 6h1v1h-1zM12 6h2v1h-2zM8 7h2v1h-2zM11 7h1v1h-1zM8 8h1v1h-1zM10 8h1v1h-1zM2 9h3v1h-3zM6 9h6v1h-6zM2 10h1v1h-1zM6 10h1v1h-1zM11 10h2v1h-2zM1 11h2v1h-2zM6 11h1v1h-1zM12 11h1v1h-1zM0 12h2v1h-2zM5 12h2v1h-2zM12 12h1v1h-1zM0 13h1v1h-1zM5 13h1v1h-1zM7 13h1v1h-1zM11 13h2v1h-2zM0 14h1v1h-1zM4 14h1v1h-1zM6 14h1v1h-1zM10 14h2v1h-2zM0 15h1v1h-1zM3 15h1v1h-1zM6 15h1v1h-1zM9 15h2v1h-2zM1 16h2v1h-2zM7 16h3v1h-3z"/></svg></button>
+        <button class="filter-btn px-btn active" data-whose="ai" role="tab" aria-label="L · 大章鱼（他的）" title="大章鱼" onclick="notesSwitchBoard('ai')"><svg viewBox="0 0 17 17" width="34" height="34" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M5 0h4v1h-4zM4 1h1v1h-1zM8 1h2v1h-2zM15 1h2v1h-2zM3 2h1v1h-1zM9 2h2v1h-2zM14 2h1v1h-1zM16 2h1v1h-1zM3 3h2v1h-2zM6 3h1v1h-1zM10 3h2v1h-2zM13 3h1v1h-1zM16 3h1v1h-1zM3 4h4v1h-4zM11 4h5v1h-5zM4 5h2v1h-2zM12 5h1v1h-1zM11 6h1v1h-1zM10 7h1v1h-1zM9 8h1v1h-1zM8 9h1v1h-1zM7 10h1v1h-1zM11 10h2v1h-2zM6 11h1v1h-1zM10 11h4v1h-4zM1 12h7v1h-7zM10 12h1v1h-1zM12 12h2v1h-2zM0 13h1v1h-1zM4 13h1v1h-1zM6 13h3v1h-3zM13 13h1v1h-1zM0 14h1v1h-1zM3 14h1v1h-1zM7 14h3v1h-3zM12 14h1v1h-1zM1 15h2v1h-2zM8 15h4v1h-4z"/></svg></button>
       </div>
       <div id="notes-unseen" style="display:none;font-size:12px;background:var(--surface);border-radius:var(--radius-inner);padding:8px 12px;margin-bottom:12px;"></div>
       <div class="notes-nav" style="display:flex;align-items:center;justify-content:center;gap:14px;margin-bottom:14px;">
