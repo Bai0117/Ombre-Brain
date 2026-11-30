@@ -7224,14 +7224,15 @@ function _stitchFrameCells(Wc, Hc, every, gap) {
 var NOTES_FLAKES = {
   pixel: '/static/deco-flake-pixel.png', stitch: '/static/deco-flake-star.png',
   use: 'stitch',          // 用哪一版：'stitch' 十字绣 / 'pixel' 像素
-  dx: -0.05, dy: 0.08,    // 整体挪一挪（她说往左、往下一点）
+  dx: 0, dy: 0,           // 整体再挪的话改这两个
+  // 11.30 她在截图上圈出来的位置
   spots: [
-    { x: 0.73, y: 0.07, s: 0.19, r: 10 },
-    { x: 0.19, y: 0.21, s: 0.16, r: 0 },
-    { x: 0.48, y: 0.17, s: 0.11, r: 22 },
-    { x: 0.46, y: 0.38, s: 0.17, r: 15 },
-    { x: 0.81, y: 0.42, s: 0.14, r: 28 },
-    { x: 0.07, y: 0.62, s: 0.14, r: 6 }
+    { x: 0.87, y: 0.15, s: 0.19, r: 10 },
+    { x: 0.23, y: 0.24, s: 0.16, r: 0 },
+    { x: 0.56, y: 0.30, s: 0.11, r: 22 },
+    { x: 0.43, y: 0.53, s: 0.17, r: 15 },
+    { x: 0.88, y: 0.56, s: 0.14, r: 28 },
+    { x: 0.21, y: 0.78, s: 0.14, r: 6 }
   ]
 };
 function _notesPlaceFlakes() {
