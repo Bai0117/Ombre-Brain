@@ -1482,9 +1482,16 @@
   /* 月历外面一圈十字绣花边（NOTES_DECO.frame）：在框的留白里，点不到，不挡格子 */
   #notes-view .config-section { position:relative; }
   #notes-view .config-section.stitched { padding:var(--st-pt) var(--st-px) var(--st-pb) !important; }
-  .stitch-frame { position:absolute; inset:0; pointer-events:none; overflow:hidden; border-radius:inherit; }
-  .stitch-band { position:absolute; line-height:0; }
-  .stitch-band svg { display:block; }
+  .stitch-frame { position:absolute; pointer-events:none; display:block; }
+  /* 绕了花边以后里面窄了：手机上翻月按钮、冬青雪人收小一点，不顶到花边上 */
+  @media (max-width: 520px) {
+    .stitched .notes-nav { gap:4px !important; }
+    .stitched .notes-nav .btn-secondary { padding:4px 3px !important; min-width:0; border:none !important; background:none !important; box-shadow:none !important; font-size:18px; }
+    .stitched .notes-month-row { gap:2px; }
+    .stitched .notes-month-deco { height:32px; }
+    .stitched #notes-month { font-size:17px !important; }
+    .stitched .note-cell { font-size:13px; }
+  }
   .note-glyph { font-size:1.6em; line-height:1; }
   .note-sticker-big .note-glyph { font-size:54px; }
   .notes-board-toggle { display:flex; justify-content:center; gap:8px; margin:2px 0 14px; }
@@ -3111,7 +3118,7 @@ body[data-space="system"] .tabs .tab[data-tab="stitch"] { display:none !importan
         <button class="filter-btn" data-whose="user" onclick="notesSwitchBoard('user')">我的</button>
       </div>
       <div id="notes-unseen" style="display:none;font-size:12px;background:var(--surface);border-radius:var(--radius-inner);padding:8px 12px;margin-bottom:12px;"></div>
-      <div style="display:flex;align-items:center;justify-content:center;gap:14px;margin-bottom:14px;">
+      <div class="notes-nav" style="display:flex;align-items:center;justify-content:center;gap:14px;margin-bottom:14px;">
         <button class="btn-secondary" onclick="notesShiftMonth(-1)" style="padding:4px 10px;" title="上个月">‹</button>
         <div style="text-align:center;">
           <div id="notes-year" style="font-size:12px;color:var(--text-dim);"></div>
@@ -7015,9 +7022,9 @@ var NOTES_DECO = {
   months: {
     12: { left: '/static/deco-holly.png', right: '/static/deco-snowman.png' }   // 她画的冬青和雪人；圣诞树 deco-tree.png 先存着
   },
-  // 月历外面绕一圈十字绣花边：月份号 → { top, bottom, side }，花样名见 STITCH。翻到哪个月绕哪个月的。
+  // 小记外面绕一圈十字绣花边（她画的示意图：外圈雪花、里圈蝴蝶结）：月份号 → { cell }。翻到哪个月绕哪个月的。
   frame: {
-    12: { top: 'bow', bottom: 'flake', side: 'zigzag' }
+    12: { cell: [1.5, 2.5] }   // 一针多大（手机 / 电脑，像素）
   }
 };
 
@@ -7080,66 +7087,78 @@ var STITCH = {
       'x.................x'
     ],
     lineRow: 13 },
-  // 奶黄小锯齿：两排错开的针，竖着绕在左右两边
-  zigzag: { color: '#FFF6D4' }
 };
 
-// 一组针 → 一张 svg。坐标按格子算（viewBox），一针是格子里一个圆头的 ×，和十字绣小程序绣出来的一样粗细。
-function _stitchSvg(cells, w, h, color, cell) {
-  var d = '';
-  for (var i = 0; i < cells.length; i++) {
-    var x = cells[i][0], y = cells[i][1];
-    d += 'M' + (x + .12) + ' ' + (y + .12) + 'L' + (x + .88) + ' ' + (y + .88) +
-         'M' + (x + .88) + ' ' + (y + .12) + 'L' + (x + .12) + ' ' + (y + .88);
+// 一圈框按格子算：外圈黄雪花（四个角各一朵，雪花之间一串小山），里圈粉蝴蝶结（四边转过来，小菱形都朝外）。
+// 照她 11.30 画的示意图。花样都是「一条边」的样子：u 沿着边走，v 是离框外沿多深（v=0 在最外面），
+// 绣到上下左右四条边时再转过去。返回 { y: 黄针, p: 粉针 }，每针 [x, y]。
+function _stitchEdgeFlake(L, put) {
+  var S = STITCH.flake, F = S.flake, H = S.hump, fw = F[0].length, hw = H[0].length;
+  function rows(R, u0) {
+    for (var r = 0; r < R.length; r++) for (var c = 0; c < R[r].length; c++) if (R[r].charAt(c) === 'x') put(u0 + c, r);
   }
-  return '<svg xmlns="http://www.w3.org/2000/svg" width="' + (w * cell).toFixed(2) + '" height="' + (h * cell).toFixed(2) +
-    '" viewBox="0 0 ' + w + ' ' + h + '" aria-hidden="true"><path d="' + d + '" fill="none" stroke="' + color +
-    '" stroke-width=".19" stroke-linecap="round"/></svg>';
+  // 雪花大约每 93 格一朵（和她画的一样，两朵之间三座小山），两头总在角上
+  var nf = Math.max(2, Math.round((L - fw) / 93) + 1), pos = [];
+  for (var i = 0; i < nf; i++) pos.push(Math.round(i * (L - fw) / (nf - 1)));
+  for (i = 0; i < nf; i++) rows(F, pos[i]);
+  for (i = 0; i + 1 < nf; i++) {
+    var a = pos[i] + fw, g = pos[i + 1] - a;
+    if (g <= 0) continue;
+    var n = Math.max(0, Math.round((g - 5) / 24));
+    while (n > 0 && g < hw * n + 3 * (n + 1)) n--;
+    var spare = g - hw * n, u = a;
+    for (var k = 0; k <= n; k++) {
+      var flat = Math.floor(spare / (n + 1 - k)); spare -= flat;
+      for (var f = 0; f < flat; f++) put(u + f, S.lineRow);
+      u += flat;
+      if (k < n) { rows(H, u); u += hw; }
+    }
+  }
 }
-
-function _stitchPush(out, rows, ox, oy) {
-  for (var r = 0; r < rows.length; r++)
-    for (var c = 0; c < rows[r].length; c++)
-      if (rows[r].charAt(c) === 'x') out.push([ox + c, oy + r]);
-}
-
-// 蝴蝶结一条：k 个蝴蝶结，宽 20k+1 格
-function _stitchBow(k) {
-  var P = STITCH.bow.rows, W = 20 * k + 1, cells = [];
+function _stitchEdgeBow(L, put) {
+  var P = STITCH.bow.rows, k = Math.max(1, Math.floor((L - 1) / 20)), W = 20 * k + 1, off = Math.floor((L - W) / 2);
   for (var j = 0; j < W; j++)
     for (var r = 0; r < P.length; r++) {
       if (P[r].charAt(j % 20) !== 'x') continue;
       if (r <= 2 && (j <= 1 || j >= W - 2)) continue;   // 两头不挂菱形
-      cells.push([j, r]);
+      put(off + j, r);
     }
-  return { cells: cells, w: W, h: P.length };
 }
-
-// 雪花一条，正好 W 格宽：放得下几朵放几朵，剩下的宽度匀给小山两边的平线
-function _stitchFlake(W) {
-  var S = STITCH.flake, F = S.flake, H = S.hump, fw = F[0].length, hw = H[0].length, cells = [];
-  var k = Math.max(1, Math.floor((W + hw + 4) / (fw + hw + 4)));
-  if (k === 1) { _stitchPush(cells, F, Math.max(0, Math.floor((W - fw) / 2)), 0); return { cells: cells, w: W, h: F.length }; }
-  var spare = W - fw * k - hw * (k - 1), x = 0;
-  for (var i = 0; i < k; i++) {
-    _stitchPush(cells, F, x, 0); x += fw;
-    if (i === k - 1) break;
-    var flats = Math.floor(spare / (k - 1 - i)); spare -= flats;
-    var left = Math.floor(flats / 2), right = flats - left;
-    for (var a = 0; a < left; a++) cells.push([x + a, S.lineRow]);
-    x += left;
-    _stitchPush(cells, H, x, 0); x += hw;
-    for (var b = 0; b < right; b++) cells.push([x + b, S.lineRow]);
-    x += right;
+function _stitchFrameCells(Wc, Hc) {
+  var seen = {}, out = { y: [], p: [] };
+  function adder(color, x0, y0, w, h) {
+    // 四条边：上(u→x)、下(翻过来)、左(u→y)、右(翻过来)；v=0 都在外沿
+    return [
+      function(u, v) { add(color, x0 + u, y0 + v); },
+      function(u, v) { add(color, x0 + u, y0 + h - 1 - v); },
+      function(u, v) { add(color, x0 + v, y0 + u); },
+      function(u, v) { add(color, x0 + w - 1 - v, y0 + u); }
+    ];
   }
-  return { cells: cells, w: W, h: F.length };
-}
-
-// 锯齿竖条：两格宽，n 格高
-function _stitchZigzag(n) {
-  var cells = [];
-  for (var y = 0; y < n; y++) cells.push([y % 2, y]);
-  return { cells: cells, w: 2, h: n };
+  function add(color, x, y) {
+    if (x < 0 || y < 0 || x >= Wc || y >= Hc) return;
+    var key = x + ',' + y;
+    if (seen[key]) return;
+    seen[key] = 1; out[color].push([x, y]);
+  }
+  // 外圈：四条边各走一遍，角上的雪花两条边共用（去重）
+  var o = adder('y', 0, 0, Wc, Hc);
+  _stitchEdgeFlake(Wc, o[0]); _stitchEdgeFlake(Wc, o[1]);
+  _stitchEdgeFlake(Hc, o[2]); _stitchEdgeFlake(Hc, o[3]);
+  // 里圈：比外圈缩进一朵雪花再空两格；角上留一个 13×13 的小方块，正中一颗小菱形
+  var d = STITCH.flake.flake.length + 2, bw = STITCH.bow.rows.length;
+  var x0 = d, y0 = d, w = Wc - 2 * d, h = Hc - 2 * d;
+  if (w > 2 * bw + 21 && h > 2 * bw + 21) {
+    var tb = adder('p', x0 + bw + 1, y0, w - 2 * bw - 2, h);
+    _stitchEdgeBow(w - 2 * bw - 2, tb[0]); _stitchEdgeBow(w - 2 * bw - 2, tb[1]);
+    var lr = adder('p', x0, y0 + bw + 1, w, h - 2 * bw - 2);
+    _stitchEdgeBow(h - 2 * bw - 2, lr[2]); _stitchEdgeBow(h - 2 * bw - 2, lr[3]);
+    var m = Math.floor(bw / 2);
+    [[x0 + m, y0 + m], [x0 + w - 1 - m, y0 + m], [x0 + m, y0 + h - 1 - m], [x0 + w - 1 - m, y0 + h - 1 - m]].forEach(function(c) {
+      add('p', c[0], c[1] - 1); add('p', c[0] - 1, c[1]); add('p', c[0] + 1, c[1]); add('p', c[0], c[1] + 1);
+    });
+  }
+  return out;
 }
 
 var _stitchLast = '';
@@ -7147,43 +7166,54 @@ function renderNotesStitchFrame() {
   var sec = document.querySelector('#notes-view .config-section');
   if (!sec) return;
   var f = (NOTES_DECO.frame || {})[_notes.month];
-  var box = sec.querySelector(':scope > .stitch-frame');
+  var cv = sec.querySelector(':scope > canvas.stitch-frame');
   if (!f || !sec.offsetWidth) {
-    if (box) box.remove();
+    if (cv) cv.remove();
     sec.classList.remove('stitched');
     _stitchLast = '';
     return;
   }
-  var inset = sec.offsetWidth < 480 ? 14 : 18;
-  var Wpx = sec.clientWidth - inset * 2;
-  // 格子大小：手机上一针 4 像素多一点，电脑上 5 像素；再微调到蝴蝶结正好铺满一整行
-  var c0 = Wpx < 440 ? 4.2 : 5;
-  var kb = Math.max(1, Math.floor((Wpx / c0 - 1) / 20));
-  var cols = 20 * kb + 1, cell = Wpx / cols;
-  var top = _stitchBow(kb), bot = _stitchFlake(cols);
-  var topH = top.h * cell, botH = bot.h * cell, gap = Math.round(cell * 2);
-  var pt = inset + topH + gap + 6, pb = inset + botH + gap + 6, px = Math.max(28, inset + cell * 2 + 16);
-  sec.style.setProperty('--st-pt', pt.toFixed(1) + 'px');
-  sec.style.setProperty('--st-pb', pb.toFixed(1) + 'px');
-  sec.style.setProperty('--st-px', px.toFixed(1) + 'px');
+  var Wpx = sec.clientWidth, Hpx = sec.clientHeight;
+  var edge = Wpx < 480 ? 5 : 12;                       // 框离卡片边多远
+  var sizes = f.cell || [1.5, 2.5];                     // 一针多大：手机 / 电脑
+  var c = Wpx < 480 ? sizes[0] : sizes[1];
+  var Wc = Math.floor((Wpx - 2 * edge) / c), Hc = Math.floor((Hpx - 2 * edge) / c);
+  // 花边要占的厚度：雪花 + 空两格 + 蝴蝶结 + 再空几格，正文缩进这么多
+  var depth = (STITCH.flake.flake.length + 2 + STITCH.bow.rows.length + (Wpx < 480 ? 3 : 4)) * c + edge;
+  sec.style.setProperty('--st-pt', Math.max(26, depth).toFixed(1) + 'px');
+  sec.style.setProperty('--st-pb', Math.max(44, depth).toFixed(1) + 'px');
+  sec.style.setProperty('--st-px', Math.max(28, depth).toFixed(1) + 'px');
   sec.classList.add('stitched');
-  var sideTop = inset + topH + gap, sideBot = inset + botH + gap;
-  var sideN = Math.max(0, Math.floor((sec.clientHeight - sideTop - sideBot) / cell));
-  var key = _notes.month + '|' + sec.clientWidth + '|' + sideN;
-  if (box && key === _stitchLast) return;
+  var key = _notes.month + '|' + Wpx + '|' + Hpx;
+  if (cv && key === _stitchLast) return;
   _stitchLast = key;
-  if (!box) {
-    box = document.createElement('div');
-    box.className = 'stitch-frame';
-    box.setAttribute('aria-hidden', 'true');
-    sec.insertBefore(box, sec.firstChild);
+  if (!cv) {
+    cv = document.createElement('canvas');
+    cv.className = 'stitch-frame';
+    cv.setAttribute('aria-hidden', 'true');
+    sec.insertBefore(cv, sec.firstChild);
   }
-  var side = _stitchZigzag(sideN), sideSvg = _stitchSvg(side.cells, side.w, side.h, STITCH.zigzag.color, cell);
-  box.innerHTML =
-    '<div class="stitch-band" style="top:' + inset + 'px;left:' + inset + 'px">' + _stitchSvg(top.cells, top.w, top.h, STITCH.bow.color, cell) + '</div>' +
-    '<div class="stitch-band" style="bottom:' + inset + 'px;left:' + inset + 'px">' + _stitchSvg(bot.cells, bot.w, bot.h, STITCH.flake.color, cell) + '</div>' +
-    '<div class="stitch-band" style="top:' + sideTop.toFixed(1) + 'px;left:' + inset + 'px">' + sideSvg + '</div>' +
-    '<div class="stitch-band" style="top:' + sideTop.toFixed(1) + 'px;right:' + inset + 'px;transform:scaleX(-1)">' + sideSvg + '</div>';
+  var dpr = Math.min(3, window.devicePixelRatio || 1);
+  var w = Wc * c, h = Hc * c, ox = (Wpx - w) / 2, oy = (Hpx - h) / 2;
+  cv.style.left = ox.toFixed(1) + 'px'; cv.style.top = oy.toFixed(1) + 'px';
+  cv.style.width = w.toFixed(1) + 'px'; cv.style.height = h.toFixed(1) + 'px';
+  cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr);
+  var ctx = cv.getContext('2d');
+  ctx.setTransform(dpr * c, 0, 0, dpr * c, 0, 0);       // 之后按格子画
+  ctx.lineCap = 'round';
+  ctx.lineWidth = Math.max(0.19, 0.6 / c);               // 针太小时线别细到看不见（至少 0.6 像素）
+  var cells = _stitchFrameCells(Wc, Hc);
+  [['y', STITCH.flake.color], ['p', STITCH.bow.color]].forEach(function(pair) {
+    var list = cells[pair[0]];
+    ctx.strokeStyle = pair[1];
+    ctx.beginPath();
+    for (var i = 0; i < list.length; i++) {
+      var x = list[i][0], y = list[i][1];
+      ctx.moveTo(x + .14, y + .14); ctx.lineTo(x + .86, y + .86);
+      ctx.moveTo(x + .86, y + .14); ctx.lineTo(x + .14, y + .86);
+    }
+    ctx.stroke();
+  });
 }
 // 宽度变了（转屏、拖窗口）、高度变了（换月份格子多了一行、红点提示出来）都重新绣
 (function() {
