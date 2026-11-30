@@ -1462,20 +1462,19 @@
   .note-sticker-big img { width:100%; height:100%; object-fit:contain; }
   .note-box-text { font-size:14px; line-height:1.85; white-space:pre-wrap; }
   .note-thread { padding:4px 4px 0; }
-  /* 十二月飘雪：在内容上面、弹层下面，点不到 */
-  #season-snow { position:fixed; inset:0; z-index:8999; pointer-events:none; overflow:hidden; }
-  #season-snow .snowflake { position:absolute; top:-30px; border-radius:50%;
-    background:radial-gradient(circle, rgba(255,255,255,.97) 0%, rgba(255,255,255,.75) 45%, rgba(255,255,255,0) 72%);
-    filter:drop-shadow(0 0 1.5px rgba(105,118,140,.45));   /* 浅色底上也看得见，像 EMMO 那种软软的雪 */
-    animation-name:seasonSnowFall, seasonSnowSway; animation-timing-function:linear, ease-in-out;
-    animation-iteration-count:infinite, infinite; animation-direction:normal, alternate; }
-  #season-snow .snowflake.img { border-radius:0; background:center/contain no-repeat; filter:drop-shadow(0 0 1px rgba(105,118,140,.35)); }
-  #season-snow .snowflake.spin { animation-name:seasonSnowFall, seasonSnowSway, seasonSnowSpin;
-    animation-timing-function:linear, ease-in-out, linear; animation-iteration-count:infinite, infinite, infinite;
-    animation-direction:normal, alternate, normal; }
-  @keyframes seasonSnowSpin { from { transform:rotate(0deg); } to { transform:rotate(var(--spin, 360deg)); } }
-  @keyframes seasonSnowFall { to { top:105vh; } }
-  @keyframes seasonSnowSway { from { margin-left:-14px; } to { margin-left:14px; } }
+  /* 十二月飘雪：在内容上面、弹层下面，点不到。
+     每片雪三层套着：外层往下落、中层左右飘、里层转圈，全用 transform（只动图层不重新排版），
+     原来动的是 top / margin-left，每一帧都要重排整页，手机上会卡（11.30 她录屏发现卡卡的） */
+  #season-snow { position:fixed; inset:0; z-index:8999; pointer-events:none; overflow:hidden; contain:strict; }
+  #season-snow .snowflake { position:absolute; top:-40px; will-change:transform; animation:seasonSnowFall linear infinite; }
+  #season-snow .sf-sway { will-change:transform; animation:seasonSnowSway ease-in-out infinite alternate; }
+  #season-snow .sf-body { border-radius:50%;
+    background:radial-gradient(circle, rgba(255,255,255,.97) 0%, rgba(255,255,255,.75) 45%, rgba(255,255,255,0) 72%); }
+  #season-snow .sf-body.img { border-radius:0; background:center/contain no-repeat; filter:drop-shadow(0 0 1px rgba(105,118,140,.35)); }
+  #season-snow .sf-body.spin { will-change:transform; animation:seasonSnowSpin linear infinite; }
+  @keyframes seasonSnowSpin { from { transform:rotate(var(--rot0, 0deg)); } to { transform:rotate(calc(var(--rot0, 0deg) + var(--spin, 360deg))); } }
+  @keyframes seasonSnowFall { from { transform:translateY(0); } to { transform:translateY(calc(100vh + 80px)); } }
+  @keyframes seasonSnowSway { from { transform:translateX(-14px); } to { transform:translateX(14px); } }
   .notes-month-row { display:flex; align-items:center; justify-content:center; gap:6px; }
   .notes-month-deco { height:52px; width:auto; }
   .notes-month-deco.mirrored { transform:scaleX(-1); }
@@ -1504,17 +1503,18 @@
   /* 顶栏雪橇：只在十二月（或 #xmas 预览）出现。像素图按倍数放大，不糊 */
   /* 场景自己裁边（overflow:hidden）：雪橇滑出右边时不能把整个网页撑宽（11.30 她说雪橇把网页推走了） */
   .xmas-scene { display:none; position:absolute; left:0; right:0; bottom:calc(var(--px) * -12); height:calc(var(--px) * 54); overflow:hidden;
-    pointer-events:none; z-index:2; --px:1.25px; --snow:#C6EAFC; }
+    pointer-events:none; z-index:2; --px:1.25px; --snow:#C6EAFC; container-type:inline-size; }
   body.xmas-season .xmas-scene { display:block; }
   /* 录屏模式（网址带 #rec）：顶栏只留雪橇，名字、按钮、底栏都藏起来；顶栏高度不变，雪橇照样滑 */
   body.rec-mode .header h1, body.rec-mode .header-actions { visibility:hidden !important; }
   body.rec-mode #ours-nav, body.rec-mode #ours-nav-veil { display:none !important; }
   .xmas-scene img { image-rendering:pixelated; image-rendering:crisp-edges; display:block; }
   .xmas-sleigh { position:absolute; left:0; bottom:calc(var(--px) * 14); width:calc(var(--px) * 36); height:calc(var(--px) * 28);
-    animation:xmasSleighRide 22s linear infinite; }
+    animation:xmasSleighRide 22s linear infinite; will-change:transform; }
   .xmas-sleigh img { position:relative; width:100%; height:100%; animation:xmasSleighBob .5s steps(2, jump-none) infinite alternate; }
   /* 从左边外面滑进来，滑出右边，歇一会儿再来 */
-  @keyframes xmasSleighRide { 0% { left:calc(var(--px) * -44); } 70%, 100% { left:100%; } }
+  /* 动 transform 不动 left（left 每帧都要重排顶栏）；100cqw = 场景的宽度 */
+  @keyframes xmasSleighRide { 0% { transform:translateX(calc(var(--px) * -44)); } 70%, 100% { transform:translateX(100cqw); } }
   @keyframes xmasSleighBob { from { transform:translateY(0); } to { transform:translateY(calc(var(--px) * -1)); } }
   /* 雪橇周围的像素小雪：一格的小点和五格的小十字，从雪橇上头飘下来，往后（左）落一点，跟着雪橇走 */
   .xmas-flake { position:absolute; top:calc(var(--px) * -10); width:var(--px); height:var(--px); background:var(--snow);
@@ -7437,35 +7437,35 @@ function startSeasonSnow() {
   var box = document.createElement('div');
   box.id = 'season-snow';
   box.setAttribute('aria-hidden', 'true');
-  var n = window.innerWidth < 600 ? 42 : 70;   // 她说不够多
+  var n = window.innerWidth < 600 ? 36 : 60;
   var flakes = NOTES_DECO.snow || [], soft = NOTES_DECO.snowSoft || [];
   for (var i = 0; i < n; i++) {
-    var f = document.createElement('div');
     // 一半多是雪花，剩下是小雪团；都没画的话退回软白点
     var useFlake = flakes.length && (!soft.length || Math.random() < 0.6);
     var pool = useFlake ? flakes : soft;
     var size = 9 + Math.random() * 15;
-    f.className = 'snowflake';
+    var f = document.createElement('div'), sway = document.createElement('div'), body = document.createElement('div');
+    f.className = 'snowflake'; sway.className = 'sf-sway'; body.className = 'sf-body';
     if (pool.length) {
-      f.className += ' img' + (useFlake ? ' spin' : '');
-      f.style.backgroundImage = 'url(' + pool[Math.floor(Math.random() * pool.length)] + ')';
+      body.className += ' img' + (useFlake ? ' spin' : '');
+      body.style.backgroundImage = 'url(' + pool[Math.floor(Math.random() * pool.length)] + ')';
       size = useFlake ? 16 + Math.random() * 16 : 8 + Math.random() * 8;
-      f.style.transform = 'rotate(' + Math.floor(Math.random() * 360) + 'deg)';
+      body.style.setProperty('--rot0', Math.floor(Math.random() * 360) + 'deg');
+      if (!useFlake) body.style.transform = 'rotate(' + Math.floor(Math.random() * 360) + 'deg)';
     }
-    f.style.width = f.style.height = size + 'px';
-    f.style.left = (Math.random() * 100) + 'vw';
+    body.style.width = body.style.height = size.toFixed(1) + 'px';
+    f.style.left = (Math.random() * 100).toFixed(2) + 'vw';
     f.style.opacity = (0.55 + Math.random() * 0.4).toFixed(2);
-    var fall = (10 + Math.random() * 12).toFixed(1) + 's', sway = (3 + Math.random() * 3).toFixed(1) + 's';
-    var d1 = (-Math.random() * 20).toFixed(1) + 's', d2 = (-Math.random() * 6).toFixed(1) + 's';
-    if (f.className.indexOf('spin') >= 0) {
-      f.style.animationDuration = fall + ', ' + sway + ', ' + (14 + Math.random() * 16).toFixed(1) + 's';
-      f.style.animationDelay = d1 + ', ' + d2 + ', ' + (-Math.random() * 20).toFixed(1) + 's';
-      if (Math.random() < 0.5) f.style.setProperty('--spin', '-360deg');
-    } else {
-      f.style.animationDuration = fall + ', ' + sway;
-      f.style.animationDelay = d1 + ', ' + d2;
+    f.style.animationDuration = (10 + Math.random() * 12).toFixed(1) + 's';
+    f.style.animationDelay = (-Math.random() * 22).toFixed(1) + 's';
+    sway.style.animationDuration = (3 + Math.random() * 3).toFixed(1) + 's';
+    sway.style.animationDelay = (-Math.random() * 6).toFixed(1) + 's';
+    if (body.className.indexOf('spin') >= 0) {
+      body.style.animationDuration = (14 + Math.random() * 16).toFixed(1) + 's';
+      body.style.animationDelay = (-Math.random() * 20).toFixed(1) + 's';
+      if (Math.random() < 0.5) body.style.setProperty('--spin', '-360deg');
     }
-    box.appendChild(f);
+    sway.appendChild(body); f.appendChild(sway); box.appendChild(f);
   }
   document.body.appendChild(box);
 }
