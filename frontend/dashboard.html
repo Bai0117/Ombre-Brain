@@ -3401,7 +3401,7 @@ body[data-space="system"] .tabs .tab[data-tab="stitch"] { display:none !importan
 <div class="content" id="stitch-view" style="display:none">
   <div class="config-section stitch-card">
     <h3 class="stitch-title"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 5l6 6M11 5l-6 6M13 13l6 6M19 13l-6 6"/></svg> 十字绣</h3>
-    <p class="stitch-hint">放一张像素小图进来（dotpict 导出的、Procreate 小画布画的都行），每一格会变成一针一模一样的 ×。</p>
+    <p class="stitch-hint">放一张像素小图进来（dotpict 导出的、Procreate 小画布画的、截图都行），每一格会变成一针。截图里的灰白棋盘格、白底会自动认出来去掉，存下来是透明底。</p>
     <label class="stitch-drop" id="stitch-drop">
       <input type="file" id="stitch-file" accept="image/*" onchange="stitchLoadFile(this.files && this.files[0])">
       <span id="stitch-drop-text">点这里选一张图</span>
@@ -3409,6 +3409,20 @@ body[data-space="system"] .tabs .tab[data-tab="stitch"] { display:none !importan
     <div class="stitch-preview-wrap"><canvas id="stitch-canvas" aria-label="十字绣预览"></canvas></div>
     <div class="stitch-opts">
       <div class="stitch-row"><span>原图一格</span><input type="number" id="stitch-src-cell" min="1" max="200" value="1" oninput="stitchRender()"><em>像素</em><button type="button" class="stitch-mini" onclick="stitchAutoCell()">自动</button></div>
+      <div class="stitch-row"><span>针法</span>
+        <label class="stitch-radio"><input type="radio" name="stitch-shape" value="cross" checked onchange="stitchRender()">十字 ×</label>
+        <label class="stitch-radio"><input type="radio" name="stitch-shape" value="dot" onchange="stitchRender()">圆点 ●</label>
+        <label class="stitch-radio"><input type="radio" name="stitch-shape" value="square" onchange="stitchRender()">方块 ■</label>
+        <label class="stitch-radio"><input type="radio" name="stitch-shape" value="bead" onchange="stitchRender()">珠子 ◎</label>
+        <label class="stitch-radio"><input type="radio" name="stitch-shape" value="half" onchange="stitchRender()">半针 ╱</label>
+        <label class="stitch-radio"><input type="radio" name="stitch-shape" value="heart" onchange="stitchRender()">爱心 ♥</label>
+      </div>
+      <div class="stitch-row"><span>去掉背景</span>
+        <label class="stitch-radio"><input type="radio" name="stitch-bgcut" value="edge" checked onchange="stitchRender()">连着边的</label>
+        <label class="stitch-radio"><input type="radio" name="stitch-bgcut" value="all" onchange="stitchRender()">全部（含洞里）</label>
+        <label class="stitch-radio"><input type="radio" name="stitch-bgcut" value="none" onchange="stitchRender()">不去</label>
+      </div>
+      <div class="stitch-row"><span>背景容差</span><input type="range" id="stitch-tol" min="4" max="80" value="24" oninput="stitchRender()"><em id="stitch-tol-v">24</em></div>
       <div class="stitch-row"><span>每针大小</span><input type="range" id="stitch-cell" min="8" max="64" value="28" oninput="stitchRender()"><em id="stitch-cell-v">28</em></div>
       <div class="stitch-row"><span>针脚间距</span><input type="range" id="stitch-pad" min="0" max="40" value="16" oninput="stitchRender()"><em id="stitch-pad-v">16%</em></div>
       <div class="stitch-row"><span>线的粗细</span><input type="range" id="stitch-lw" min="6" max="40" value="20" oninput="stitchRender()"><em id="stitch-lw-v">20%</em></div>
@@ -13519,13 +13533,26 @@ function stitchAutoCell() {
   var d = _stitch.img; if (!d) return;
   var W = d.width, H = d.height, a = d.data, counts = {};
   function same(i, j) { return Math.abs(a[i]-a[j]) + Math.abs(a[i+1]-a[j+1]) + Math.abs(a[i+2]-a[j+2]) + Math.abs(a[i+3]-a[j+3]) < 60; }
+  // 先认出背景色（四条边上常见的颜色，截图里的棋盘格就是两种灰白），背景的色块不算：
+  // 不然棋盘格一格的大小会被当成像素一格（12.3 她截图进来，格子被认成了两倍大）
+  var bgc = [], seen = 0;
+  function addB(x, y) {
+    var k = (y * W + x) * 4; if (a[k+3] < 128) return; seen++;
+    for (var q = 0; q < bgc.length; q++) { var c = bgc[q]; if (Math.abs(c[0]-a[k]) < 24 && Math.abs(c[1]-a[k+1]) < 24 && Math.abs(c[2]-a[k+2]) < 24) { c[3]++; return; } }
+    bgc.push([a[k], a[k+1], a[k+2], 1]);
+  }
+  var bs = Math.max(1, Math.floor(Math.min(W, H) / 200));
+  for (var bx = 0; bx < W; bx += bs) { addB(bx, 0); addB(bx, H - 1); }
+  for (var by = 0; by < H; by += bs) { addB(0, by); addB(W - 1, by); }
+  bgc = bgc.filter(function(c) { return c[3] >= seen * 0.1; });
+  function isBgPx(k) { for (var q = 0; q < bgc.length; q++) { var c = bgc[q]; if (Math.abs(c[0]-a[k]) < 24 && Math.abs(c[1]-a[k+1]) < 24 && Math.abs(c[2]-a[k+2]) < 24) return true; } return false; }
   var step = Math.max(1, Math.floor(H / 120));
   for (var y = 0; y < H; y += step) {
     var run = 1;
     for (var x = 1; x <= W; x++) {
       if (x < W && same((y*W+x)*4, (y*W+x-1)*4)) { run++; continue; }
       var startIdx = (y*W + x - run) * 4;
-      var blank = a[startIdx+3] < 128 || (a[startIdx] > 235 && a[startIdx+1] > 235 && a[startIdx+2] > 235);
+      var blank = a[startIdx+3] < 128 || (a[startIdx] > 235 && a[startIdx+1] > 235 && a[startIdx+2] > 235) || isBgPx(startIdx);
       if (!blank && run < W / 2) counts[run] = (counts[run] || 0) + 1;
       run = 1;
     }
@@ -13557,25 +13584,98 @@ function stitchRender() {
   var thread = _stitchEl('stitch-thread').value;
   var tr = parseInt(thread.slice(1,3),16), tg = parseInt(thread.slice(3,5),16), tb = parseInt(thread.slice(5,7),16);
   var bgColor = document.querySelector('input[name=stitch-bg]:checked').value === 'color' ? _stitchEl('stitch-fabric').value : null;
+  var shape = (document.querySelector('input[name=stitch-shape]:checked') || {}).value || 'cross';
+  var bgcut = (document.querySelector('input[name=stitch-bgcut]:checked') || {}).value || 'edge';
+  var tol = +_stitchEl('stitch-tol').value; _stitchEl('stitch-tol-v').textContent = tol;
+  // 1) 每一格取一个颜色：这一格中间一半那块的平均色（JPEG、截图边上会花，中间稳；透明的像素不算）
+  var C = new Array(cols * rows);
+  for (var gy = 0; gy < rows; gy++) for (var gx = 0; gx < cols; gx++) {
+    var xa = gx * sc, ya = gy * sc, xb = Math.min(W, xa + sc), yb = Math.min(d.height, ya + sc);
+    var mx0 = Math.floor(xa + (xb - xa) / 4), mx1 = Math.max(mx0 + 1, Math.ceil(xb - (xb - xa) / 4));
+    var my0 = Math.floor(ya + (yb - ya) / 4), my1 = Math.max(my0 + 1, Math.ceil(yb - (yb - ya) / 4));
+    var sr = 0, sg = 0, sb = 0, sn = 0, tot = 0;
+    for (var yy = my0; yy < my1 && yy < d.height; yy++) for (var xx = mx0; xx < mx1 && xx < W; xx++) {
+      var k = (yy * W + xx) * 4; tot++;
+      if (a[k+3] < 128) continue;
+      sr += a[k]; sg += a[k+1]; sb += a[k+2]; sn++;
+    }
+    C[gy * cols + gx] = sn * 2 > tot ? [Math.round(sr/sn), Math.round(sg/sn), Math.round(sb/sn)] : null;
+  }
+  // 2) 认背景：最外一圈格子里出现得多的颜色（棋盘格就是两种灰白，白底就是白）。
+  //    「连着边的」：从四边往里漫，只去掉和边连着的那片（杯子里面的白不会被误去掉）；「全部」：哪里有这几种颜色都去掉
+  var cut = new Uint8Array(cols * rows);
+  function near(c, q) { return Math.abs(c[0]-q[0]) <= tol && Math.abs(c[1]-q[1]) <= tol && Math.abs(c[2]-q[2]) <= tol; }
+  if (bgcut !== 'none') {
+    var border = [], clusters = [];
+    for (gx = 0; gx < cols; gx++) { border.push(gx); border.push((rows-1)*cols + gx); }
+    for (gy = 1; gy < rows - 1; gy++) { border.push(gy*cols); border.push(gy*cols + cols - 1); }
+    var nb = 0;
+    border.forEach(function(idx) {
+      var c = C[idx]; if (!c) return; nb++;
+      for (var q = 0; q < clusters.length; q++) if (near(c, clusters[q].c)) { clusters[q].n++; return; }
+      clusters.push({ c: c, n: 1 });
+    });
+    var bg = clusters.filter(function(q) { return q.n >= Math.max(2, nb * 0.1); }).map(function(q) { return q.c; });
+    var isBg = function(idx) { var c = C[idx]; if (!c) return false; for (var q = 0; q < bg.length; q++) if (near(c, bg[q])) return true; return false; };
+    if (bg.length && bgcut === 'all') { for (var t = 0; t < C.length; t++) if (isBg(t)) cut[t] = 1; }
+    else if (bg.length) {
+      var stack = [];
+      border.forEach(function(idx) { if (!cut[idx] && isBg(idx)) { cut[idx] = 1; stack.push(idx); } });
+      while (stack.length) {
+        var cur = stack.pop(), cx0 = cur % cols, cy0 = (cur - cx0) / cols;
+        [[1,0],[-1,0],[0,1],[0,-1]].forEach(function(dd) {
+          var nx = cx0 + dd[0], ny = cy0 + dd[1];
+          if (nx < 0 || ny < 0 || nx >= cols || ny >= rows) return;
+          var ni = ny * cols + nx;
+          if (!cut[ni] && isBg(ni)) { cut[ni] = 1; stack.push(ni); }
+        });
+      }
+    }
+  }
+  // 3) 一格一针
   cv.width = cols * cell; cv.height = rows * cell;
   var g = cv.getContext('2d');
   g.clearRect(0, 0, cv.width, cv.height);
   if (bgColor) { g.fillStyle = bgColor; g.fillRect(0, 0, cv.width, cv.height); }
-  g.lineCap = 'round'; g.lineWidth = Math.max(1.5, cell * lwp);
+  g.lineCap = 'round'; g.lineJoin = 'round';
+  var lw = Math.max(1.5, cell * lwp);
   var p = cell * pad, n = 0;
-  for (var gy = 0; gy < rows; gy++) {
-    for (var gx = 0; gx < cols; gx++) {
-      // 取这一格正中间的颜色（JPEG 边上会花，中间稳）
-      var cx = Math.min(W - 1, Math.floor(gx * sc + sc / 2)), cy = Math.min(d.height - 1, Math.floor(gy * sc + sc / 2));
-      var i = (cy * W + cx) * 4, r = a[i], gg = a[i+1], b = a[i+2], al = a[i+3];
-      if (al < 128) continue;
+  for (gy = 0; gy < rows; gy++) {
+    for (gx = 0; gx < cols; gx++) {
+      var c = C[gy * cols + gx];
+      if (!c || cut[gy * cols + gx]) continue;
+      var r = c[0], gg = c[1], b = c[2];
       if (white && r > 235 && gg > 235 && b > 235) continue;
       if (oneColor) { r = tr; gg = tg; b = tb; }
+      var col = 'rgb(' + r + ',' + gg + ',' + b + ')';
       var x0 = gx*cell + p, y0 = gy*cell + p, x1 = (gx+1)*cell - p, y1 = (gy+1)*cell - p;
-      g.strokeStyle = under ? _stitchDarker(r, gg, b) : 'rgb(' + r + ',' + gg + ',' + b + ')';
-      g.beginPath(); g.moveTo(x0, y1); g.lineTo(x1, y0); g.stroke();
-      g.strokeStyle = 'rgb(' + r + ',' + gg + ',' + b + ')';
-      g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y1); g.stroke();
+      var mxc = (x0 + x1) / 2, myc = (y0 + y1) / 2, sz = Math.max(1, x1 - x0);
+      g.lineWidth = lw;
+      if (shape === 'dot') {
+        g.fillStyle = col; g.beginPath(); g.arc(mxc, myc, sz / 2, 0, Math.PI * 2); g.fill();
+      } else if (shape === 'square') {
+        g.fillStyle = col; g.fillRect(x0, y0, sz, sz);
+      } else if (shape === 'bead') {
+        // 珠子：空心的小圆圈，线粗就是珠子壁的厚度；勾了「压线」就在左上点一点高光
+        var br = Math.max(0.5, sz / 2 - lw / 2);
+        g.strokeStyle = col; g.beginPath(); g.arc(mxc, myc, br, 0, Math.PI * 2); g.stroke();
+        if (under) { g.fillStyle = 'rgba(255,255,255,.55)'; g.beginPath(); g.arc(mxc - br * .5, myc - br * .5, Math.max(.6, lw * .35), 0, Math.PI * 2); g.fill(); }
+      } else if (shape === 'half') {
+        g.strokeStyle = col; g.beginPath(); g.moveTo(x0, y1); g.lineTo(x1, y0); g.stroke();
+      } else if (shape === 'heart') {
+        // 小爱心：两个圆鼓包 + 往下收的尖
+        var hw = sz / 2;
+        g.fillStyle = col; g.beginPath();
+        g.moveTo(mxc, y1);
+        g.bezierCurveTo(mxc - hw * 1.15, myc + hw * .25, mxc - hw * 1.05, y0 - hw * .15, mxc, y0 + hw * .42);
+        g.bezierCurveTo(mxc + hw * 1.05, y0 - hw * .15, mxc + hw * 1.15, myc + hw * .25, mxc, y1);
+        g.fill();
+      } else {
+        g.strokeStyle = under ? _stitchDarker(r, gg, b) : col;
+        g.beginPath(); g.moveTo(x0, y1); g.lineTo(x1, y0); g.stroke();
+        g.strokeStyle = col;
+        g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y1); g.stroke();
+      }
       n++;
     }
   }
