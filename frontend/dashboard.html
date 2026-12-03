@@ -1494,8 +1494,6 @@
   .notes-jan-deco img { position:absolute; display:block; height:auto; }
   .nj-lantern { opacity:.5; }
   .nj-village { opacity:.55; }
-  .nj-teapot { opacity:.8; image-rendering:pixelated; image-rendering:crisp-edges; }
-  @media (prefers-color-scheme: dark) { .nj-teapot { opacity:.62; } }
   /* 深色底上深红、深蓝的线看不见：反一下色再把色相转回来，变成同一个颜色的浅版（浅粉灯笼、浅紫村子） */
   @media (prefers-color-scheme: dark) {
     .nj-lantern { filter:invert(1) hue-rotate(180deg); opacity:.42; }
@@ -2779,7 +2777,7 @@ body[data-space="system"] .tabs .tab[data-tab="stitch"] { display:none !importan
     <div class="xmas-sleigh" id="xmas-sleigh"><img src="/static/deco-sleigh.png" alt="" /></div>
   </div>
   <!-- 一月：她画的粉色茶壶给小杯子倒茶（壶站着→歪一下、小杯子跳过来→倒茶冒热气），站在顶栏里 -->
-  <div id="jan-scene" class="jan-scene" aria-hidden="true"><img src="/static/deco-teapot.gif" alt="" /></div>
+  <div id="jan-scene" class="jan-scene" aria-hidden="true"><img src="/static/deco-teapot.png" alt="" /></div>
   <div class="header-meta">
     <!-- 记忆归属徽标：多人共用一套 OB 时（owner_count>=2）显示「这份记忆是谁的」，单人隐藏。
          由 loadOwnerBadge() 按 /api/config 的 owner_name / owner_count 填充。 -->
@@ -3217,8 +3215,6 @@ body[data-space="system"] .tabs .tab[data-tab="stitch"] { display:none !importan
       <div class="notes-jan-deco" aria-hidden="true">
         <img class="nj-lantern" src="/static/deco-lantern.png" alt="" />
         <img class="nj-village" src="/static/deco-village.png" alt="" />
-        <!-- 右上那块空着（她圈的 4、5 列第 1–4 行）：她画的粉色茶壶倒茶，一直循环 -->
-        <img class="nj-teapot" src="/static/deco-teapot.gif" alt="" />
       </div>
       <!-- 两块板两个像素字母按钮：L（Luar，大章鱼，他的板）和 B（Bai，小水母，她的板）。选中的亮、跳一下，没选中的淡淡的 -->
       <div class="notes-board-toggle px" data-on="ai" role="tablist">
@@ -7455,7 +7451,6 @@ var _stitchLast = '', _stitchInner = 0;
 var NOTES_JAN = {
   lantern: { x: 0.235, w: 0.44 },   // 链子在格子宽度的 23.5% 处（第一、二列之间，她参考图上的位置），灯笼宽是格子宽的 44%
   village: { inset: 2 },             // 村子左右离花边里沿几像素，底边对齐最后一行泡泡的底
-  teapot: { x: 0.79, w: 0.5, rows: [1, 4] }   // 茶壶：中心在第 4、5 列中间，宽是格子宽的一半，上下居中在第 1–4 行那一块（她圈的）
 };
 function _notesPlaceJan() {
   var sec = document.querySelector('#notes-view .config-section'), grid = document.getElementById('notes-grid');
@@ -7468,16 +7463,6 @@ function _notesPlaceJan() {
     lan.style.width = lw.toFixed(1) + 'px';
     lan.style.left = (gr.left - sr.left + NOTES_JAN.lantern.x * gr.width - lw / 2).toFixed(1) + 'px';
     lan.style.top = (_stitchInner - 1).toFixed(1) + 'px';
-  }
-  var tea = sec.querySelector('.nj-teapot'), T = NOTES_JAN.teapot;
-  if (tea) {
-    var tw = T.w * gr.width, th = tw * (tea.naturalWidth ? tea.naturalHeight / tea.naturalWidth : 345 / 561);
-    var kids = grid.children, r0 = kids[(T.rows[0] - 1) * 5], r1 = kids[(T.rows[1] - 1) * 5] || kids[kids.length - 1];
-    var cy = r0 && r1 ? (r0.getBoundingClientRect().top + r1.getBoundingClientRect().bottom) / 2 - sr.top : gr.top - sr.top + gr.height * 0.35;
-    tea.style.width = tw.toFixed(1) + 'px';
-    tea.style.left = (gr.left - sr.left + T.x * gr.width - tw / 2).toFixed(1) + 'px';
-    tea.style.top = (cy - th / 2).toFixed(1) + 'px';
-    if (!tea.complete) tea.onload = function() { _notesPlaceJan(); };
   }
   if (vil) {
     var vi = _stitchInner + NOTES_JAN.village.inset, vw = sr.width - 2 * vi;
