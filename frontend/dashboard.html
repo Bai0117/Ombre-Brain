@@ -7443,7 +7443,7 @@ var _stitchLast = '', _stitchInner = 0;
 // 一月：灯笼和小村子。都按格子那一块和花边里沿算位置，换屏幕宽度也跟着走
 var NOTES_JAN = {
   lantern: { x: 0.235, w: 0.44 },   // 链子在格子宽度的 23.5% 处（第一、二列之间，她参考图上的位置），灯笼宽是格子宽的 44%
-  village: { inset: 2 }              // 村子贴着花边里沿坐着，左右离花边几像素
+  village: { inset: 2 }              // 村子左右离花边里沿几像素，底边对齐最后一行泡泡的底
 };
 function _notesPlaceJan() {
   var sec = document.querySelector('#notes-view .config-section'), grid = document.getElementById('notes-grid');
@@ -7461,8 +7461,11 @@ function _notesPlaceJan() {
     var vi = _stitchInner + NOTES_JAN.village.inset, vw = sr.width - 2 * vi;
     vil.style.width = vw.toFixed(1) + 'px';
     vil.style.left = vi.toFixed(1) + 'px';
-    vil.style.top = 'auto';
-    vil.style.bottom = (_stitchInner + 1).toFixed(1) + 'px';
+    // 村子的底边对齐格子最后一行泡泡的底（她说的：在她那块板上坐在花边上会被 + 圆钮挡住）
+    var vh = vw * (vil.naturalHeight && vil.naturalWidth ? vil.naturalHeight / vil.naturalWidth : 488 / 1286);
+    vil.style.bottom = 'auto';
+    vil.style.top = (gr.bottom - sr.top - vh).toFixed(1) + 'px';
+    if (!vil.complete) vil.onload = function() { _notesPlaceJan(); };
   }
 }
 function renderNotesStitchFrame() {
