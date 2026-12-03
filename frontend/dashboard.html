@@ -1494,6 +1494,8 @@
   .notes-jan-deco img { position:absolute; display:block; height:auto; }
   .nj-lantern { opacity:.5; }
   .nj-village { opacity:.55; }
+  .nj-teapot { opacity:.8; image-rendering:pixelated; image-rendering:crisp-edges; }
+  @media (prefers-color-scheme: dark) { .nj-teapot { opacity:.62; } }
   /* 深色底上深红、深蓝的线看不见：反一下色再把色相转回来，变成同一个颜色的浅版（浅粉灯笼、浅紫村子） */
   @media (prefers-color-scheme: dark) {
     .nj-lantern { filter:invert(1) hue-rotate(180deg); opacity:.42; }
@@ -1539,6 +1541,11 @@
     100% { opacity:0; transform:translate(calc(var(--px) * var(--drift, -8)), calc(var(--px) * var(--fall, 34))); }
   }
   @media (min-width: 700px) { .xmas-scene { --px:1.75px; } }
+  /* 一月顶栏：粉色茶壶倒茶的动图，站在名字和右上按钮中间（只在一月或 #jan 预览出现） */
+  .jan-scene { display:none; position:absolute; left:58%; top:50%; transform:translate(-50%, -50%); height:40px; pointer-events:none; z-index:2; }
+  .jan-scene img { display:block; height:100%; width:auto; }
+  body.jan-season .jan-scene { display:block; }
+  @media (min-width: 700px) { .jan-scene { height:52px; } }
   /* 手机开了「减少动态效果」：雪橇停在顶栏中间不动，小雪不下 */
   @media (prefers-reduced-motion: reduce) {
     .xmas-sleigh { animation:none; left:calc(58% - var(--px) * 36); }
@@ -2771,6 +2778,8 @@ body[data-space="system"] .tabs .tab[data-tab="stitch"] { display:none !importan
   <div id="xmas-scene" class="xmas-scene" aria-hidden="true">
     <div class="xmas-sleigh" id="xmas-sleigh"><img src="/static/deco-sleigh.png" alt="" /></div>
   </div>
+  <!-- 一月：她画的粉色茶壶给小杯子倒茶（壶站着→歪一下、小杯子跳过来→倒茶冒热气），站在顶栏里 -->
+  <div id="jan-scene" class="jan-scene" aria-hidden="true"><img src="/static/deco-teapot.gif" alt="" /></div>
   <div class="header-meta">
     <!-- 记忆归属徽标：多人共用一套 OB 时（owner_count>=2）显示「这份记忆是谁的」，单人隐藏。
          由 loadOwnerBadge() 按 /api/config 的 owner_name / owner_count 填充。 -->
@@ -3208,6 +3217,8 @@ body[data-space="system"] .tabs .tab[data-tab="stitch"] { display:none !importan
       <div class="notes-jan-deco" aria-hidden="true">
         <img class="nj-lantern" src="/static/deco-lantern.png" alt="" />
         <img class="nj-village" src="/static/deco-village.png" alt="" />
+        <!-- 右上那块空着（她圈的 4、5 列第 1–4 行）：她画的粉色茶壶倒茶，一直循环 -->
+        <img class="nj-teapot" src="/static/deco-teapot.gif" alt="" />
       </div>
       <!-- 两块板两个像素字母按钮：L（Luar，大章鱼，他的板）和 B（Bai，小水母，她的板）。选中的亮、跳一下，没选中的淡淡的 -->
       <div class="notes-board-toggle px" data-on="ai" role="tablist">
@@ -7443,7 +7454,8 @@ var _stitchLast = '', _stitchInner = 0;
 // 一月：灯笼和小村子。都按格子那一块和花边里沿算位置，换屏幕宽度也跟着走
 var NOTES_JAN = {
   lantern: { x: 0.235, w: 0.44 },   // 链子在格子宽度的 23.5% 处（第一、二列之间，她参考图上的位置），灯笼宽是格子宽的 44%
-  village: { inset: 2 }              // 村子左右离花边里沿几像素，底边对齐最后一行泡泡的底
+  village: { inset: 2 },             // 村子左右离花边里沿几像素，底边对齐最后一行泡泡的底
+  teapot: { x: 0.79, w: 0.5, rows: [1, 4] }   // 茶壶：中心在第 4、5 列中间，宽是格子宽的一半，上下居中在第 1–4 行那一块（她圈的）
 };
 function _notesPlaceJan() {
   var sec = document.querySelector('#notes-view .config-section'), grid = document.getElementById('notes-grid');
@@ -7456,6 +7468,16 @@ function _notesPlaceJan() {
     lan.style.width = lw.toFixed(1) + 'px';
     lan.style.left = (gr.left - sr.left + NOTES_JAN.lantern.x * gr.width - lw / 2).toFixed(1) + 'px';
     lan.style.top = (_stitchInner - 1).toFixed(1) + 'px';
+  }
+  var tea = sec.querySelector('.nj-teapot'), T = NOTES_JAN.teapot;
+  if (tea) {
+    var tw = T.w * gr.width, th = tw * (tea.naturalWidth ? tea.naturalHeight / tea.naturalWidth : 345 / 561);
+    var kids = grid.children, r0 = kids[(T.rows[0] - 1) * 5], r1 = kids[(T.rows[1] - 1) * 5] || kids[kids.length - 1];
+    var cy = r0 && r1 ? (r0.getBoundingClientRect().top + r1.getBoundingClientRect().bottom) / 2 - sr.top : gr.top - sr.top + gr.height * 0.35;
+    tea.style.width = tw.toFixed(1) + 'px';
+    tea.style.left = (gr.left - sr.left + T.x * gr.width - tw / 2).toFixed(1) + 'px';
+    tea.style.top = (cy - th / 2).toFixed(1) + 'px';
+    if (!tea.complete) tea.onload = function() { _notesPlaceJan(); };
   }
   if (vil) {
     var vi = _stitchInner + NOTES_JAN.village.inset, vw = sr.width - 2 * vi;
@@ -7547,6 +7569,13 @@ window.addEventListener('hashchange', function() {
   if (typeof _notes !== 'undefined' && _notes.month !== 12) { _notes.month = 12; _notes.selected = ''; if (_notes.year) loadNotesView(); }
 });
 function _isSnowSeason() { return _seasonPreview() || new Date().getMonth() === 11; }
+// #jan 预览：顶栏的茶壶出来，小记月历直接翻到一月
+function _janPreview() { try { return /(^|[#&])jan($|&)/.test(location.hash.slice(1)); } catch (e) { return false; } }
+function _isJanSeason() { return _janPreview() || new Date().getMonth() === 0; }
+window.addEventListener('hashchange', function() {
+  if (!_janPreview() || typeof _notes === 'undefined') return;
+  if (_notes.month !== 1) { var y = new Date().getFullYear(); _notes.year = new Date().getMonth() === 0 ? y : y + 1; _notes.month = 1; _notes.selected = ''; if (_notes.year) loadNotesView(); }
+});
 // 雪橇周围的像素小雪：十来片，大小两种（一格的点、五格的十字），各落各的
 (function() {
   var sl = document.getElementById('xmas-sleigh');
@@ -7564,7 +7593,8 @@ function _isSnowSeason() { return _seasonPreview() || new Date().getMonth() === 
 })();
 // 顶栏的雪橇跟着雪一起：十二月或者 #xmas 预览
 function _syncXmasSeason() { try {
-  document.body.classList.toggle('xmas-season', _isSnowSeason());
+  document.body.classList.toggle('xmas-season', _isSnowSeason() && !_janPreview());
+  document.body.classList.toggle('jan-season', _isJanSeason());
   // 网址末尾带 rec（#rec 或 #xmas&rec）：录屏模式，藏起顶上的猫猫图标和 Bai&Luar、右上两个按钮、底下一排图标（她录屏给别人看，不想露名字）
   document.body.classList.toggle('rec-mode', /(^|[#&])rec($|&)/.test(location.hash.slice(1)));
 } catch (e) {} }
@@ -7658,7 +7688,10 @@ function _notesPad(n) { return (n < 10 ? '0' : '') + n; }
 function _notesMonthKey() { return _notes.year + '-' + _notesPad(_notes.month); }
 
 async function loadNotesView() {
-  if (!_notes.year) { var now = new Date(); _notes.year = now.getFullYear(); _notes.month = _seasonPreview() ? 12 : now.getMonth() + 1; }
+  if (!_notes.year) {
+    var now = new Date(); _notes.year = now.getFullYear(); _notes.month = _seasonPreview() ? 12 : now.getMonth() + 1;
+    if (_janPreview() && now.getMonth() !== 0) { _notes.year += 1; _notes.month = 1; }
+  }
   var grid = document.getElementById('notes-grid');
   if (!grid) return;
   try {
