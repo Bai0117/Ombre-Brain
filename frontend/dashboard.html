@@ -1496,11 +1496,8 @@
   .nj-village, .nj-sky { opacity:.6; }
   .nj-moon { opacity:.5; }
   /* 天上的星星：她那张图上半截的星空，竖着一截一截接上去（第二截左右翻过来，不显得重复），铺满村子上面到花边 */
-  .nj-sky { position:absolute; background:url(/static/deco-sky.png) repeat-y center bottom / 100% auto; }
-  /* 月亮后面的星星挖掉（她说星星和月亮凑一起了）：在星空上挖一个比月亮大一圈的圆洞，位置由 _notesPlaceJan 算 */
-  .nj-sky.has-moon {
-    -webkit-mask-image:radial-gradient(circle var(--mr) at var(--mx) var(--my), transparent 96%, #000 100%);
-            mask-image:radial-gradient(circle var(--mr) at var(--mx) var(--my), transparent 96%, #000 100%); }
+  /* 灯笼和月亮后面的星星挖掉（她说星星和它们凑一起了）：星空画在 canvas 上，再把月亮一圈、灯笼一圈（deco-lantern-halo.png，灯笼外扩一点、里头填满）擦掉 */
+  .nj-sky { position:absolute; display:block; }
   /* 深色底上深红的线看不见：灯笼反一下色再把色相转回来，变成浅粉；村子、星星、月亮本来就是浅蓝灰和灰，不用反 */
   @media (prefers-color-scheme: dark) {
     .nj-lantern { filter:invert(1) hue-rotate(180deg); opacity:.42; }
@@ -3224,7 +3221,7 @@ body[data-space="system"] .tabs .tab[data-tab="stitch"] { display:none !importan
       <div class="notes-jan-deco" aria-hidden="true">
         <img class="nj-lantern" src="/static/deco-lantern.png" alt="" />
         <!-- 12.3 晚上她带来新的村子（蓝灰色，上面一整片星星）和一轮十字绣满月：星星铺满村子上面的天，月亮挂在 January 右边那块空地上 -->
-        <div class="nj-sky"></div>
+        <canvas class="nj-sky"></canvas>
         <img class="nj-moon" src="/static/deco-moon.png" alt="" />
         <img class="nj-village" src="/static/deco-village.png?v=2" alt="" />
       </div>
@@ -7465,17 +7462,49 @@ var NOTES_JAN = {
   village: { inset: 2 },             // 村子左右离花边里沿几像素，底边对齐最后一行泡泡的底
   moon: { x: 0.86, w: 0.27, max: 150, gap: 0.02 },   // 月亮中心在格子宽度 86% 处，宽是格子宽的 27%（最大 150px）
 };
+// 星空：她那张图上半截的星星（deco-sky.png，已经接成两截、第二截左右翻过来），从村子顶上往上一截一截铺，
+// 然后把月亮一圈、灯笼一圈擦掉。图没下载完就等它下载完再画
+var _njImgs = {}, _njSkyKey = '';
+function _njImg(src) {
+  var im = _njImgs[src];
+  if (!im) { im = _njImgs[src] = new Image(); im.onload = function() { _njSkyKey = ''; _notesPlaceJan(); }; im.src = src; }
+  return im.complete && im.naturalWidth ? im : null;
+}
+function _njDrawSky(b, holes) {
+  var tile = _njImg('/static/deco-sky.png'), halo = holes.lantern ? _njImg('/static/deco-lantern-halo.png') : null;
+  if (!tile || (holes.lantern && !halo) || b.w < 1 || b.h < 1) return;
+  var dpr = Math.min(3, window.devicePixelRatio || 1);
+  var key = [b.w, b.h, dpr, JSON.stringify(holes)].join('|');
+  if (key === _njSkyKey) return;
+  _njSkyKey = key;
+  var cv = b.el, ctx = cv.getContext('2d');
+  cv.width = Math.round(b.w * dpr); cv.height = Math.round(b.h * dpr);
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, b.w, b.h);
+  var th = b.w * tile.naturalHeight / tile.naturalWidth;
+  for (var y = b.h - th; y > -th; y -= th) ctx.drawImage(tile, 0, y, b.w, th);
+  ctx.globalCompositeOperation = 'destination-out';
+  if (holes.moon) { ctx.beginPath(); ctx.arc(holes.moon.x - b.x, holes.moon.y - b.y, holes.moon.r, 0, Math.PI * 2); ctx.fill(); }
+  if (holes.lantern && halo) {
+    // 灯笼图 475 宽，halo 四边各多 20（和 deco-lantern-halo.png 一起生成的）
+    var k = holes.lantern.w / 475, pad = 20 * k;
+    ctx.drawImage(halo, holes.lantern.x - pad - b.x, holes.lantern.y - pad - b.y, halo.naturalWidth * k, halo.naturalHeight * k);
+  }
+  ctx.globalCompositeOperation = 'source-over';
+}
 function _notesPlaceJan() {
   var sec = document.querySelector('#notes-view .config-section'), grid = document.getElementById('notes-grid');
   if (!sec || !grid || sec.getAttribute('data-deco') !== 'jan') return;
   var lan = sec.querySelector('.nj-lantern'), vil = sec.querySelector('.nj-village');
   var sr = sec.getBoundingClientRect(), gr = grid.getBoundingClientRect();
   if (!gr.width) return;
+  var holes = {}, skyBox = null;
   if (lan) {
-    var lw = NOTES_JAN.lantern.w * gr.width;
+    var lw = NOTES_JAN.lantern.w * gr.width, lx = gr.left - sr.left + NOTES_JAN.lantern.x * gr.width - lw / 2, ly = _stitchInner - 1;
     lan.style.width = lw.toFixed(1) + 'px';
-    lan.style.left = (gr.left - sr.left + NOTES_JAN.lantern.x * gr.width - lw / 2).toFixed(1) + 'px';
-    lan.style.top = (_stitchInner - 1).toFixed(1) + 'px';
+    lan.style.left = lx.toFixed(1) + 'px';
+    lan.style.top = ly.toFixed(1) + 'px';
+    holes.lantern = { x: lx, y: ly, w: lw };
   }
   if (vil) {
     var vi = _stitchInner + NOTES_JAN.village.inset, vw = sr.width - 2 * vi;
@@ -7493,6 +7522,7 @@ function _notesPlaceJan() {
       var st = _stitchInner + 2;
       sky.style.left = vi.toFixed(1) + 'px'; sky.style.width = vw.toFixed(1) + 'px';
       sky.style.top = st.toFixed(1) + 'px'; sky.style.height = Math.max(0, vt - st).toFixed(1) + 'px';
+      skyBox = { el: sky, x: vi, y: st, w: vw, h: Math.max(0, vt - st) };
     }
   }
   // 月亮：January 右边、格子上面那块空地（她参考图的位置），底边离格子一点点，右边不碰花边
@@ -7505,14 +7535,10 @@ function _notesPlaceJan() {
     moon.style.left = mx.toFixed(1) + 'px';
     var my = gr.top - sr.top - mw - NOTES_JAN.moon.gap * gr.width;
     moon.style.top = my.toFixed(1) + 'px';
-    var skyEl = sec.querySelector('.nj-sky');
-    if (skyEl && skyEl.style.top) {
-      skyEl.classList.add('has-moon');
-      skyEl.style.setProperty('--mx', (mx + mw / 2 - parseFloat(skyEl.style.left)).toFixed(1) + 'px');
-      skyEl.style.setProperty('--my', (my + mw / 2 - parseFloat(skyEl.style.top)).toFixed(1) + 'px');
-      skyEl.style.setProperty('--mr', (mw / 2 + 6).toFixed(1) + 'px');
-    }
+    holes.moon = { x: mx + mw / 2, y: my + mw / 2, r: mw / 2 + 6 };
   }
+  if (skyBox) _njDrawSky(skyBox, holes);
+
 }
 function renderNotesStitchFrame() {
   var sec = document.querySelector('#notes-view .config-section');
