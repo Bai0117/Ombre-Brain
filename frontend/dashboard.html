@@ -1471,6 +1471,9 @@
   #season-snow .sf-body { border-radius:50%;
     background:radial-gradient(circle, rgba(255,255,255,.97) 0%, rgba(255,255,255,.75) 45%, rgba(255,255,255,0) 72%); }
   #season-snow .sf-body.img { border-radius:0; background:center/contain no-repeat; filter:drop-shadow(0 0 1px rgba(105,118,140,.35)); }
+  /* 一月的窗花：她剪的酒红色，不要雪花那圈蓝灰描边；深色底上提亮一点，不然红纸看不见 */
+  #season-snow .sf-body.img.papercut { filter:none; }
+  @media (prefers-color-scheme: dark) { #season-snow .sf-body.img.papercut { filter:brightness(1.75) saturate(.9); } }
   #season-snow .sf-body.spin { will-change:transform; animation:seasonSnowSpin linear infinite; }
   @keyframes seasonSnowSpin { from { transform:rotate(var(--rot0, 0deg)); } to { transform:rotate(calc(var(--rot0, 0deg) + var(--spin, 360deg))); } }
   @keyframes seasonSnowFall { from { transform:translateY(0); } to { transform:translateY(calc(100vh + 80px)); } }
@@ -1545,11 +1548,6 @@
     100% { opacity:0; transform:translate(calc(var(--px) * var(--drift, -8)), calc(var(--px) * var(--fall, 34))); }
   }
   @media (min-width: 700px) { .xmas-scene { --px:1.75px; } }
-  /* 一月顶栏：两只粉色小茶杯挤在一起，小星星一闪一闪，站在名字和右上按钮中间（只在一月或 #jan 预览出现） */
-  .jan-scene { display:none; position:absolute; left:58%; top:50%; transform:translate(-50%, -50%); height:42px; pointer-events:none; z-index:2; }
-  .jan-scene img { display:block; height:100%; width:auto; }
-  body.jan-season .jan-scene { display:block; }
-  @media (min-width: 700px) { .jan-scene { height:54px; } }
   /* 手机开了「减少动态效果」：雪橇停在顶栏中间不动，小雪不下 */
   @media (prefers-reduced-motion: reduce) {
     .xmas-sleigh { animation:none; left:calc(58% - var(--px) * 36); }
@@ -2782,9 +2780,7 @@ body[data-space="system"] .tabs .tab[data-tab="stitch"] { display:none !importan
   <div id="xmas-scene" class="xmas-scene" aria-hidden="true">
     <div class="xmas-sleigh" id="xmas-sleigh"><img src="/static/deco-sleigh.png" alt="" /></div>
   </div>
-  <!-- 一月：两只粉色小茶杯挤在一起（12.3 她找来的那只，左边那只镜像过来，把手朝外），旁边的小星星一闪一闪，别的都不动。
-       之前的茶壶倒茶（一直晃，她嫌烦）、热可可（她嫌颜色太多）图都还留着：deco-teapot.png、deco-cocoa.png -->
-  <div id="jan-scene" class="jan-scene" aria-hidden="true"><img src="/static/deco-teacups.png" alt="" /></div>
+  <!-- 一月顶栏不放东西了：茶壶倒茶、热可可、小茶杯都试过，她都不太喜欢（12.4 说划掉）。图还留在 stickers 里：deco-teapot / deco-cocoa / deco-teacups -->
   <div class="header-meta">
     <!-- 记忆归属徽标：多人共用一套 OB 时（owner_count>=2）显示「这份记忆是谁的」，单人隐藏。
          由 loadOwnerBadge() 按 /api/config 的 owner_name / owner_count 填充。 -->
@@ -7146,6 +7142,8 @@ var NOTES_DECO = {
   // 她画的雪：六角雪花（大一点、慢慢转）和软软的小雪团（小一点、不转）
   snow: ['/static/deco-snow-1.png', '/static/deco-snow-2.png', '/static/deco-snow-3.png', '/static/deco-snow-4.png'],
   snowSoft: ['/static/deco-snow-soft-1.png', '/static/deco-snow-soft-2.png', '/static/deco-snow-soft-3.png', '/static/deco-snow-soft-4.png'],
+  // 一月：她 12.4 剪的三版酒红窗花（一朵带小心心的、一朵尖角雪花样的、一朵带卷卷的），混在雪花里一起往下落
+  papercut: ['/static/deco-papercut-1.png', '/static/deco-papercut-2.png', '/static/deco-papercut-3.png'],
   // 月份标题装饰：月份号 → { left, right }。图放 frontend/stickers/deco-month-<两位月份>-left.png / -right.png
   // 例：12: { left: '/static/deco-month-12-left.png', right: '' }。只给一边就镜像到另一边。
   months: {
@@ -7634,6 +7632,9 @@ window.addEventListener('hashchange', function() {
   if (typeof _notes !== 'undefined' && _notes.month !== 12) { _notes.month = 12; _notes.selected = ''; if (_notes.year) loadNotesView(); }
 });
 function _isSnowSeason() { return _seasonPreview() || new Date().getMonth() === 11; }
+// 一月也下雪（还混着窗花）；雪橇和十二月的装饰只在十二月
+function _isJanFall() { return _janPreview() || new Date().getMonth() === 0; }
+function _isSnowFalling() { return _isSnowSeason() || _isJanFall(); }
 // #jan 预览：顶栏的茶壶出来，小记月历直接翻到一月
 function _janPreview() { try { return /(^|[#&])jan($|&)/.test(location.hash.slice(1)); } catch (e) { return false; } }
 function _isJanSeason() { return _janPreview() || new Date().getMonth() === 0; }
@@ -7709,24 +7710,26 @@ function _notesRenderMonthDeco() {
 
 // 飘雪：很淡，点不到（pointer-events:none），手机开了「减少动态效果」就不飘
 function startSeasonSnow() {
-  if (!_isSnowSeason() || document.getElementById('season-snow')) return;
+  if (!_isSnowFalling() || document.getElementById('season-snow')) return;
   try { if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return; } catch (e) {}
   var box = document.createElement('div');
   box.id = 'season-snow';
   box.setAttribute('aria-hidden', 'true');
   var n = window.innerWidth < 600 ? 36 : 60;
-  var flakes = NOTES_DECO.snow || [], soft = NOTES_DECO.snowSoft || [];
+  var flakes = NOTES_DECO.snow || [], soft = NOTES_DECO.snowSoft || [], papers = NOTES_DECO.papercut || [];
   for (var i = 0; i < n; i++) {
     // 一半多是雪花，剩下是小雪团；都没画的话退回软白点
-    var useFlake = flakes.length && (!soft.length || Math.random() < 0.6);
-    var pool = useFlake ? flakes : soft;
+    // 一月：大概五片里有一片是她剪的窗花，比雪花大一点、转得慢一点
+    var cut = _isJanFall() && papers.length && Math.random() < 0.2;
+    var useFlake = cut || (flakes.length && (!soft.length || Math.random() < 0.6));
+    var pool = cut ? papers : useFlake ? flakes : soft;
     var size = 9 + Math.random() * 15;
     var f = document.createElement('div'), sway = document.createElement('div'), body = document.createElement('div');
     f.className = 'snowflake'; sway.className = 'sf-sway'; body.className = 'sf-body';
     if (pool.length) {
-      body.className += ' img' + (useFlake ? ' spin' : '');
+      body.className += ' img' + (useFlake ? ' spin' : '') + (cut ? ' papercut' : '');
       body.style.backgroundImage = 'url(' + pool[Math.floor(Math.random() * pool.length)] + ')';
-      size = useFlake ? 16 + Math.random() * 16 : 8 + Math.random() * 8;
+      size = cut ? 22 + Math.random() * 14 : useFlake ? 16 + Math.random() * 16 : 8 + Math.random() * 8;
       body.style.setProperty('--rot0', Math.floor(Math.random() * 360) + 'deg');
       if (!useFlake) body.style.transform = 'rotate(' + Math.floor(Math.random() * 360) + 'deg)';
     }
@@ -7738,7 +7741,7 @@ function startSeasonSnow() {
     sway.style.animationDuration = (3 + Math.random() * 3).toFixed(1) + 's';
     sway.style.animationDelay = (-Math.random() * 6).toFixed(1) + 's';
     if (body.className.indexOf('spin') >= 0) {
-      body.style.animationDuration = (14 + Math.random() * 16).toFixed(1) + 's';
+      body.style.animationDuration = ((cut ? 22 : 14) + Math.random() * 16).toFixed(1) + 's';
       body.style.animationDelay = (-Math.random() * 20).toFixed(1) + 's';
       if (Math.random() < 0.5) body.style.setProperty('--spin', '-360deg');
     }
