@@ -1493,11 +1493,15 @@
   #notes-view .config-section.stitched[data-deco="jan"] .notes-jan-deco { display:block; }
   .notes-jan-deco img { position:absolute; display:block; height:auto; }
   .nj-lantern { opacity:.5; }
-  .nj-village { opacity:.55; }
-  /* 深色底上深红、深蓝的线看不见：反一下色再把色相转回来，变成同一个颜色的浅版（浅粉灯笼、浅紫村子） */
+  .nj-village, .nj-sky { opacity:.6; }
+  .nj-moon { opacity:.5; }
+  /* 天上的星星：她那张图上半截的星空，竖着一截一截接上去（第二截左右翻过来，不显得重复），铺满村子上面到花边 */
+  .nj-sky { position:absolute; background:url(/static/deco-sky.png) repeat-y center bottom / 100% auto; }
+  /* 深色底上深红的线看不见：灯笼反一下色再把色相转回来，变成浅粉；村子、星星、月亮本来就是浅蓝灰和灰，不用反 */
   @media (prefers-color-scheme: dark) {
     .nj-lantern { filter:invert(1) hue-rotate(180deg); opacity:.42; }
-    .nj-village { filter:invert(1) hue-rotate(180deg); opacity:.4; }
+    .nj-village, .nj-sky { opacity:.5; }
+    .nj-moon { opacity:.42; }
   }
   .notes-xmas-deco img { position:absolute; display:block; height:auto; }
   .nx-rose { width:62px; right:calc(var(--st-px, 28px) + 2px); top:calc(var(--st-pt, 26px) + 48px); }   /* 月份标题右边；真正的 top 由 _notesPlaceFlakes 算：底边和 December 底边对齐 */
@@ -3214,7 +3218,10 @@ body[data-space="system"] .tabs .tab[data-tab="stitch"] { display:none !importan
       <!-- 一月：她绣的灯笼从花边上挂下来（链子在第一、二列之间），底下垫一排雪夜小村子（12.3 她做的参考图） -->
       <div class="notes-jan-deco" aria-hidden="true">
         <img class="nj-lantern" src="/static/deco-lantern.png" alt="" />
-        <img class="nj-village" src="/static/deco-village.png" alt="" />
+        <!-- 12.3 晚上她带来新的村子（蓝灰色，上面一整片星星）和一轮十字绣满月：星星铺满村子上面的天，月亮挂在 January 右边那块空地上 -->
+        <div class="nj-sky"></div>
+        <img class="nj-moon" src="/static/deco-moon.png" alt="" />
+        <img class="nj-village" src="/static/deco-village.png?v=2" alt="" />
       </div>
       <!-- 两块板两个像素字母按钮：L（Luar，大章鱼，他的板）和 B（Bai，小水母，她的板）。选中的亮、跳一下，没选中的淡淡的 -->
       <div class="notes-board-toggle px" data-on="ai" role="tablist">
@@ -7451,6 +7458,7 @@ var _stitchLast = '', _stitchInner = 0;
 var NOTES_JAN = {
   lantern: { x: 0.235, w: 0.44 },   // 链子在格子宽度的 23.5% 处（第一、二列之间，她参考图上的位置），灯笼宽是格子宽的 44%
   village: { inset: 2 },             // 村子左右离花边里沿几像素，底边对齐最后一行泡泡的底
+  moon: { x: 0.86, w: 0.27, max: 150, gap: 0.02 },   // 月亮中心在格子宽度 86% 处，宽是格子宽的 27%（最大 150px）
 };
 function _notesPlaceJan() {
   var sec = document.querySelector('#notes-view .config-section'), grid = document.getElementById('notes-grid');
@@ -7469,10 +7477,28 @@ function _notesPlaceJan() {
     vil.style.width = vw.toFixed(1) + 'px';
     vil.style.left = vi.toFixed(1) + 'px';
     // 村子的底边对齐格子最后一行泡泡的底（她说的：在她那块板上坐在花边上会被 + 圆钮挡住）
-    var vh = vw * (vil.naturalHeight && vil.naturalWidth ? vil.naturalHeight / vil.naturalWidth : 488 / 1286);
+    var vh = vw * (vil.naturalHeight && vil.naturalWidth ? vil.naturalHeight / vil.naturalWidth : 406 / 1290);
     vil.style.bottom = 'auto';
-    vil.style.top = (gr.bottom - sr.top - vh).toFixed(1) + 'px';
+    var vt = gr.bottom - sr.top - vh;
+    vil.style.top = vt.toFixed(1) + 'px';
     if (!vil.complete) vil.onload = function() { _notesPlaceJan(); };
+    // 星星从村子顶上一直铺到花边里沿
+    var sky = sec.querySelector('.nj-sky');
+    if (sky) {
+      var st = _stitchInner + 2;
+      sky.style.left = vi.toFixed(1) + 'px'; sky.style.width = vw.toFixed(1) + 'px';
+      sky.style.top = st.toFixed(1) + 'px'; sky.style.height = Math.max(0, vt - st).toFixed(1) + 'px';
+    }
+  }
+  // 月亮：January 右边、格子上面那块空地（她参考图的位置），底边离格子一点点，右边不碰花边
+  var moon = sec.querySelector('.nj-moon');
+  if (moon) {
+    var mw = Math.min(NOTES_JAN.moon.max, NOTES_JAN.moon.w * gr.width);
+    var mx = gr.left - sr.left + NOTES_JAN.moon.x * gr.width - mw / 2;
+    mx = Math.min(mx, sr.width - _stitchInner - 4 - mw);
+    moon.style.width = mw.toFixed(1) + 'px';
+    moon.style.left = mx.toFixed(1) + 'px';
+    moon.style.top = (gr.top - sr.top - mw - NOTES_JAN.moon.gap * gr.width).toFixed(1) + 'px';
   }
 }
 function renderNotesStitchFrame() {
