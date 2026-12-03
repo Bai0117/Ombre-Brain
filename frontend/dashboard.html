@@ -1487,7 +1487,18 @@
   /* 十二月小记里的十字绣雪花和雪球：垫在格子和团子底下（isolation 让 z-index:-1 不掉到卡片外面去） */
   #notes-view .config-section { isolation:isolate; }
   .notes-xmas-deco { display:none; position:absolute; inset:0; z-index:-1; pointer-events:none; }
-  #notes-view .config-section.stitched .notes-xmas-deco { display:block; }
+  #notes-view .config-section.stitched[data-deco="xmas"] .notes-xmas-deco { display:block; }
+  /* 一月小记：从花边里头挂下来一盏十字绣灯笼（她画的，红线），底下一排冬夜的小村子（深蓝线），也垫在格子底下 */
+  .notes-jan-deco { display:none; position:absolute; inset:0; z-index:-1; pointer-events:none; }
+  #notes-view .config-section.stitched[data-deco="jan"] .notes-jan-deco { display:block; }
+  .notes-jan-deco img { position:absolute; display:block; height:auto; }
+  .nj-lantern { opacity:.5; }
+  .nj-village { opacity:.55; }
+  /* 深色底上深红、深蓝的线看不见：反一下色再把色相转回来，变成同一个颜色的浅版（浅粉灯笼、浅紫村子） */
+  @media (prefers-color-scheme: dark) {
+    .nj-lantern { filter:invert(1) hue-rotate(180deg); opacity:.42; }
+    .nj-village { filter:invert(1) hue-rotate(180deg); opacity:.4; }
+  }
   .notes-xmas-deco img { position:absolute; display:block; height:auto; }
   .nx-rose { width:62px; right:calc(var(--st-px, 28px) + 2px); top:calc(var(--st-pt, 26px) + 48px); }   /* 月份标题右边；真正的 top 由 _notesPlaceFlakes 算：底边和 December 底边对齐 */
   .nx-scatter-flake { position:absolute; transform:translate(-50%, -50%) rotate(var(--rot, 0deg)); }
@@ -3192,6 +3203,11 @@ body[data-space="system"] .tabs .tab[data-tab="stitch"] { display:none !importan
         <img class="nx-rose" src="/static/deco-rose.png" alt="" />
         <img class="nx-globe" src="/static/deco-snow-globe.png" alt="" />
         <div id="nx-scatter"></div>
+      </div>
+      <!-- 一月：她绣的灯笼从花边上挂下来（链子在第一、二列之间），底下垫一排雪夜小村子（12.3 她做的参考图） -->
+      <div class="notes-jan-deco" aria-hidden="true">
+        <img class="nj-lantern" src="/static/deco-lantern.png" alt="" />
+        <img class="nj-village" src="/static/deco-village.png" alt="" />
       </div>
       <!-- 两块板两个像素字母按钮：L（Luar，大章鱼，他的板）和 B（Bai，小水母，她的板）。选中的亮、跳一下，没选中的淡淡的 -->
       <div class="notes-board-toggle px" data-on="ai" role="tablist">
@@ -7109,7 +7125,9 @@ var NOTES_DECO = {
     // cell 一针多大（手机 / 电脑，像素）；colors 线的颜色（她原图的颜色调淡了）；alpha 整圈透明度；
     // every 雪花大约隔几格一朵；gap 两圈之间空几格
     // 颜色照她 Procreate 导出的图取的：花边 #C6C4B3；蝴蝶结 #77A5D5，图层是六成透明
-    12: { cell: [0.9, 1.4], colors: { y: '#C6C4B3', p: 'rgba(119,165,213,0.6)' }, every: 62, gap: 1 }
+    12: { cell: [0.9, 1.4], colors: { y: '#C6C4B3', p: 'rgba(119,165,213,0.6)' }, every: 62, gap: 1, deco: 'xmas' },
+    // 一月：她 12.3 绣的那条酒红花带（STITCH.band），深红底上粉色的双心花和小心心；颜色照她导出的图取
+    1: { style: 'band', cell: [0.8, 1.3], colors: { d: '#772D33', p: '#E0A2A7' }, deco: 'jan' }
   }
 };
 
@@ -7172,7 +7190,116 @@ var STITCH = {
       'x.................x'
     ],
     lineRow: 13 },
+  // 一月的酒红花带（她 12.3 在 dotpict 画的）。一条边从外往里 45 格：
+  // 0–7 一排小菱形和小圆点（7 格一个循环）· 8–9 空 · 10–11 花带上沿的小波浪 · 12–32 深红实心带 · 33–34 下沿小波浪 · 35–36 空 · 37–44 又一排小点
+  // 实心带里摆粉色的双心花（motif），两朵中间一颗小心心（heart）；四个角是实心方块，正中一颗小心心
+  band: {
+    depth: 45,
+    dots: [
+      '.x.....',
+      'x.x....',
+      '.x..xx.',
+      '...xxxx',
+      '...xxxx',
+      '.x..xx.',
+      'x.x....',
+      '.x.....'
+    ],
+    motif: [
+      '.xxxx.........xxxx.',
+      'xxxxxx.......xxxxxx',
+      'xx..xxx.....xxx..xx',
+      'xxxx..xx...xx..xxxx',
+      'xxxxxx.xx.xx.xxxxxx',
+      'xx...xxxxxxxxx...xx',
+      'x......xxxxx......x',
+      '.xxxxxxxx.xxxxxxxx.',
+      '......x.x.x.x......',
+      '.....xxxx.xxxx.....',
+      '....xx.x...x.xx....',
+      '...xx.xx...xx.xx...',
+      '..xxxxx.....xxxxx..',
+      '.xxxxxx.....xxxxxx.',
+      'xxx.xx.......xx.xxx',
+      '....xx.......xx....',
+      '.....x.......x.....'
+    ],
+    heart: [
+      '.xx.xx.',
+      'xxxxxxx',
+      'xxxxxxx',
+      'xxxxxxx',
+      '.xxxxx.',
+      '..xxx..',
+      '...x...'
+    ]
+  }
 };
+
+// 一月花带的一圈：按格子算，返回 { d: 深红针, p: 粉针 }。每一层都是绕一圈的长方形，越往里越短；
+// 小点和小波浪按每条边的正中对齐（左右对称），角上单独绣
+function _stitchBandCells(Wc, Hc) {
+  var B = STITCH.band, map = {};
+  function set(x, y, col) { if (x < 0 || y < 0 || x >= Wc || y >= Hc) return; map[x + ',' + y] = col; }
+  // 四条边：u 沿着边走（0..L-1），v 从外沿往里
+  var sides = [
+    { L: Wc, put: function(u, v, c) { set(u, v, c); } },
+    { L: Wc, put: function(u, v, c) { set(u, Hc - 1 - v, c); } },
+    { L: Hc, put: function(u, v, c) { set(v, u, c); } },
+    { L: Hc, put: function(u, v, c) { set(Wc - 1 - v, u, c); } }
+  ];
+  function blobStarts(L, a, b) {   // 小圆点（4 格宽）在 [a,b] 里的起点，7 格一个，按边的正中对称
+    var s0 = Math.round((L - 1) / 2 - 1.5), out = [];
+    var k0 = Math.ceil((a - s0) / 7), k1 = Math.floor((b - 3 - s0) / 7);
+    for (var k = k0; k <= k1; k++) out.push(s0 + 7 * k);
+    return out;
+  }
+  sides.forEach(function(sd) {
+    var L = sd.L, put = sd.put;
+    // 实心带：v 12..32，两头接进角上的方块
+    for (var u = 12; u <= L - 13; u++) for (var v = 12; v <= 32; v++) put(u, v, 'd');
+    // 小点：外圈 v0=0、里圈 v0=37，各自躲开角上 8×8
+    [0, 37].forEach(function(v0) {
+      var a = v0 + 8, b = L - 1 - v0 - 8;
+      blobStarts(L, a, b).forEach(function(s) {
+        for (var r = 0; r < 8; r++) for (var c = 3; c < 7; c++) if (B.dots[r].charAt(c) === 'x') put(s + c - 3, v0 + r, 'd');
+        if (s - 3 >= a) for (r = 0; r < 8; r++) for (c = 0; c < 3; c++) if (B.dots[r].charAt(c) === 'x') put(s - 3 + c, v0 + r, 'd');
+      });
+      // 每段最后一个小菱形（在最后一个圆点右边）
+      var bs = blobStarts(L, a, b), last = bs[bs.length - 1];
+      if (last != null && last + 6 <= b) for (var r = 0; r < 8; r++) for (var c = 0; c < 3; c++) if (B.dots[r].charAt(c) === 'x') put(last + 4 + c, v0 + r, 'd');
+    });
+    // 实心带上下沿的小波浪，和小圆点对齐
+    blobStarts(L, 35, L - 36).forEach(function(s) {
+      put(s + 1, 10, 'd'); put(s + 2, 10, 'd'); for (var c = 0; c < 4; c++) { put(s + c, 11, 'd'); put(s + c, 33, 'd'); }
+      put(s + 1, 34, 'd'); put(s + 2, 34, 'd');
+    });
+  });
+  // 角上：两排小点的角各一个小圆点
+  function blob(x0, y0) { [[1, 0], [2, 0], [0, 1], [1, 1], [2, 1], [3, 1], [0, 2], [1, 2], [2, 2], [3, 2], [1, 3], [2, 3]].forEach(function(p) { set(x0 + p[0], y0 + p[1], 'd'); }); }
+  [2, 39].forEach(function(o) { blob(o, o); blob(Wc - 4 - o, o); blob(o, Hc - 4 - o); blob(Wc - 4 - o, Hc - 4 - o); });
+  // 粉色：每条边的双心花和小心心（实心带里，覆盖在深红上）
+  sides.forEach(function(sd) {
+    var L = sd.L, put = sd.put, a = 35, S = L - 70;
+    if (S < 19) return;
+    var n = Math.max(1, Math.floor(S / 30)), step = S / n, mw = B.motif[0].length;
+    for (var i = 0; i < n; i++) {
+      var m0 = Math.round(a + (i + 0.5) * step - (mw - 1) / 2);
+      for (var r = 0; r < B.motif.length; r++) for (var c = 0; c < mw; c++) if (B.motif[r].charAt(c) === 'x') put(m0 + c, 14 + r, 'p');
+      if (i + 1 < n) {
+        var h0 = Math.round(a + (i + 1) * step - 3);
+        for (r = 0; r < 7; r++) for (c = 0; c < 7; c++) if (B.heart[r].charAt(c) === 'x') put(h0 + c, 21 + r, 'p');
+      }
+    }
+  });
+  // 四个角的小心心（正着放，尖朝下）
+  [[19, 19], [Wc - 26, 19], [19, Hc - 26], [Wc - 26, Hc - 26]].forEach(function(o) {
+    for (var r = 0; r < 7; r++) for (var c = 0; c < 7; c++) if (B.heart[r].charAt(c) === 'x') set(o[0] + c, o[1] + r, 'p');
+  });
+  var out = { d: [], p: [] };
+  Object.keys(map).forEach(function(k) { var xy = k.split(','); out[map[k]].push([+xy[0], +xy[1]]); });
+  return out;
+}
 
 // 一圈框按格子算：外圈黄雪花（四个角各一朵，雪花之间一串小山），里圈粉蝴蝶结（四边转过来，小菱形都朝外）。
 // 照她 11.30 画的示意图。花样都是「一条边」的样子：u 沿着边走，v 是离框外沿多深（v=0 在最外面），
@@ -7266,7 +7393,7 @@ var NOTES_FLAKES = {
 };
 function _notesPlaceFlakes() {
   var box = document.getElementById('nx-scatter'), sec = document.querySelector('#notes-view .config-section'), grid = document.getElementById('notes-grid');
-  if (!box || !sec || !grid || !sec.classList.contains('stitched')) return;
+  if (!box || !sec || !grid || !sec.classList.contains('stitched') || sec.getAttribute('data-deco') !== 'xmas') return;
   if (box.childElementCount !== NOTES_FLAKES.spots.length) {
     box.innerHTML = '';
     NOTES_FLAKES.spots.forEach(function() {
@@ -7311,7 +7438,32 @@ function _notesPlaceFlakes() {
   });
 }
 
-var _stitchLast = '';
+var _stitchLast = '', _stitchInner = 0;
+// 一月：灯笼和小村子。都按格子那一块和花边里沿算位置，换屏幕宽度也跟着走
+var NOTES_JAN = {
+  lantern: { x: 0.235, w: 0.44 },   // 链子在格子宽度的 23.5% 处（第一、二列之间，她参考图上的位置），灯笼宽是格子宽的 44%
+  village: { inset: 2 }              // 村子贴着花边里沿坐着，左右离花边几像素
+};
+function _notesPlaceJan() {
+  var sec = document.querySelector('#notes-view .config-section'), grid = document.getElementById('notes-grid');
+  if (!sec || !grid || sec.getAttribute('data-deco') !== 'jan') return;
+  var lan = sec.querySelector('.nj-lantern'), vil = sec.querySelector('.nj-village');
+  var sr = sec.getBoundingClientRect(), gr = grid.getBoundingClientRect();
+  if (!gr.width) return;
+  if (lan) {
+    var lw = NOTES_JAN.lantern.w * gr.width;
+    lan.style.width = lw.toFixed(1) + 'px';
+    lan.style.left = (gr.left - sr.left + NOTES_JAN.lantern.x * gr.width - lw / 2).toFixed(1) + 'px';
+    lan.style.top = (_stitchInner - 1).toFixed(1) + 'px';
+  }
+  if (vil) {
+    var vi = _stitchInner + NOTES_JAN.village.inset, vw = sr.width - 2 * vi;
+    vil.style.width = vw.toFixed(1) + 'px';
+    vil.style.left = vi.toFixed(1) + 'px';
+    vil.style.top = 'auto';
+    vil.style.bottom = (_stitchInner + 1).toFixed(1) + 'px';
+  }
+}
 function renderNotesStitchFrame() {
   var sec = document.querySelector('#notes-view .config-section');
   if (!sec) return;
@@ -7320,9 +7472,11 @@ function renderNotesStitchFrame() {
   if (!f || !sec.offsetWidth) {
     if (cv) cv.remove();
     sec.classList.remove('stitched');
+    sec.removeAttribute('data-deco');
     _stitchLast = '';
     return;
   }
+  var band = f.style === 'band';
   var Wpx = sec.clientWidth, Hpx = sec.clientHeight;
   var edge = Wpx < 480 ? 5 : 12;                       // 框离卡片边多远
   var sizes = f.cell || [0.9, 1.4];                     // 一针多大：手机 / 电脑
@@ -7330,12 +7484,17 @@ function renderNotesStitchFrame() {
   var Wc = Math.floor((Wpx - 2 * edge) / c), Hc = Math.floor((Hpx - 2 * edge) / c);
   // 花边要占的厚度：雪花 + 空两格 + 蝴蝶结 + 再空几格，正文缩进这么多
   var gap = f.gap == null ? 2 : f.gap;
-  var depth = (STITCH.flake.flake.length + gap + STITCH.bow.rows.length + (Wpx < 480 ? 4 : 5)) * c + edge;
+  var thick = band ? STITCH.band.depth : STITCH.flake.flake.length + gap + STITCH.bow.rows.length;
+  var depth = (thick + (Wpx < 480 ? 4 : 5)) * c + edge;
+  // 花边里沿离卡片边多远（一月的灯笼从这里挂下来、小村子坐在这上面）
+  _stitchInner = edge + thick * c + (Wpx - 2 * edge - Wc * c) / 2;
   sec.style.setProperty('--st-pt', Math.max(26, depth).toFixed(1) + 'px');
-  sec.style.setProperty('--st-pb', Math.max(44, depth).toFixed(1) + 'px');
+  sec.style.setProperty('--st-pb', Math.max(44, depth + (f.padBottom || 0) * Wpx).toFixed(1) + 'px');
   sec.style.setProperty('--st-px', Math.max(28, depth).toFixed(1) + 'px');
   sec.classList.add('stitched');
+  sec.setAttribute('data-deco', f.deco || '');
   _notesPlaceFlakes();
+  _notesPlaceJan();
   var key = _notes.month + '|' + Wpx + '|' + Hpx + '|' + JSON.stringify(f);
   if (cv && key === _stitchLast) return;
   _stitchLast = key;
@@ -7354,9 +7513,11 @@ function renderNotesStitchFrame() {
   ctx.setTransform(dpr * c, 0, 0, dpr * c, 0, 0);       // 之后按格子画
   ctx.lineCap = 'round';
   ctx.lineWidth = Math.max(0.19, 0.35 / c);              // 针太小时线别细到看不见（至少 0.35 像素，手机上正好一个物理像素）
-  var cells = _stitchFrameCells(Wc, Hc, f.every, gap), cols = f.colors || {};
+  var cells = band ? _stitchBandCells(Wc, Hc) : _stitchFrameCells(Wc, Hc, f.every, gap), cols = f.colors || {};
   ctx.globalAlpha = f.alpha || 1;
-  [['y', cols.y || STITCH.flake.color], ['p', cols.p || STITCH.bow.color]].forEach(function(pair) {
+  var pairs = band ? [['d', cols.d || '#772D33'], ['p', cols.p || '#E0A2A7']]
+                   : [['y', cols.y || STITCH.flake.color], ['p', cols.p || STITCH.bow.color]];
+  pairs.forEach(function(pair) {
     var list = cells[pair[0]];
     ctx.strokeStyle = pair[1];
     ctx.beginPath();
@@ -7552,6 +7713,7 @@ function renderNotesMonth() {
   }
   document.getElementById('notes-grid').innerHTML = cells.join('');
   _notesPlaceFlakes();
+  _notesPlaceJan();
 }
 
 function _noteWho(a) { return a === 'user' ? '我' : '主人'; }
