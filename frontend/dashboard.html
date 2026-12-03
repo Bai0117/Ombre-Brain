@@ -1497,11 +1497,16 @@
   .nj-moon { opacity:.5; }
   /* 天上的星星：她那张图上半截的星空，竖着一截一截接上去（第二截左右翻过来，不显得重复），铺满村子上面到花边 */
   .nj-sky { position:absolute; background:url(/static/deco-sky.png) repeat-y center bottom / 100% auto; }
+  /* 月亮后面的星星挖掉（她说星星和月亮凑一起了）：在星空上挖一个比月亮大一圈的圆洞，位置由 _notesPlaceJan 算 */
+  .nj-sky.has-moon {
+    -webkit-mask-image:radial-gradient(circle var(--mr) at var(--mx) var(--my), transparent 96%, #000 100%);
+            mask-image:radial-gradient(circle var(--mr) at var(--mx) var(--my), transparent 96%, #000 100%); }
   /* 深色底上深红的线看不见：灯笼反一下色再把色相转回来，变成浅粉；村子、星星、月亮本来就是浅蓝灰和灰，不用反 */
   @media (prefers-color-scheme: dark) {
     .nj-lantern { filter:invert(1) hue-rotate(180deg); opacity:.42; }
-    .nj-village, .nj-sky { opacity:.5; }
-    .nj-moon { opacity:.42; }
+    /* 12.3 她说太深看不清：深色底上提亮（灰月亮变浅灰、蓝灰村子变浅蓝灰），不透明度也加一点 */
+    .nj-village, .nj-sky { filter:brightness(1.6); opacity:.62; }
+    .nj-moon { filter:brightness(1.8); opacity:.6; }
   }
   .notes-xmas-deco img { position:absolute; display:block; height:auto; }
   .nx-rose { width:62px; right:calc(var(--st-px, 28px) + 2px); top:calc(var(--st-pt, 26px) + 48px); }   /* 月份标题右边；真正的 top 由 _notesPlaceFlakes 算：底边和 December 底边对齐 */
@@ -7498,7 +7503,15 @@ function _notesPlaceJan() {
     mx = Math.min(mx, sr.width - _stitchInner - 4 - mw);
     moon.style.width = mw.toFixed(1) + 'px';
     moon.style.left = mx.toFixed(1) + 'px';
-    moon.style.top = (gr.top - sr.top - mw - NOTES_JAN.moon.gap * gr.width).toFixed(1) + 'px';
+    var my = gr.top - sr.top - mw - NOTES_JAN.moon.gap * gr.width;
+    moon.style.top = my.toFixed(1) + 'px';
+    var skyEl = sec.querySelector('.nj-sky');
+    if (skyEl && skyEl.style.top) {
+      skyEl.classList.add('has-moon');
+      skyEl.style.setProperty('--mx', (mx + mw / 2 - parseFloat(skyEl.style.left)).toFixed(1) + 'px');
+      skyEl.style.setProperty('--my', (my + mw / 2 - parseFloat(skyEl.style.top)).toFixed(1) + 'px');
+      skyEl.style.setProperty('--mr', (mw / 2 + 6).toFixed(1) + 'px');
+    }
   }
 }
 function renderNotesStitchFrame() {
