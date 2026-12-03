@@ -1545,11 +1545,11 @@
     100% { opacity:0; transform:translate(calc(var(--px) * var(--drift, -8)), calc(var(--px) * var(--fall, 34))); }
   }
   @media (min-width: 700px) { .xmas-scene { --px:1.75px; } }
-  /* 一月顶栏：粉色茶壶倒茶的动图，站在名字和右上按钮中间（只在一月或 #jan 预览出现） */
-  .jan-scene { display:none; position:absolute; left:58%; top:50%; transform:translate(-50%, -50%); height:40px; pointer-events:none; z-index:2; }
+  /* 一月顶栏：两杯热饮冒热气（她画的，热气是按她的线加粗一格、一格一格往上飘），站在名字和右上按钮中间（只在一月或 #jan 预览出现） */
+  .jan-scene { display:none; position:absolute; left:58%; top:50%; transform:translate(-50%, -50%); height:48px; pointer-events:none; z-index:2; }
   .jan-scene img { display:block; height:100%; width:auto; }
   body.jan-season .jan-scene { display:block; }
-  @media (min-width: 700px) { .jan-scene { height:52px; } }
+  @media (min-width: 700px) { .jan-scene { height:58px; } }
   /* 手机开了「减少动态效果」：雪橇停在顶栏中间不动，小雪不下 */
   @media (prefers-reduced-motion: reduce) {
     .xmas-sleigh { animation:none; left:calc(58% - var(--px) * 36); }
@@ -2782,8 +2782,9 @@ body[data-space="system"] .tabs .tab[data-tab="stitch"] { display:none !importan
   <div id="xmas-scene" class="xmas-scene" aria-hidden="true">
     <div class="xmas-sleigh" id="xmas-sleigh"><img src="/static/deco-sleigh.png" alt="" /></div>
   </div>
-  <!-- 一月：她画的粉色茶壶给小杯子倒茶（壶站着→歪一下、小杯子跳过来→倒茶冒热气），站在顶栏里 -->
-  <div id="jan-scene" class="jan-scene" aria-hidden="true"><img src="/static/deco-teapot.png" alt="" /></div>
+  <!-- 一月：她画的两杯热饮挤在一起（左边棉花糖热可可配肉桂棒，右边淋了巧克力的拿铁），只有热气慢慢往上飘。
+       茶壶倒茶那版一直晃，12.3 她说看着烦，换成这个安静的；茶壶图 deco-teapot.png 还留着 -->
+  <div id="jan-scene" class="jan-scene" aria-hidden="true"><img src="/static/deco-cocoa.png" alt="" /></div>
   <div class="header-meta">
     <!-- 记忆归属徽标：多人共用一套 OB 时（owner_count>=2）显示「这份记忆是谁的」，单人隐藏。
          由 loadOwnerBadge() 按 /api/config 的 owner_name / owner_count 填充。 -->
