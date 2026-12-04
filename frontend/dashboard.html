@@ -7176,7 +7176,8 @@ var NOTES_DECO = {
     // 长短不够整数个就把每一节稍微拉长一点。格子图在 deco-feb-frame.png（一像素一格）
     // 12.4 她嫌绕一圈的蕾丝不好看，换成她新画的角花：左上角一枝粉色卷卷藤蔓（带小爱心），另外三个角翻过来。
     // 一格画成一个小方块，手机上一格 2 像素（和 L B 两个像素字母一样粗）。蕾丝那版（style:'lace'）的代码和图还留着
-    2: { style: 'corner', src: '/static/deco-feb-corner.png', cell: [2, 2.5], color: '#FF9CF2', alpha: 0.9, deco: 'feb' }
+    // 角花那版（style:'corner'）她看了也说不合适，又换成玫瑰花边（STITCH.rose）；角花的代码和图还留着
+    2: { style: 'roses', cell: [0.62, 1.0], colors: { p: '#E68388' }, alpha: 0.9, lw: 0.24, minPx: 0.3, deco: 'feb' }
   }
 };
 
@@ -7239,6 +7240,59 @@ var STITCH = {
       'x.................x'
     ],
     lineRow: 13 },
+  // 二月的玫瑰花边（她 12.4 绣的一枝玫瑰，带几颗小星星）：41 格宽、47 格高。
+  // 四条边都是一枝朝左、一枝镜像朝右这样接下去；花朵朝外、枝子朝里
+  rose: {
+    rows: [
+      '....................xxxx.................',
+      '...................x.xxxx................',
+      '..x..............xx.x.x.xx........x......',
+      '..xx..........xx.x.xxx.x.x.xx....x.x.....',
+      'x..x..x......xx.x.xxxxxxx.xxxx....x......',
+      '.x...xx.....xxx.xxx.xxxx.x.xxxx..........',
+      '..xx.x.....xxxx.x.xx....xxx..xx..........',
+      '....x......xxxx.xx.xxxxxxxxx.xx..........',
+      '..xx.x......x.xx.xx.xxxxxxx.x..x.........',
+      '.xx...x......xxxx..x..x....x.xxxx........',
+      '......x......xxxxx.xxx.xxxx..xxxxx.......',
+      '...........x.xxxxx.x..xxxx.xxxxxxx.......',
+      '..........xxx.xxxx..xxxxxx...xxxxx.......',
+      '..........xxxx.xxx.xxxxxxx..xxxxx........',
+      '...........xxxx.xx.xxxxxxx.xxxxx.........',
+      '............xxxxx..xxxxxx.xx.............',
+      '.......x.........xx..xx..xxxx............',
+      '......x.xx.....xxx.xx..xxxxxx..x........x',
+      '....x.xx.xx...xxx.xxxxx..xxx..xx.........',
+      '....x.xxx.x....x.xxxxxxxxxx..xxx.........',
+      '.....x.xx.xx.x...xxx.xxxxx..xxxx.........',
+      '......x.xxxx.x......x.xx....xxxx.xx......',
+      '.......xxxx.x.......x.......xxx.xxx......',
+      '...........xx.......x....x...x.xxx.......',
+      '..........xx.x..x....x...xx..xx..........',
+      '..............x.x....xx..xxx.x.xx........',
+      '.....xxx.......xx.....x..xxx..xxxxx......',
+      '......xxxx....xxxx....x...x.xxxxxxxx.....',
+      '.......xxxx..xx..x....x....x...xxx.......',
+      '.......xxxxx..xx..x....x..xx.............',
+      '.......xxx.x.xxx...x...x..x..............',
+      '........xxx..xxx.xxx...x.x..xx...........',
+      '..........xx..x..xxxx..xx..xxx.........x.',
+      '............x.x..xxxx..x..xxx.xx......xxx',
+      '.............xxx..xxx.xx..x..xxxxx.....x.',
+      '................x..x..xx.x.xxxxxxxx......',
+      '.................x..x.x.xxxxxxxxxxxx.....',
+      '.....x............x.x.xxx...xxxxx........',
+      '....x.x.............x.xx.................',
+      '.....x........xxx...xx..xxx..............',
+      '.............xxxxx..xx.xxxxx.............',
+      '............x.x...x.xx.xxxxxx............',
+      '............xx....x.x...xxxxxx...........',
+      '...................xx....................',
+      '...................xx...............x....',
+      '...................x.....................',
+      '..................xx.....................'
+    ]
+  },
   // 一月的酒红花带（她 12.3 在 dotpict 画的）。一条边从外往里 45 格：
   // 0–7 一排小菱形和小圆点（7 格一个循环）· 8–9 空 · 10–11 花带上沿的小波浪 · 12–32 深红实心带 · 33–34 下沿小波浪 · 35–36 空 · 37–44 又一排小点
   // 实心带里摆粉色的双心花（motif），两朵中间一颗小心心（heart）；四个角是实心方块，正中一颗小心心
@@ -7285,6 +7339,24 @@ var STITCH = {
   }
 };
 
+// 二月玫瑰花边：上下两条横着铺满（角上也是玫瑰），左右两条竖着夹在中间、玫瑰转过来，花朵都朝外；
+// 一条边上能放几枝就放几枝，平均分开，一枝原样、一枝左右翻过来
+function _stitchRoseCells(Wc, Hc) {
+  var R = STITCH.rose.rows, RH = R.length, RW = R[0].length, out = { p: [] }, seen = {};
+  function set(x, y) { if (x < 0 || y < 0 || x >= Wc || y >= Hc) return; var k = x + ',' + y; if (seen[k]) return; seen[k] = 1; out.p.push([x, y]); }
+  function strip(L, put) {
+    var n = Math.max(1, Math.floor((L + 2) / (RW + 2))), step = L / n;
+    for (var i = 0; i < n; i++) {
+      var u0 = Math.round(i * step + (step - RW) / 2), flip = i % 2 === 1;
+      for (var r = 0; r < RH; r++) for (var q = 0; q < RW; q++) if (R[r].charAt(flip ? RW - 1 - q : q) === 'x') put(u0 + q, r);
+    }
+  }
+  strip(Wc, function(u, v) { set(u, v); });                              // 上
+  strip(Wc, function(u, v) { set(Wc - 1 - u, Hc - 1 - v); });            // 下（转半圈）
+  strip(Hc - 2 * RH, function(u, v) { set(v, Hc - 1 - RH - u); });       // 左（转过来，花朵朝左）
+  strip(Hc - 2 * RH, function(u, v) { set(Wc - 1 - v, RH + u); });       // 右（花朵朝右）
+  return out;
+}
 // 一月花带的一圈：按格子算，返回 { d: 深红针, p: 粉针 }。每一层都是绕一圈的长方形，越往里越短；
 // 小点和小波浪按每条边的正中对齐（左右对称），角上单独绣
 function _stitchBandCells(Wc, Hc) {
@@ -7671,7 +7743,8 @@ function renderNotesStitchFrame() {
   var Wc = Math.floor((Wpx - 2 * edge) / c), Hc = Math.floor((Hpx - 2 * edge) / c);
   // 花边要占的厚度：雪花 + 空两格 + 蝴蝶结 + 再空几格，正文缩进这么多
   var gap = f.gap == null ? 2 : f.gap;
-  var thick = band ? STITCH.band.depth : STITCH.flake.flake.length + gap + STITCH.bow.rows.length;
+  var roses = f.style === 'roses';
+  var thick = band ? STITCH.band.depth : roses ? STITCH.rose.rows.length : STITCH.flake.flake.length + gap + STITCH.bow.rows.length;
   var depth = (thick + (Wpx < 480 ? 4 : 5)) * c + edge;
   // 花边里沿离卡片边多远（一月的灯笼从这里挂下来、小村子坐在这上面）
   _stitchInner = edge + thick * c + (Wpx - 2 * edge - Wc * c) / 2;
@@ -7732,9 +7805,10 @@ function renderNotesStitchFrame() {
   }
   ctx.lineCap = 'round';
   ctx.lineWidth = Math.max(f.lw || 0.19, (f.minPx || 0.35) / c);   // 针太小时线别细到看不见（至少 0.35 像素，手机上正好一个物理像素）
-  var cells = band ? _stitchBandCells(Wc, Hc) : _stitchFrameCells(Wc, Hc, f.every, gap), cols = f.colors || {};
+  var cells = band ? _stitchBandCells(Wc, Hc) : roses ? _stitchRoseCells(Wc, Hc) : _stitchFrameCells(Wc, Hc, f.every, gap), cols = f.colors || {};
   ctx.globalAlpha = f.alpha || 1;
   var pairs = band ? [['d', cols.d || '#772D33'], ['p', cols.p || '#E0A2A7']]
+            : roses ? [['p', cols.p || '#E68388']]
                    : [['y', cols.y || STITCH.flake.color], ['p', cols.p || STITCH.bow.color]];
   pairs.forEach(function(pair) {
     var list = cells[pair[0]];
