@@ -1502,6 +1502,9 @@
   /* 一月小记：从花边里头挂下来一盏十字绣灯笼（她画的，红线），底下一排冬夜的小村子（深蓝线），也垫在格子底下 */
   /* 按月份垫在格子底下的画（NOTES_PIECES）：二月是她 12.4 画了六个小时的丘比特、两个天使、两束玫瑰、粉色爱心卷卷花边 */
   .notes-pieces { position:absolute; inset:0; z-index:-1; pointer-events:none; }
+  /* 二月：L、B 中间夹一颗小爱心，两个字母分开一点给它留位置 */
+  #notes-view .config-section[data-deco="feb"] .notes-board-toggle.px { gap:44px; }
+  .notes-pieces img.np-feb-heart { opacity:.8; }
   .notes-pieces img { position:absolute; display:block; height:auto; }
   .np-feb-angels { opacity:.75; }
   .np-feb-cupid { opacity:.5; }
@@ -8099,7 +8102,9 @@ var NOTES_PIECES = {
   2: [
     // 两个抱在一起的天使（浅蓝），在左边，从月份那一行往下到第三排（12.4 有了花边以后往里收，左边对齐格子，不压花边）
     { src: '/static/deco-feb-angels.png', cls: 'np-feb-angels', w: 0.55, x: 0, top: ['gt', -0.078] },
-    // 举着小心心飞的丘比特（灰），在右上，心飘到 2027 旁边，身后一串小心心落到第三排（右边对齐格子，不压花边）
+    // 小爱心：原来在丘比特头顶上（2027 旁边），12.4 她说挪到我们两个字母中间——从丘比特图里切出来，正好夹在 L 和 B 中间
+    { src: '/static/deco-feb-heart.png', cls: 'np-feb-cupid np-feb-heart', w: 0.08, lbGap: true, mid: ['lb', 0.012] },
+    // 举着小心心飞的丘比特（灰），在右上，身后一串小心心落到第三排（右边对齐格子，不压花边）
     { src: '/static/deco-feb-cupid.png', cls: 'np-feb-cupid', w: 0.48, x: 0.52, top: ['gt', -0.20] },
     // 两束玫瑰（紫红），垫在最后一两排底下，左边圆一点那束、右边带枝子那束
     { src: '/static/deco-feb-rose-1.png', cls: 'np-feb-rose', w: 0.39, x: 0, bottom: ['gb', 0.006] },
@@ -8131,6 +8136,10 @@ function _notesPlacePieces() {
     var p = list[i]; if (!p) return;
     var w = p.w * gw, h = w * (im.naturalWidth ? im.naturalHeight / im.naturalWidth : 1);
     var left = p.center ? (sr.width - w) / 2 : gr.left - sr.left + p.x * gw;
+    if (p.lbGap && lbEl) {   // 夹在 L、B 两个字母正中间
+      var bs = lbEl.querySelectorAll('.px-btn');
+      if (bs.length >= 2) { var r1 = bs[0].getBoundingClientRect(), r2 = bs[1].getBoundingClientRect(); left = (r1.right + r2.left) / 2 - sr.left - w / 2; }
+    }
     var top = p.top ? base[p.top[0]] + p.top[1] * gw
             : p.bottom ? base[p.bottom[0]] + p.bottom[1] * gw - h
             : base[p.mid[0]] + p.mid[1] * gw - h / 2;
