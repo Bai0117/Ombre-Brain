@@ -1495,13 +1495,11 @@
   /* 按月份垫在格子底下的画（NOTES_PIECES）：二月是她 12.4 画了六个小时的丘比特、两个天使、两束玫瑰、粉色爱心卷卷花边 */
   .notes-pieces { position:absolute; inset:0; z-index:-1; pointer-events:none; }
   .notes-pieces img { position:absolute; display:block; height:auto; }
-  .np-feb-lace { opacity:.75; }
   .np-feb-angels { opacity:.75; }
   .np-feb-cupid { opacity:.5; }
   .np-feb-rose { opacity:.62; }
   /* 深色底上：灰丘比特、紫红玫瑰太暗，提亮；浅蓝天使、粉花边本来就亮，只调淡一点 */
   @media (prefers-color-scheme: dark) {
-    .np-feb-lace { opacity:.7; }
     .np-feb-angels { opacity:.5; }
     .np-feb-cupid { filter:brightness(2.1); opacity:.55; }
     .np-feb-rose { filter:brightness(1.7); opacity:.6; }
@@ -7173,7 +7171,10 @@ var NOTES_DECO = {
     12: { cell: [0.9, 1.4], colors: { y: '#C6C4B3', p: 'rgba(119,165,213,0.6)' }, every: 62, gap: 1, deco: 'xmas' },
     // 一月：她 12.3 绣的那条酒红花带（STITCH.band），深红底上粉色的双心花和小心心；颜色照她导出的图取
     // 12.3 她嫌太深、太宽：照她重导的那张（同样的颜色，线细一点、整层七成多透明）调淡，针也缩小一点
-    1: { style: 'band', cell: [0.68, 1.1], colors: { d: '#772D33', p: '#E0A2A7' }, alpha: 0.74, lw: 0.26, minPx: 0.3, deco: 'jan' }
+    1: { style: 'band', cell: [0.68, 1.1], colors: { d: '#772D33', p: '#E0A2A7' }, alpha: 0.74, lw: 0.26, minPx: 0.3, deco: 'jan' },
+    // 二月：她画的粉色爱心卷卷花边（像素画，一格一个小方块，不是十字）：四个角是爱心柱子，四条边是一串蕾丝（菱形卷卷 + 一对小心心），
+    // 长短不够整数个就把每一节稍微拉长一点。格子图在 deco-feb-frame.png（一像素一格）
+    2: { style: 'lace', cell: [0.36, 0.6], color: '#F4B6F2', alpha: 0.85, deco: 'feb' }
   }
 };
 
@@ -7569,6 +7570,57 @@ function _notesPlaceJan() {
   if (skyBox) _njDrawSky(skyBox, holes);
 
 }
+// 二月花边的格子：她那张图拆成格子（一格 8 像素），存成一像素一格的 deco-feb-frame.png（315×144）。
+// 左右 0–68、246–314 列是两个爱心柱子；69–95 列是左边接头，96–156、157–217 列是一节一节一样的蕾丝，218–245 列是右边接头；
+// 蕾丝只在 44–125 行
+var LACE = { W: 315, H: 144, FW: 69, R0: 44, R1: 125, T: 82, CL: [69, 96], U: [96, 157], CR: [218, 246], RF: 246 };
+var _laceG = null, _laceImg = null;
+function _laceGrid() {
+  if (_laceG) return _laceG;
+  if (!_laceImg) {
+    _laceImg = new Image();
+    _laceImg.onload = function() { _stitchLast = ''; renderNotesStitchFrame(); };
+    _laceImg.src = '/static/deco-feb-frame.png';
+  }
+  if (!_laceImg.complete || !_laceImg.naturalWidth) return null;
+  var cv = document.createElement('canvas'); cv.width = LACE.W; cv.height = LACE.H;
+  var g = cv.getContext('2d'); g.drawImage(_laceImg, 0, 0);
+  var d = g.getImageData(0, 0, LACE.W, LACE.H).data, G = new Uint8Array(LACE.W * LACE.H);
+  for (var i = 0; i < G.length; i++) G[i] = d[i * 4 + 3] > 128 ? 1 : 0;
+  return (_laceG = G);
+}
+// 一条蕾丝铺 L 格长：左接头 + n 节 + 右接头，n 取最接近的整数，每节拉长一点点补齐
+function _laceSegs(L) {
+  var cl = LACE.CL[1] - LACE.CL[0], cr = LACE.CR[1] - LACE.CR[0], uw0 = LACE.U[1] - LACE.U[0];
+  var avail = L - cl - cr; if (avail < uw0 * 0.6) return [];
+  var n = Math.max(1, Math.round(avail / uw0)), k = avail / (n * uw0), segs = [{ s: LACE.CL[0], w: cl, d: 0, k: 1 }];
+  for (var i = 0; i < n; i++) segs.push({ s: LACE.U[0], w: uw0, d: cl + i * uw0 * k, k: k });
+  segs.push({ s: LACE.CR[0], w: cr, d: L - cr, k: 1 });
+  return segs;
+}
+function _drawLaceFrame(ctx, Wc, Hc, G) {
+  var Wg = LACE.W, FW = LACE.FW, FH = LACE.H, o = 0.04;   // 方块稍微大一丝丝，免得拼缝
+  function px(x, y, w, h) { ctx.fillRect(x - o, y - o, w + 2 * o, h + 2 * o); }
+  // 四个角：爱心柱子（下面两个上下翻过来，爱心朝外）
+  for (var r = 0; r < FH; r++) for (var q = 0; q < FW; q++) {
+    if (G[r * Wg + q]) { px(q, r, 1, 1); px(q, Hc - 1 - r, 1, 1); }
+    if (G[r * Wg + LACE.RF + q]) { px(Wc - FW + q, r, 1, 1); px(Wc - FW + q, Hc - 1 - r, 1, 1); }
+  }
+  // 上下两条蕾丝：在两个柱子中间
+  _laceSegs(Wc - 2 * FW).forEach(function(sg) {
+    for (var i = 0; i < sg.w; i++) for (var r = LACE.R0; r <= LACE.R1; r++) if (G[r * Wg + sg.s + i]) {
+      var x = FW + sg.d + i * sg.k;
+      px(x, r, sg.k, 1); px(x, Hc - 1 - r, sg.k, 1);
+    }
+  });
+  // 左右两条：蕾丝竖过来，从上面柱子底下一直到下面柱子顶上；蕾丝的上沿朝外
+  _laceSegs(Hc - 2 * FH).forEach(function(sg) {
+    for (var i = 0; i < sg.w; i++) for (var r = LACE.R0; r <= LACE.R1; r++) if (G[r * Wg + sg.s + i]) {
+      var y = FH + sg.d + i * sg.k, dpt = r - LACE.R0;
+      px(dpt, y, 1, sg.k); px(Wc - 1 - dpt, y, 1, sg.k);
+    }
+  });
+}
 function renderNotesStitchFrame() {
   var sec = document.querySelector('#notes-view .config-section');
   if (!sec) return;
@@ -7581,7 +7633,7 @@ function renderNotesStitchFrame() {
     _stitchLast = '';
     return;
   }
-  var band = f.style === 'band';
+  var band = f.style === 'band', lace = f.style === 'lace';
   var Wpx = sec.clientWidth, Hpx = sec.clientHeight;
   var edge = Wpx < 480 ? 5 : 12;                       // 框离卡片边多远
   var sizes = f.cell || [0.9, 1.4];                     // 一针多大：手机 / 电脑
@@ -7593,14 +7645,26 @@ function renderNotesStitchFrame() {
   var depth = (thick + (Wpx < 480 ? 4 : 5)) * c + edge;
   // 花边里沿离卡片边多远（一月的灯笼从这里挂下来、小村子坐在这上面）
   _stitchInner = edge + thick * c + (Wpx - 2 * edge - Wc * c) / 2;
+  if (lace) {
+    // 二月花边：上下厚（爱心柱子底下那一截蕾丝到第 125 格），左右薄（竖着的蕾丝 82 格）
+    var LG = _laceGrid();
+    thick = LACE.T;
+    depth = (LACE.T + 4) * c + edge;
+    var depthTB = (LACE.R1 + 1 + 4) * c + edge;
+    _stitchInner = edge + LACE.T * c + (Wpx - 2 * edge - Wc * c) / 2;
+    sec.style.setProperty('--st-pt', depthTB.toFixed(1) + 'px');
+    sec.style.setProperty('--st-pb', depthTB.toFixed(1) + 'px');
+    sec.style.setProperty('--st-px', depth.toFixed(1) + 'px');
+  } else {
   sec.style.setProperty('--st-pt', Math.max(26, depth).toFixed(1) + 'px');
   sec.style.setProperty('--st-pb', Math.max(44, depth + (f.padBottom || 0) * Wpx).toFixed(1) + 'px');
   sec.style.setProperty('--st-px', Math.max(28, depth).toFixed(1) + 'px');
+  }
   sec.classList.add('stitched');
   sec.setAttribute('data-deco', f.deco || '');
   _notesPlaceFlakes();
   _notesPlaceJan();
-  var key = _notes.month + '|' + Wpx + '|' + Hpx + '|' + JSON.stringify(f);
+  var key = _notes.month + '|' + Wpx + '|' + Hpx + '|' + JSON.stringify(f) + (lace ? '|' + !!LG : '');
   if (cv && key === _stitchLast) return;
   _stitchLast = key;
   if (!cv) {
@@ -7616,6 +7680,11 @@ function renderNotesStitchFrame() {
   cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr);
   var ctx = cv.getContext('2d');
   ctx.setTransform(dpr * c, 0, 0, dpr * c, 0, 0);       // 之后按格子画
+  if (lace) {
+    ctx.clearRect(0, 0, Wc, Hc);
+    if (LG) { ctx.globalAlpha = f.alpha || 1; ctx.fillStyle = f.color || '#F4B6F2'; _drawLaceFrame(ctx, Wc, Hc, LG); }
+    return;
+  }
   ctx.lineCap = 'round';
   ctx.lineWidth = Math.max(f.lw || 0.19, (f.minPx || 0.35) / c);   // 针太小时线别细到看不见（至少 0.35 像素，手机上正好一个物理像素）
   var cells = band ? _stitchBandCells(Wc, Hc) : _stitchFrameCells(Wc, Hc, f.every, gap), cols = f.colors || {};
@@ -7717,8 +7786,6 @@ function _notesRenderChrome() {
 //   top: [基准, 偏移]（图的上边）或 bottom: [基准, 偏移]（图的下边），基准 'gt' 格子顶 / 'gb' 格子底 / 'lb' L B 两个字母那一行的中线（图的中线对齐它）
 var NOTES_PIECES = {
   2: [
-    // 粉色爱心卷卷花边：两头两个爱心柱子，中间一串蕾丝，横在 L B 两个字母那一行后面，像个小冠冕
-    { src: '/static/deco-feb-lace.png', cls: 'np-feb-lace', w: 0.9, center: true, mid: ['lb', 0], minTop: 4 },
     // 两个抱在一起的天使（浅蓝），在左边，从月份那一行往下到第三排
     { src: '/static/deco-feb-angels.png', cls: 'np-feb-angels', w: 0.55, x: -0.052, top: ['gt', -0.078] },
     // 举着小心心飞的丘比特（灰），在右上，心飘到 2027 旁边，身后一串小心心落到第三排
