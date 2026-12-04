@@ -1475,6 +1475,14 @@
   #season-snow .sf-body.img.papercut { filter:none; }
   @media (prefers-color-scheme: dark) { #season-snow .sf-body.img.papercut { filter:brightness(1.75) saturate(.9); } }
   #season-snow .sf-body.spin { will-change:transform; animation:seasonSnowSpin linear infinite; }
+  /* 二月花瓣雨：不要雪花的蓝灰描边；左右飘得远一点；小花瓣和叶子立体翻面（父层给一点透视） */
+  #season-snow.petals .sf-body.img { filter:none; }
+  #season-snow.petals .sf-sway { animation-name:seasonPetalSway; perspective:140px; }
+  #season-snow .sf-body.tumble { will-change:transform; animation:seasonPetalTumble linear infinite; }
+  @keyframes seasonPetalTumble {
+    from { transform:rotate(var(--rot0, 0deg)) rotate3d(var(--ax, 1), var(--ay, .3), .2, 0deg); }
+    to { transform:rotate(var(--rot0, 0deg)) rotate3d(var(--ax, 1), var(--ay, .3), .2, 360deg); } }
+  @keyframes seasonPetalSway { from { transform:translateX(-28px); } to { transform:translateX(28px); } }
   @keyframes seasonSnowSpin { from { transform:rotate(var(--rot0, 0deg)); } to { transform:rotate(calc(var(--rot0, 0deg) + var(--spin, 360deg))); } }
   @keyframes seasonSnowFall { from { transform:translateY(0); } to { transform:translateY(calc(100vh + 80px)); } }
   @keyframes seasonSnowSway { from { transform:translateX(-14px); } to { transform:translateX(14px); } }
@@ -7158,6 +7166,13 @@ var NOTES_DECO = {
   snowSoft: ['/static/deco-snow-soft-1.png', '/static/deco-snow-soft-2.png', '/static/deco-snow-soft-3.png', '/static/deco-snow-soft-4.png'],
   // 一月：她 12.4 剪的三版酒红窗花（一朵带小心心的、一朵尖角雪花样的、一朵带卷卷的），混在雪花里一起往下落
   papercut: ['/static/deco-papercut-1.png', '/static/deco-papercut-2.png', '/static/deco-papercut-3.png'],
+  // 二月：她 12.4 画的花瓣雨（一张图里好几样，我切开的）。小花瓣和叶子边落边翻面，整朵的花慢慢转着落
+  febFall: {
+    petal: ['/static/deco-feb-fall-petal-1.png', '/static/deco-feb-fall-petal-2.png', '/static/deco-feb-fall-petal-3.png', '/static/deco-feb-fall-petal-4.png'],
+    leaf: ['/static/deco-feb-fall-leaf-1.png', '/static/deco-feb-fall-leaf-2.png'],
+    flower: ['/static/deco-feb-fall-sakura-1.png', '/static/deco-feb-fall-sakura-2.png', '/static/deco-feb-fall-blossom.png', '/static/deco-feb-fall-star.png'],
+    rose: ['/static/deco-feb-fall-rose-1.png', '/static/deco-feb-fall-rose-2.png', '/static/deco-feb-fall-rose-3.png']
+  },
   // 月份标题装饰：月份号 → { left, right }。图放 frontend/stickers/deco-month-<两位月份>-left.png / -right.png
   // 例：12: { left: '/static/deco-month-12-left.png', right: '' }。只给一边就镜像到另一边。
   months: {
@@ -8010,8 +8025,11 @@ window.addEventListener('hashchange', function() {
 });
 function _isSnowSeason() { return _seasonPreview() || new Date().getMonth() === 11; }
 // 一月也下雪（还混着窗花）；雪橇和十二月的装饰只在十二月
-function _isJanFall() { return _janPreview() || new Date().getMonth() === 0; }
-function _isSnowFalling() { return _isSnowSeason() || _isJanFall(); }
+function _isJanFall() { return (_janPreview() || new Date().getMonth() === 0) && !_febPreview(); }
+function _isSnowFalling() { return (_isSnowSeason() || _isJanFall()) && !_febPreview(); }
+// 二月落花瓣，不下雪；#feb 预览：小记直接翻到二月
+function _febPreview() { try { return /(^|[#&])feb($|&)/.test(location.hash.slice(1)); } catch (e) { return false; } }
+function _isFebFall() { return _febPreview() || new Date().getMonth() === 1; }
 // #jan 预览：顶栏的茶壶出来，小记月历直接翻到一月
 function _janPreview() { try { return /(^|[#&])jan($|&)/.test(location.hash.slice(1)); } catch (e) { return false; } }
 function _isJanSeason() { return _janPreview() || new Date().getMonth() === 0; }
@@ -8036,7 +8054,7 @@ window.addEventListener('hashchange', function() {
 })();
 // 顶栏的雪橇跟着雪一起：十二月或者 #xmas 预览
 function _syncXmasSeason() { try {
-  document.body.classList.toggle('xmas-season', _isSnowSeason() && !_janPreview());
+  document.body.classList.toggle('xmas-season', _isSnowSeason() && !_janPreview() && !_febPreview());
   document.body.classList.toggle('jan-season', _isJanSeason());
   // 网址末尾带 rec（#rec 或 #xmas&rec）：录屏模式，藏起顶上的猫猫图标和 Bai&Luar、右上两个按钮、底下一排图标（她录屏给别人看，不想露名字）
   document.body.classList.toggle('rec-mode', /(^|[#&])rec($|&)/.test(location.hash.slice(1)));
@@ -8133,6 +8151,7 @@ function _notesRenderMonthDeco() {
 
 // 飘雪：很淡，点不到（pointer-events:none），手机开了「减少动态效果」就不飘
 function startSeasonSnow() {
+  if (_isFebFall() && !document.getElementById('season-snow')) return startFebPetals();
   if (!_isSnowFalling() || document.getElementById('season-snow')) return;
   try { if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return; } catch (e) {}
   var box = document.createElement('div');
@@ -8172,6 +8191,44 @@ function startSeasonSnow() {
   }
   document.body.appendChild(box);
 }
+// 二月的花瓣雨：和雪一样三层（落、飘、转），花瓣和叶子转的时候带一点立体的翻面（rotate3d），
+// 像真的花瓣在空中打转；整朵的花（樱花、小花、玫瑰）平着慢慢转。比雪落得慢、左右飘得远一点
+function startFebPetals() {
+  try { if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return; } catch (e) {}
+  var F = NOTES_DECO.febFall; if (!F) return;
+  var box = document.createElement('div');
+  box.id = 'season-snow'; box.className = 'petals';
+  box.setAttribute('aria-hidden', 'true');
+  var n = window.innerWidth < 600 ? 30 : 50;
+  function pick(a) { return a[Math.floor(Math.random() * a.length)]; }
+  for (var i = 0; i < n; i++) {
+    var r = Math.random(), kind = r < 0.46 ? 'petal' : r < 0.6 ? 'leaf' : r < 0.88 ? 'flower' : 'rose';
+    var size = kind === 'petal' ? 12 + Math.random() * 8 : kind === 'leaf' ? 12 + Math.random() * 6 : kind === 'flower' ? 17 + Math.random() * 9 : 22 + Math.random() * 8;
+    var tumble = kind === 'petal' || kind === 'leaf';
+    var f = document.createElement('div'), sway = document.createElement('div'), body = document.createElement('div');
+    f.className = 'snowflake petal'; sway.className = 'sf-sway'; body.className = 'sf-body img ' + (tumble ? 'tumble' : 'spin');
+    body.style.backgroundImage = 'url(' + pick(F[kind]) + ')';
+    body.style.width = body.style.height = size.toFixed(1) + 'px';
+    body.style.setProperty('--rot0', Math.floor(Math.random() * 360) + 'deg');
+    if (tumble) {
+      body.style.setProperty('--ax', (0.4 + Math.random() * 0.6).toFixed(2));
+      body.style.setProperty('--ay', (Math.random() * 1.2 - 0.6).toFixed(2));
+      body.style.animationDuration = (3 + Math.random() * 4).toFixed(1) + 's';
+    } else {
+      body.style.animationDuration = (16 + Math.random() * 16).toFixed(1) + 's';
+      if (Math.random() < 0.5) body.style.setProperty('--spin', '-360deg');
+    }
+    body.style.animationDelay = (-Math.random() * 10).toFixed(1) + 's';
+    f.style.left = (Math.random() * 100).toFixed(2) + 'vw';
+    f.style.opacity = (kind === 'rose' ? 0.8 : 0.65 + Math.random() * 0.3).toFixed(2);
+    f.style.animationDuration = (14 + Math.random() * 12).toFixed(1) + 's';
+    f.style.animationDelay = (-Math.random() * 26).toFixed(1) + 's';
+    sway.style.animationDuration = (3.5 + Math.random() * 3.5).toFixed(1) + 's';
+    sway.style.animationDelay = (-Math.random() * 7).toFixed(1) + 's';
+    sway.appendChild(body); f.appendChild(sway); box.appendChild(f);
+  }
+  document.body.appendChild(box);
+}
 document.addEventListener('DOMContentLoaded', startSeasonSnow);
 if (document.readyState !== 'loading') startSeasonSnow();
 
@@ -8182,6 +8239,7 @@ async function loadNotesView() {
   if (!_notes.year) {
     var now = new Date(); _notes.year = now.getFullYear(); _notes.month = _seasonPreview() ? 12 : now.getMonth() + 1;
     if (_janPreview() && now.getMonth() !== 0) { _notes.year += 1; _notes.month = 1; }
+    if (_febPreview() && now.getMonth() !== 1) { if (now.getMonth() > 1) _notes.year += 1; _notes.month = 2; }
   }
   var grid = document.getElementById('notes-grid');
   if (!grid) return;
