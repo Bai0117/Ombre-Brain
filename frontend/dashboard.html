@@ -1492,6 +1492,20 @@
   .notes-xmas-deco { display:none; position:absolute; inset:0; z-index:-1; pointer-events:none; }
   #notes-view .config-section.stitched[data-deco="xmas"] .notes-xmas-deco { display:block; }
   /* 一月小记：从花边里头挂下来一盏十字绣灯笼（她画的，红线），底下一排冬夜的小村子（深蓝线），也垫在格子底下 */
+  /* 按月份垫在格子底下的画（NOTES_PIECES）：二月是她 12.4 画了六个小时的丘比特、两个天使、两束玫瑰、粉色爱心卷卷花边 */
+  .notes-pieces { position:absolute; inset:0; z-index:-1; pointer-events:none; }
+  .notes-pieces img { position:absolute; display:block; height:auto; }
+  .np-feb-lace { opacity:.75; }
+  .np-feb-angels { opacity:.75; }
+  .np-feb-cupid { opacity:.5; }
+  .np-feb-rose { opacity:.62; }
+  /* 深色底上：灰丘比特、紫红玫瑰太暗，提亮；浅蓝天使、粉花边本来就亮，只调淡一点 */
+  @media (prefers-color-scheme: dark) {
+    .np-feb-lace { opacity:.7; }
+    .np-feb-angels { opacity:.5; }
+    .np-feb-cupid { filter:brightness(2.1); opacity:.55; }
+    .np-feb-rose { filter:brightness(1.7); opacity:.6; }
+  }
   .notes-jan-deco { display:none; position:absolute; inset:0; z-index:-1; pointer-events:none; }
   #notes-view .config-section.stitched[data-deco="jan"] .notes-jan-deco { display:block; }
   .notes-jan-deco img { position:absolute; display:block; height:auto; }
@@ -3222,6 +3236,8 @@ body[data-space="system"] .tabs .tab[data-tab="stitch"] { display:none !importan
         <img class="nj-moon" src="/static/deco-moon.png" alt="" />
         <img class="nj-village" src="/static/deco-village.png?v=2" alt="" />
       </div>
+      <!-- 按月份垫在格子底下的画（她画的），位置按格子算：NOTES_PIECES -->
+      <div id="notes-pieces" class="notes-pieces" aria-hidden="true"></div>
       <!-- 两块板两个像素字母按钮：L（Luar，大章鱼，他的板）和 B（Bai，小水母，她的板）。选中的亮、跳一下，没选中的淡淡的 -->
       <div class="notes-board-toggle px" data-on="ai" role="tablist">
         <!-- 她画的像素花体字母（12.1 重画过：第一版的 L 照着花体 Z 画了）：L 是他（Luar，大章鱼的板）在左，B 是她（Bai，小水母的板）在右。画成 svg，颜色跟着深浅色走 -->
@@ -7622,7 +7638,7 @@ function renderNotesStitchFrame() {
 (function() {
   var sec = document.querySelector('#notes-view .config-section');
   if (!sec || typeof ResizeObserver === 'undefined') { window.addEventListener('resize', function() { renderNotesStitchFrame(); }); return; }
-  new ResizeObserver(function() { renderNotesStitchFrame(); }).observe(sec);
+  new ResizeObserver(function() { renderNotesStitchFrame(); _notesPlacePieces(); }).observe(sec);
 })();
 function _seasonPreview() { try { return /(^|[#&])xmas($|&)/.test(location.hash.slice(1)) || location.hash === '#xmas'; } catch (e) { return false; } }
 // #xmas 预览：雪下起来，小记月历直接翻到十二月（冬青雪人、花边都看得到）
@@ -7696,6 +7712,48 @@ function _notesRenderChrome() {
   else { tip.style.display = 'none'; }
 }
 
+// 按月份垫在格子底下的画。位置都按「格子那一块」的宽度 gw 算（换屏幕宽度跟着缩放），照她做的参考图量的：
+//   w 宽 = gw 的几成；x 左边 = 格子左边 + gw 的几成；
+//   top: [基准, 偏移]（图的上边）或 bottom: [基准, 偏移]（图的下边），基准 'gt' 格子顶 / 'gb' 格子底 / 'lb' L B 两个字母那一行的中线（图的中线对齐它）
+var NOTES_PIECES = {
+  2: [
+    // 粉色爱心卷卷花边：两头两个爱心柱子，中间一串蕾丝，横在 L B 两个字母那一行后面，像个小冠冕
+    { src: '/static/deco-feb-lace.png', cls: 'np-feb-lace', w: 0.9, center: true, mid: ['lb', 0], minTop: 4 },
+    // 两个抱在一起的天使（浅蓝），在左边，从月份那一行往下到第三排
+    { src: '/static/deco-feb-angels.png', cls: 'np-feb-angels', w: 0.55, x: -0.052, top: ['gt', -0.078] },
+    // 举着小心心飞的丘比特（灰），在右上，心飘到 2027 旁边，身后一串小心心落到第三排
+    { src: '/static/deco-feb-cupid.png', cls: 'np-feb-cupid', w: 0.48, x: 0.578, top: ['gt', -0.20] },
+    // 两束玫瑰（紫红），垫在最后一两排底下，左边圆一点那束、右边带枝子那束
+    { src: '/static/deco-feb-rose-1.png', cls: 'np-feb-rose', w: 0.39, x: -0.02, bottom: ['gb', 0.006] },
+    { src: '/static/deco-feb-rose-2.png', cls: 'np-feb-rose', w: 0.474, x: 0.558, bottom: ['gb', 0.058] }
+  ]
+};
+var _notesPiecesMonth = null;
+function _notesPlacePieces() {
+  var box = document.getElementById('notes-pieces'), sec = document.querySelector('#notes-view .config-section'), grid = document.getElementById('notes-grid');
+  if (!box || !sec || !grid) return;
+  var list = NOTES_PIECES[_notes.month] || [];
+  if (_notesPiecesMonth !== _notes.month) {
+    _notesPiecesMonth = _notes.month;
+    box.innerHTML = list.map(function(p) { return '<img class="' + p.cls + '" src="' + p.src + '" alt="" />'; }).join('');
+    Array.prototype.forEach.call(box.querySelectorAll('img'), function(im) { if (!im.complete) im.onload = _notesPlacePieces; });
+  }
+  if (!list.length) return;
+  var sr = sec.getBoundingClientRect(), gr = grid.getBoundingClientRect();
+  if (!gr.width) return;
+  var lbEl = sec.querySelector('.notes-board-toggle'), lr = lbEl ? lbEl.getBoundingClientRect() : null;
+  var gw = gr.width, base = { gt: gr.top - sr.top, gb: gr.bottom - sr.top, lb: lr ? (lr.top + lr.height / 2 - sr.top) : gr.top - sr.top };
+  Array.prototype.forEach.call(box.querySelectorAll('img'), function(im, i) {
+    var p = list[i]; if (!p) return;
+    var w = p.w * gw, h = w * (im.naturalWidth ? im.naturalHeight / im.naturalWidth : 1);
+    var left = p.center ? (sr.width - w) / 2 : gr.left - sr.left + p.x * gw;
+    var top = p.top ? base[p.top[0]] + p.top[1] * gw
+            : p.bottom ? base[p.bottom[0]] + p.bottom[1] * gw - h
+            : base[p.mid[0]] + p.mid[1] * gw - h / 2;
+    if (p.minTop != null) top = Math.max(p.minTop, top);   // 别冒出卡片顶上
+    im.style.width = w.toFixed(1) + 'px'; im.style.left = left.toFixed(1) + 'px'; im.style.top = top.toFixed(1) + 'px';
+  });
+}
 function _notesRenderMonthDeco() {
   var d = (NOTES_DECO.months || {})[_notes.month] || {};
   var on = !!(d.left || d.right);
@@ -7819,6 +7877,7 @@ function renderNotesMonth() {
   document.getElementById('notes-grid').innerHTML = cells.join('');
   _notesPlaceFlakes();
   _notesPlaceJan();
+  _notesPlacePieces();
 }
 
 function _noteWho(a) { return a === 'user' ? '我' : '主人'; }
