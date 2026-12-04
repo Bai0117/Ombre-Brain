@@ -7177,7 +7177,9 @@ var NOTES_DECO = {
     // 12.4 她嫌绕一圈的蕾丝不好看，换成她新画的角花：左上角一枝粉色卷卷藤蔓（带小爱心），另外三个角翻过来。
     // 一格画成一个小方块，手机上一格 2 像素（和 L B 两个像素字母一样粗）。蕾丝那版（style:'lace'）的代码和图还留着
     // 角花那版（style:'corner'）她看了也说不合适，又换成玫瑰花边（STITCH.rose）；角花的代码和图还留着
-    2: { style: 'roses', cell: [0.62, 1.0], colors: { p: '#E68388' }, alpha: 0.9, lw: 0.24, minPx: 0.3, deco: 'feb' }
+    // 玫瑰圈她也说难看（12.4）。换成照十二月那圈骨架做的二月版：外圈珊瑚粉爱心（她玫瑰的颜色）+ 小山，里圈粉蝴蝶结。
+    // 玫瑰圈（roses）、四角玫瑰（roseCorners）、只要无边（plain）的代码都留着
+    2: { cell: [0.9, 1.4], motif: 'heart', colors: { y: '#E68388', p: '#EE9AD8' }, every: 62, gap: 1, deco: 'feb' }
   }
 };
 
@@ -7240,6 +7242,52 @@ var STITCH = {
       'x.................x'
     ],
     lineRow: 13 },
+  // 二月：照十二月那圈的骨架（她最喜欢那版），外圈雪花换成爱心（空心大爱心里一颗实心小爱心），爱心之间还是一根线拱起小山；
+  // 线在第 8 行（爱心最宽的地方），小山跟着往上挪
+  heart: {
+    flake: [
+      '..xxxx.......xxxx..',
+      '.x....x.....x....x.',
+      'x......x...x......x',
+      'x.......x.x.......x',
+      'x........x........x',
+      'x.................x',
+      'x.....xx...xx.....x',
+      'x....xxxx.xxxx....x',
+      'x....xxxxxxxxx....x',
+      '.x....xxxxxxx....x.',
+      '..x....xxxxx....x..',
+      '...x....xxx....x...',
+      '....x....x....x....',
+      '.....x.......x.....',
+      '......x.....x......',
+      '.......x...x.......',
+      '........x.x........',
+      '.........x.........',
+      '...................'
+    ],
+    hump: [
+      '.......xxxxx.......',
+      '......x.....x......',
+      '.....x...x...x.....',
+      '....x...x.x...x....',
+      '...x.....x.....x...',
+      '..x.............x..',
+      '.x...............x.',
+      'x.................x',
+      '...................',
+      '...................',
+      '...................',
+      '...................',
+      '...................',
+      '...................',
+      '...................',
+      '...................',
+      '...................',
+      '...................',
+      '...................'
+    ],
+    lineRow: 8 },
   // 二月的玫瑰花边（她 12.4 绣的一枝玫瑰，带几颗小星星）：41 格宽、47 格高。
   // 四条边都是一枝朝左、一枝镜像朝右这样接下去；花朵朝外、枝子朝里
   rose: {
@@ -7357,6 +7405,14 @@ function _stitchRoseCells(Wc, Hc) {
   strip(Hc - 2 * RH, function(u, v) { set(Wc - 1 - v, RH + u); });       // 右（花朵朝右）
   return out;
 }
+// 二月备选：只在四个角各放一枝玫瑰（左上原样，右上镜像，下面两枝上下翻）
+function _stitchRoseCornerCells(Wc, Hc) {
+  var R = STITCH.rose.rows, RH = R.length, RW = R[0].length, out = { p: [] };
+  for (var r = 0; r < RH; r++) for (var q = 0; q < RW; q++) if (R[r].charAt(q) === 'x') {
+    out.p.push([q, r]); out.p.push([Wc - 1 - q, r]); out.p.push([q, Hc - 1 - r]); out.p.push([Wc - 1 - q, Hc - 1 - r]);
+  }
+  return out;
+}
 // 一月花带的一圈：按格子算，返回 { d: 深红针, p: 粉针 }。每一层都是绕一圈的长方形，越往里越短；
 // 小点和小波浪按每条边的正中对齐（左右对称），角上单独绣
 function _stitchBandCells(Wc, Hc) {
@@ -7425,8 +7481,8 @@ function _stitchBandCells(Wc, Hc) {
 // 一圈框按格子算：外圈黄雪花（四个角各一朵，雪花之间一串小山），里圈粉蝴蝶结（四边转过来，小菱形都朝外）。
 // 照她 11.30 画的示意图。花样都是「一条边」的样子：u 沿着边走，v 是离框外沿多深（v=0 在最外面），
 // 绣到上下左右四条边时再转过去。返回 { y: 黄针, p: 粉针 }，每针 [x, y]。
-function _stitchEdgeFlake(L, put, every) {
-  var S = STITCH.flake, F = S.flake, H = S.hump, fw = F[0].length, hw = H[0].length;
+function _stitchEdgeFlake(L, put, every, S) {
+  S = S || STITCH.flake; var F = S.flake, H = S.hump, fw = F[0].length, hw = H[0].length;
   function rows(R, u0) {
     for (var r = 0; r < R.length; r++) for (var c = 0; c < R[r].length; c++) if (R[r].charAt(c) === 'x') put(u0 + c, r);
   }
@@ -7457,7 +7513,8 @@ function _stitchEdgeBow(L, put) {
       put(off + j, r);
     }
 }
-function _stitchFrameCells(Wc, Hc, every, gap) {
+function _stitchFrameCells(Wc, Hc, every, gap, S) {
+  S = S || STITCH.flake;
   var seen = {}, out = { y: [], p: [] };
   function adder(color, x0, y0, w, h) {
     // 四条边：上(u→x)、下(翻过来)、左(u→y)、右(翻过来)；v=0 都在外沿
@@ -7476,10 +7533,10 @@ function _stitchFrameCells(Wc, Hc, every, gap) {
   }
   // 外圈：四条边各走一遍，角上的雪花两条边共用（去重）
   var o = adder('y', 0, 0, Wc, Hc);
-  _stitchEdgeFlake(Wc, o[0], every); _stitchEdgeFlake(Wc, o[1], every);
-  _stitchEdgeFlake(Hc, o[2], every); _stitchEdgeFlake(Hc, o[3], every);
+  _stitchEdgeFlake(Wc, o[0], every, S); _stitchEdgeFlake(Wc, o[1], every, S);
+  _stitchEdgeFlake(Hc, o[2], every, S); _stitchEdgeFlake(Hc, o[3], every, S);
   // 里圈：比外圈缩进一朵雪花再空两格；角上留一个 13×13 的小方块，正中一颗小菱形
-  var d = STITCH.flake.flake.length + (gap == null ? 2 : gap), bw = STITCH.bow.rows.length;
+  var d = S.flake.length + (gap == null ? 2 : gap), bw = STITCH.bow.rows.length;
   var x0 = d, y0 = d, w = Wc - 2 * d, h = Hc - 2 * d;
   if (w > 2 * bw + 21 && h > 2 * bw + 21) {
     var tb = adder('p', x0 + bw + 1, y0, w - 2 * bw - 2, h);
@@ -7743,8 +7800,9 @@ function renderNotesStitchFrame() {
   var Wc = Math.floor((Wpx - 2 * edge) / c), Hc = Math.floor((Hpx - 2 * edge) / c);
   // 花边要占的厚度：雪花 + 空两格 + 蝴蝶结 + 再空几格，正文缩进这么多
   var gap = f.gap == null ? 2 : f.gap;
-  var roses = f.style === 'roses';
-  var thick = band ? STITCH.band.depth : roses ? STITCH.rose.rows.length : STITCH.flake.flake.length + gap + STITCH.bow.rows.length;
+  var roses = f.style === 'roses', roseCorners = f.style === 'roseCorners', plain = f.style === 'plain';
+  var motif = STITCH[f.motif || 'flake'];
+  var thick = band ? STITCH.band.depth : roses ? STITCH.rose.rows.length : roseCorners ? 14 : plain ? 6 : motif.flake.length + gap + STITCH.bow.rows.length;
   var depth = (thick + (Wpx < 480 ? 4 : 5)) * c + edge;
   // 花边里沿离卡片边多远（一月的灯笼从这里挂下来、小村子坐在这上面）
   _stitchInner = edge + thick * c + (Wpx - 2 * edge - Wc * c) / 2;
@@ -7805,10 +7863,11 @@ function renderNotesStitchFrame() {
   }
   ctx.lineCap = 'round';
   ctx.lineWidth = Math.max(f.lw || 0.19, (f.minPx || 0.35) / c);   // 针太小时线别细到看不见（至少 0.35 像素，手机上正好一个物理像素）
-  var cells = band ? _stitchBandCells(Wc, Hc) : roses ? _stitchRoseCells(Wc, Hc) : _stitchFrameCells(Wc, Hc, f.every, gap), cols = f.colors || {};
+  if (plain) { ctx.clearRect(0, 0, Wc, Hc); return; }   // 只要无边，不绣东西
+  var cells = band ? _stitchBandCells(Wc, Hc) : roses ? _stitchRoseCells(Wc, Hc) : roseCorners ? _stitchRoseCornerCells(Wc, Hc) : _stitchFrameCells(Wc, Hc, f.every, gap, motif), cols = f.colors || {};
   ctx.globalAlpha = f.alpha || 1;
   var pairs = band ? [['d', cols.d || '#772D33'], ['p', cols.p || '#E0A2A7']]
-            : roses ? [['p', cols.p || '#E68388']]
+            : (roses || roseCorners) ? [['p', cols.p || '#E68388']]
                    : [['y', cols.y || STITCH.flake.color], ['p', cols.p || STITCH.bow.color]];
   pairs.forEach(function(pair) {
     var list = cells[pair[0]];
