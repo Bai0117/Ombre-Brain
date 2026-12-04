@@ -8102,6 +8102,9 @@ var NOTES_PIECES = {
   2: [
     // 两个抱在一起的天使（浅蓝），在左边，从月份那一行往下到第三排（12.4 有了花边以后往里收，左边对齐格子，不压花边）
     { src: '/static/deco-feb-angels.png', cls: 'np-feb-angels', w: 0.55, x: 0, top: ['gt', -0.078] },
+    // 两只小 putti（12.5 她画的，灰色十字绣，跟丘比特一套）：一左一右站在 L ♡ B 两边，都看着中间的字母
+    { src: '/static/deco-feb-putto-l.png', cls: 'np-feb-cupid np-feb-putto', w: 0.25, x: 0, mid: ['lb', 0.03], clampIn: true },
+    { src: '/static/deco-feb-putto-r.png', cls: 'np-feb-cupid np-feb-putto', w: 0.25, x: 0.75, mid: ['lb', 0.03], clampIn: true },
     // 小爱心：原来在丘比特头顶上（2027 旁边），12.4 她说挪到我们两个字母中间——从丘比特图里切出来，正好夹在 L 和 B 中间
     { src: '/static/deco-feb-heart.png', cls: 'np-feb-cupid np-feb-heart', w: 0.08, lbGap: true, mid: ['lb', 0.012] },
     // 举着小心心飞的丘比特（灰），在右上，身后一串小心心落到第三排（右边对齐格子，不压花边）
@@ -8144,6 +8147,7 @@ function _notesPlacePieces() {
             : p.bottom ? base[p.bottom[0]] + p.bottom[1] * gw - h
             : base[p.mid[0]] + p.mid[1] * gw - h / 2;
     if (p.minTop != null) top = Math.max(p.minTop, top);   // 别冒出卡片顶上
+    if (p.clampIn) top = Math.max(inT + 3, top);             // 别被花边剪掉头
     im.style.width = w.toFixed(1) + 'px'; im.style.left = left.toFixed(1) + 'px'; im.style.top = top.toFixed(1) + 'px';
   });
 }
