@@ -8103,8 +8103,8 @@ var NOTES_PIECES = {
     // 两个抱在一起的天使（浅蓝），在左边，从月份那一行往下到第三排（12.4 有了花边以后往里收，左边对齐格子，不压花边）
     { src: '/static/deco-feb-angels.png', cls: 'np-feb-angels', w: 0.55, x: 0, top: ['gt', -0.078] },
     // 两只小 putti（12.5 她画的，灰色十字绣，跟丘比特一套）：一左一右站在 L ♡ B 两边，都看着中间的字母
-    { src: '/static/deco-feb-putto-l.png', cls: 'np-feb-cupid np-feb-putto', w: 0.2378, x: -0.008, bottom: ['lb', 0.2507], clampIn: true },   // 12.5：两只按她画的一样大（同一个针脚大小，宽之比 = 2545:2355），脚底齐平，左右对称；整体缩一点，头和翅膀不碰 L
-    { src: '/static/deco-feb-putto-r.png', cls: 'np-feb-cupid np-feb-putto', w: 0.245, x: 0.743, bottom: ['lb', 0.2507], clampIn: true },   // 右边那只（她那边）：在 › 右边、B 底下；12.5 她说小了，放大一点点，右边还贴着格子右边、脚底不动
+    { src: '/static/deco-feb-putto-l.png', cls: 'np-feb-cupid np-feb-putto', lbSide: 'left', wpx: 84, gap: 9, dy: 13 },   // 12.5 她做了张示意图（她手机 430 宽）定的：宽 84px，右边离 L 9px，顶比 L 低 13px
+    { src: '/static/deco-feb-putto-r.png', cls: 'np-feb-cupid np-feb-putto', lbSide: 'right', wpx: 95, gap: -3, dy: 18 },   // 她那只：宽 95px，左边贴着 B 的右边（压进去 3px），顶比 L 低 18px。屏幕窄、两边放不下就两只一起按比例缩
     // 小爱心：原来在丘比特头顶上（2027 旁边），12.4 她说挪到我们两个字母中间——从丘比特图里切出来，正好夹在 L 和 B 中间
     { src: '/static/deco-feb-heart.png', cls: 'np-feb-cupid np-feb-heart', w: 0.08, lbGap: true, mid: ['lb', 0.012] },
     // 举着小心心飞的丘比特（灰），在右上，身后一串小心心落到第三排（右边对齐格子，不压花边）
@@ -8128,17 +8128,35 @@ function _notesPlacePieces() {
   // 有花边的月份：画只露在花边里面，冒到花边上的部分剪掉（12.4 她说天使翅膀、丘比特的手跑到花边外面去了）
   var cs = getComputedStyle(sec), inT = 0, inX = 0, inB = 0;
   if (sec.classList.contains('stitched')) {
-    inT = Math.max(0, parseFloat(cs.paddingTop) - 1); inB = Math.max(0, parseFloat(cs.paddingBottom) - 1); inX = Math.max(0, parseFloat(cs.paddingLeft) - 1);
+    inT = Math.max(0, parseFloat(cs.paddingTop) - 1); inB = Math.max(0, parseFloat(cs.paddingBottom) - 1);
+    inX = _stitchInner > 0 ? _stitchInner + 1 : Math.max(0, parseFloat(cs.paddingLeft) - 1);   // 左右剪到花边里沿，花边和格子中间那条空隙可以用
   }
   box.style.clipPath = sec.classList.contains('stitched') ? 'inset(' + inT + 'px ' + inX + 'px ' + inB + 'px ' + inX + 'px)' : '';
   var sr = sec.getBoundingClientRect(), gr = grid.getBoundingClientRect();
   if (!gr.width) return;
   var lbEl = sec.querySelector('.notes-board-toggle'), lr = lbEl ? lbEl.getBoundingClientRect() : null;
   var gw = gr.width, base = { gt: gr.top - sr.top, gb: gr.bottom - sr.top, lb: lr ? (lr.top + lr.height / 2 - sr.top) : gr.top - sr.top };
+  // L B 两边的小天使：按字母的位置放，像素大小照她的示意图；两边放不下就一起缩（同一个比例，保持一样大）
+  var lbBtns = lbEl ? lbEl.querySelectorAll('.px-btn svg') : [], LR = lbBtns.length >= 2 ? [lbBtns[0].getBoundingClientRect(), lbBtns[1].getBoundingClientRect()] : null, lbK = 1;
+  if (LR) list.forEach(function(p) {
+    if (!p.lbSide) return;
+    var room = p.lbSide === 'left' ? LR[0].left - sr.left - p.gap - inX - 2 : sr.right - LR[1].right - p.gap - inX - 2;
+    lbK = Math.min(lbK, Math.max(0.4, room / p.wpx));
+  });
   Array.prototype.forEach.call(box.querySelectorAll('img'), function(im, i) {
     var p = list[i]; if (!p) return;
+    if (p.lbSide) {
+      if (!LR) return;
+      var pw = p.wpx * lbK, ph = pw * (im.naturalWidth ? im.naturalHeight / im.naturalWidth : 1);
+      var pl = p.lbSide === 'left' ? LR[0].left - sr.left - p.gap - pw : LR[1].right - sr.left + p.gap;
+      im.style.width = pw.toFixed(1) + 'px'; im.style.left = pl.toFixed(1) + 'px';
+      im.style.top = (LR[0].top - sr.top + p.dy * lbK).toFixed(1) + 'px';
+      return;
+    }
     var w = p.w * gw, h = w * (im.naturalWidth ? im.naturalHeight / im.naturalWidth : 1);
     var left = p.center ? (sr.width - w) / 2 : gr.left - sr.left + p.x * gw;
+    if (p.edge === 'left') left = inX + 2;                         // 贴着花边里沿（左）
+    if (p.edge === 'right') left = sr.width - inX - 2 - w;         // 贴着花边里沿（右）
     if (p.lbGap && lbEl) {   // 夹在 L、B 两个字母正中间
       var bs = lbEl.querySelectorAll('.px-btn');
       if (bs.length >= 2) { var r1 = bs[0].getBoundingClientRect(), r2 = bs[1].getBoundingClientRect(); left = (r1.right + r2.left) / 2 - sr.left - w / 2; }
