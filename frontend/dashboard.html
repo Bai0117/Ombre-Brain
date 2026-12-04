@@ -7174,7 +7174,9 @@ var NOTES_DECO = {
     1: { style: 'band', cell: [0.68, 1.1], colors: { d: '#772D33', p: '#E0A2A7' }, alpha: 0.74, lw: 0.26, minPx: 0.3, deco: 'jan' },
     // 二月：她画的粉色爱心卷卷花边（像素画，一格一个小方块，不是十字）：四个角是爱心柱子，四条边是一串蕾丝（菱形卷卷 + 一对小心心），
     // 长短不够整数个就把每一节稍微拉长一点。格子图在 deco-feb-frame.png（一像素一格）
-    2: { style: 'lace', cell: [0.36, 0.6], color: '#F4B6F2', alpha: 0.85, deco: 'feb' }
+    // 12.4 她嫌绕一圈的蕾丝不好看，换成她新画的角花：左上角一枝粉色卷卷藤蔓（带小爱心），另外三个角翻过来。
+    // 一格画成一个小方块，手机上一格 2 像素（和 L B 两个像素字母一样粗）。蕾丝那版（style:'lace'）的代码和图还留着
+    2: { style: 'corner', src: '/static/deco-feb-corner.png', cell: [2, 2.5], color: '#FF9CF2', alpha: 0.9, deco: 'feb' }
   }
 };
 
@@ -7574,7 +7576,7 @@ function _notesPlaceJan() {
 // 左右 0–68、246–314 列是两个爱心柱子；69–95 列是左边接头，96–156、157–217 列是一节一节一样的蕾丝，218–245 列是右边接头；
 // 蕾丝只在 44–125 行
 var LACE = { W: 315, H: 144, FW: 69, R0: 44, R1: 125, T: 82, CL: [69, 96], U: [96, 157], CR: [218, 246], RF: 246 };
-var _laceG = null, _laceImg = null;
+var _laceG = null, _laceImg = null, _laceNoSides = false;
 function _laceGrid() {
   if (_laceG) return _laceG;
   if (!_laceImg) {
@@ -7598,6 +7600,33 @@ function _laceSegs(L) {
   segs.push({ s: LACE.CR[0], w: cr, d: L - cr, k: 1 });
   return segs;
 }
+// 一像素一格的小图读成格子（角花用）：{ W, H, G }，没下载完先返回 null，下载完重画
+var _gridImgs = {};
+function _gridFromImg(src) {
+  var e = _gridImgs[src];
+  if (!e) {
+    e = _gridImgs[src] = { img: new Image(), grid: null };
+    e.img.onload = function() { _stitchLast = ''; renderNotesStitchFrame(); };
+    e.img.src = src;
+  }
+  if (e.grid) return e.grid;
+  if (!e.img.complete || !e.img.naturalWidth) return null;
+  var W = e.img.naturalWidth, H = e.img.naturalHeight, cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+  var g = cv.getContext('2d'); g.drawImage(e.img, 0, 0);
+  var d = g.getImageData(0, 0, W, H).data, G = new Uint8Array(W * H);
+  for (var i = 0; i < G.length; i++) G[i] = d[i * 4 + 3] > 128 ? 1 : 0;
+  return (e.grid = { W: W, H: H, G: G });
+}
+// 四个角各一枝：左上照原样，右上左右翻，下面两个上下翻
+function _drawCornerFrame(ctx, Wc, Hc, cg) {
+  var o = 0.03;
+  for (var r = 0; r < cg.H; r++) for (var q = 0; q < cg.W; q++) if (cg.G[r * cg.W + q]) {
+    ctx.fillRect(q - o, r - o, 1 + 2 * o, 1 + 2 * o);
+    ctx.fillRect(Wc - 1 - q - o, r - o, 1 + 2 * o, 1 + 2 * o);
+    ctx.fillRect(q - o, Hc - 1 - r - o, 1 + 2 * o, 1 + 2 * o);
+    ctx.fillRect(Wc - 1 - q - o, Hc - 1 - r - o, 1 + 2 * o, 1 + 2 * o);
+  }
+}
 function _drawLaceFrame(ctx, Wc, Hc, G) {
   var Wg = LACE.W, FW = LACE.FW, FH = LACE.H, o = 0.04;   // 方块稍微大一丝丝，免得拼缝
   function px(x, y, w, h) { ctx.fillRect(x - o, y - o, w + 2 * o, h + 2 * o); }
@@ -7613,7 +7642,8 @@ function _drawLaceFrame(ctx, Wc, Hc, G) {
       px(x, r, sg.k, 1); px(x, Hc - 1 - r, sg.k, 1);
     }
   });
-  // 左右两条：蕾丝竖过来，从上面柱子底下一直到下面柱子顶上；蕾丝的上沿朝外
+  // 左右两条：蕾丝竖过来，从上面柱子底下一直到下面柱子顶上；蕾丝的上沿朝外（sides:false 就只有上下两条）
+  if (_laceNoSides) return;
   _laceSegs(Hc - 2 * FH).forEach(function(sg) {
     for (var i = 0; i < sg.w; i++) for (var r = LACE.R0; r <= LACE.R1; r++) if (G[r * Wg + sg.s + i]) {
       var y = FH + sg.d + i * sg.k, dpt = r - LACE.R0;
@@ -7633,7 +7663,7 @@ function renderNotesStitchFrame() {
     _stitchLast = '';
     return;
   }
-  var band = f.style === 'band', lace = f.style === 'lace';
+  var band = f.style === 'band', lace = f.style === 'lace', corner = f.style === 'corner';
   var Wpx = sec.clientWidth, Hpx = sec.clientHeight;
   var edge = Wpx < 480 ? 5 : 12;                       // 框离卡片边多远
   var sizes = f.cell || [0.9, 1.4];                     // 一针多大：手机 / 电脑
@@ -7645,11 +7675,21 @@ function renderNotesStitchFrame() {
   var depth = (thick + (Wpx < 480 ? 4 : 5)) * c + edge;
   // 花边里沿离卡片边多远（一月的灯笼从这里挂下来、小村子坐在这上面）
   _stitchInner = edge + thick * c + (Wpx - 2 * edge - Wc * c) / 2;
-  if (lace) {
+  var CG = null;
+  if (corner) {
+    // 角花：只占四个角，正文缩进到藤蔓里面一点（竖着那根藤大约 14 格宽、横着那根大约 13 格高）
+    CG = _gridFromImg(f.src);
+    var ins = edge + 15 * c;
+    _stitchInner = edge;
+    sec.style.setProperty('--st-pt', ins.toFixed(1) + 'px');
+    sec.style.setProperty('--st-pb', Math.max(44, ins).toFixed(1) + 'px');
+    sec.style.setProperty('--st-px', ins.toFixed(1) + 'px');
+  } else if (lace) {
     // 二月花边：上下厚（爱心柱子底下那一截蕾丝到第 125 格），左右薄（竖着的蕾丝 82 格）
     var LG = _laceGrid();
-    thick = LACE.T;
-    depth = (LACE.T + 4) * c + edge;
+    _laceNoSides = f.sides === false;
+    thick = _laceNoSides ? LACE.FW : LACE.T;
+    depth = (_laceNoSides ? 10 : LACE.T + 4) * c + edge;
     var depthTB = (LACE.R1 + 1 + 4) * c + edge;
     _stitchInner = edge + LACE.T * c + (Wpx - 2 * edge - Wc * c) / 2;
     sec.style.setProperty('--st-pt', depthTB.toFixed(1) + 'px');
@@ -7664,7 +7704,7 @@ function renderNotesStitchFrame() {
   sec.setAttribute('data-deco', f.deco || '');
   _notesPlaceFlakes();
   _notesPlaceJan();
-  var key = _notes.month + '|' + Wpx + '|' + Hpx + '|' + JSON.stringify(f) + (lace ? '|' + !!LG : '');
+  var key = _notes.month + '|' + Wpx + '|' + Hpx + '|' + JSON.stringify(f) + (lace ? '|' + !!LG : '') + (corner ? '|' + !!CG : '');
   if (cv && key === _stitchLast) return;
   _stitchLast = key;
   if (!cv) {
@@ -7680,6 +7720,11 @@ function renderNotesStitchFrame() {
   cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr);
   var ctx = cv.getContext('2d');
   ctx.setTransform(dpr * c, 0, 0, dpr * c, 0, 0);       // 之后按格子画
+  if (corner) {
+    ctx.clearRect(0, 0, Wc, Hc);
+    if (CG) { ctx.globalAlpha = f.alpha || 1; ctx.fillStyle = f.color || '#FF9CF2'; _drawCornerFrame(ctx, Wc, Hc, CG); }
+    return;
+  }
   if (lace) {
     ctx.clearRect(0, 0, Wc, Hc);
     if (LG) { ctx.globalAlpha = f.alpha || 1; ctx.fillStyle = f.color || '#F4B6F2'; _drawLaceFrame(ctx, Wc, Hc, LG); }
