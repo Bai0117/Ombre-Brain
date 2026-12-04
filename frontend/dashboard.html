@@ -7180,7 +7180,9 @@ var NOTES_DECO = {
     // 玫瑰圈她也说难看（12.4）。换成照十二月那圈骨架做的二月版：外圈珊瑚粉爱心（她玫瑰的颜色）+ 小山，里圈粉蝴蝶结。
     // 玫瑰圈（roses）、四角玫瑰（roseCorners）、只要无边（plain）的代码都留着
     // 爱心 + 蝴蝶结那版（motif:'heart'，照十二月骨架）的代码也留着。12.4 晚上她又画了一节爱心卷卷小柱（STITCH.tile），一节一节接成一圈，一格画成小方块
-    2: { style: 'tile', cell: [1.2, 1.6], colors: { p: '#FFB2F6' }, alpha: 0.9, deco: 'feb' }
+    // 12.4 晚上她自己用最早那条粉色蕾丝拼了一张整框给我看（爱心柱子全都正着站，隔两节蕾丝站一个；四个角也是柱子；
+    // 左右两边的蕾丝竖过来夹在柱子中间），照她那张做：style 'lace2'，比例也照她那张（花边很细很轻）
+    2: { style: 'lace2', cell: [0.17, 0.26], color: '#F4B6F2', alpha: 0.95, deco: 'feb' }
   }
 };
 
@@ -7825,6 +7827,41 @@ function _drawCornerFrame(ctx, Wc, Hc, cg) {
     ctx.fillRect(Wc - 1 - q - o, Hc - 1 - r - o, 1 + 2 * o, 1 + 2 * o);
   }
 }
+// 她 12.4 晚上拼的那张整框：柱子（69×144 格）全都正着站；上下两条：柱子、两节蕾丝（左接头 + 两节 + 右接头，共 177 格）、柱子……；
+// 左右两条：柱子、竖着的两节蕾丝、柱子……；长度凑不整就把蕾丝那一段均匀拉长一点，柱子不变形
+function _drawLace2Frame(ctx, Wc, Hc, G) {
+  var Wg = LACE.W, FW = LACE.FW, FH = LACE.H, T = LACE.T, o = 0.04;
+  var X0 = Math.round(T / 2 - FW / 2);                 // 柱子往里挪一点，和竖着的蕾丝对齐中线
+  var parts = [[LACE.CL[0], LACE.CL[1]], [LACE.U[0], LACE.U[1]], [LACE.U[0], LACE.U[1]], [LACE.CR[0], LACE.CR[1]]];
+  var LL = 0; parts.forEach(function(pp) { LL += pp[1] - pp[0]; });   // 177
+  function px(x, y, w, h) { ctx.fillRect(x - o, y - o, w + 2 * o, h + 2 * o); }
+  function finial(x0, y0) { for (var r = 0; r < FH; r++) for (var q = 0; q < FW; q++) if (G[r * Wg + q]) px(x0 + q, y0 + r, 1, 1); }
+  // 一段蕾丝：长 len 格，put(沿着走的位置, 宽, 第几行)
+  // side：竖着用的时候，接头最外面 4 列里那一小截是横着时柱子卷卷的尾巴（第 44–56 行），竖过来会多出一道小横杠，去掉
+  function laceRun(len, put, side) {
+    var k = len / LL, pos = 0;
+    parts.forEach(function(pp) {
+      for (var i = pp[0]; i < pp[1]; i++, pos++) for (var r = LACE.R0; r <= LACE.R1; r++) if (G[r * Wg + i]) {
+        if (side && r < 60 && (i < LACE.CL[0] + 4 || i >= LACE.CR[1] - 4)) continue;
+        put(pos * k, k, r);
+      }
+    });
+  }
+  // 上下
+  var Lt = Wc - 2 * X0, kt = Math.max(1, Math.round((Lt - FW) / (FW + LL))), segT = (Lt - (kt + 1) * FW) / kt;
+  for (var i = 0; i <= kt; i++) {
+    var fx = X0 + i * (FW + segT);
+    finial(fx, 0); finial(fx, Hc - FH);
+    if (i < kt) laceRun(segT, function(p, w, r) { px(fx + FW + p, r, w, 1); px(fx + FW + p, Hc - FH + r, w, 1); });
+  }
+  // 左右
+  var kv = Math.max(1, Math.round((Hc - FH) / (FH + LL))), segV = (Hc - (kv + 1) * FH) / kv;
+  for (i = 0; i <= kv; i++) {
+    var fy = i * (FH + segV);
+    if (i > 0 && i < kv) { finial(X0, fy); finial(Wc - X0 - FW, fy); }
+    if (i < kv) laceRun(segV, function(p, w, r) { var d = r - LACE.R0; px(d, fy + FH + p, 1, w); px(Wc - 1 - d, fy + FH + p, 1, w); }, true);
+  }
+}
 function _drawLaceFrame(ctx, Wc, Hc, G) {
   var Wg = LACE.W, FW = LACE.FW, FH = LACE.H, o = 0.04;   // 方块稍微大一丝丝，免得拼缝
   function px(x, y, w, h) { ctx.fillRect(x - o, y - o, w + 2 * o, h + 2 * o); }
@@ -7861,7 +7898,8 @@ function renderNotesStitchFrame() {
     _stitchLast = '';
     return;
   }
-  var band = f.style === 'band', lace = f.style === 'lace', corner = f.style === 'corner';
+  var lace2 = f.style === 'lace2';
+  var band = f.style === 'band', lace = f.style === 'lace' || lace2, corner = f.style === 'corner';
   var Wpx = sec.clientWidth, Hpx = sec.clientHeight;
   var edge = Wpx < 480 ? 5 : 12;                       // 框离卡片边多远
   var sizes = f.cell || [0.9, 1.4];                     // 一针多大：手机 / 电脑
@@ -7890,7 +7928,7 @@ function renderNotesStitchFrame() {
     _laceNoSides = f.sides === false;
     thick = _laceNoSides ? LACE.FW : LACE.T;
     depth = (_laceNoSides ? 10 : LACE.T + 4) * c + edge;
-    var depthTB = (LACE.R1 + 1 + 4) * c + edge;
+    var depthTB = ((lace2 ? LACE.H : LACE.R1 + 1) + 4) * c + edge;   // lace2：柱子整根都在上下边上
     _stitchInner = edge + LACE.T * c + (Wpx - 2 * edge - Wc * c) / 2;
     sec.style.setProperty('--st-pt', depthTB.toFixed(1) + 'px');
     sec.style.setProperty('--st-pb', depthTB.toFixed(1) + 'px');
@@ -7927,7 +7965,7 @@ function renderNotesStitchFrame() {
   }
   if (lace) {
     ctx.clearRect(0, 0, Wc, Hc);
-    if (LG) { ctx.globalAlpha = f.alpha || 1; ctx.fillStyle = f.color || '#F4B6F2'; _drawLaceFrame(ctx, Wc, Hc, LG); }
+    if (LG) { ctx.globalAlpha = f.alpha || 1; ctx.fillStyle = f.color || '#F4B6F2'; (lace2 ? _drawLace2Frame : _drawLaceFrame)(ctx, Wc, Hc, LG); }
     return;
   }
   ctx.lineCap = 'round';
