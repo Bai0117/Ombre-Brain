@@ -8078,13 +8078,13 @@ function _notesRenderChrome() {
 //   top: [基准, 偏移]（图的上边）或 bottom: [基准, 偏移]（图的下边），基准 'gt' 格子顶 / 'gb' 格子底 / 'lb' L B 两个字母那一行的中线（图的中线对齐它）
 var NOTES_PIECES = {
   2: [
-    // 两个抱在一起的天使（浅蓝），在左边，从月份那一行往下到第三排
-    { src: '/static/deco-feb-angels.png', cls: 'np-feb-angels', w: 0.55, x: -0.052, top: ['gt', -0.078] },
-    // 举着小心心飞的丘比特（灰），在右上，心飘到 2027 旁边，身后一串小心心落到第三排
-    { src: '/static/deco-feb-cupid.png', cls: 'np-feb-cupid', w: 0.48, x: 0.578, top: ['gt', -0.20] },
+    // 两个抱在一起的天使（浅蓝），在左边，从月份那一行往下到第三排（12.4 有了花边以后往里收，左边对齐格子，不压花边）
+    { src: '/static/deco-feb-angels.png', cls: 'np-feb-angels', w: 0.55, x: 0, top: ['gt', -0.078] },
+    // 举着小心心飞的丘比特（灰），在右上，心飘到 2027 旁边，身后一串小心心落到第三排（右边对齐格子，不压花边）
+    { src: '/static/deco-feb-cupid.png', cls: 'np-feb-cupid', w: 0.48, x: 0.52, top: ['gt', -0.20] },
     // 两束玫瑰（紫红），垫在最后一两排底下，左边圆一点那束、右边带枝子那束
-    { src: '/static/deco-feb-rose-1.png', cls: 'np-feb-rose', w: 0.39, x: -0.02, bottom: ['gb', 0.006] },
-    { src: '/static/deco-feb-rose-2.png', cls: 'np-feb-rose', w: 0.474, x: 0.558, bottom: ['gb', 0.058] }
+    { src: '/static/deco-feb-rose-1.png', cls: 'np-feb-rose', w: 0.39, x: 0, bottom: ['gb', 0.006] },
+    { src: '/static/deco-feb-rose-2.png', cls: 'np-feb-rose', w: 0.474, x: 0.526, bottom: ['gb', 0.058] }
   ]
 };
 var _notesPiecesMonth = null;
@@ -8098,6 +8098,12 @@ function _notesPlacePieces() {
     Array.prototype.forEach.call(box.querySelectorAll('img'), function(im) { if (!im.complete) im.onload = _notesPlacePieces; });
   }
   if (!list.length) return;
+  // 有花边的月份：画只露在花边里面，冒到花边上的部分剪掉（12.4 她说天使翅膀、丘比特的手跑到花边外面去了）
+  var cs = getComputedStyle(sec), inT = 0, inX = 0, inB = 0;
+  if (sec.classList.contains('stitched')) {
+    inT = Math.max(0, parseFloat(cs.paddingTop) - 1); inB = Math.max(0, parseFloat(cs.paddingBottom) - 1); inX = Math.max(0, parseFloat(cs.paddingLeft) - 1);
+  }
+  box.style.clipPath = sec.classList.contains('stitched') ? 'inset(' + inT + 'px ' + inX + 'px ' + inB + 'px ' + inX + 'px)' : '';
   var sr = sec.getBoundingClientRect(), gr = grid.getBoundingClientRect();
   if (!gr.width) return;
   var lbEl = sec.querySelector('.notes-board-toggle'), lr = lbEl ? lbEl.getBoundingClientRect() : null;
