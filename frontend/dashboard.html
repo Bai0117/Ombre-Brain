@@ -7202,7 +7202,8 @@ var NOTES_DECO = {
     // 12.4 晚上她自己用最早那条粉色蕾丝拼了一张整框给我看（爱心柱子全都正着站，隔两节蕾丝站一个；四个角也是柱子；
     // 左右两边的蕾丝竖过来夹在柱子中间），照她那张做：style 'lace2'，比例也照她那张（花边很细很轻）
     // 三月：玉桂狗月的小挂饰花边（STITCH 之外的像素小图，一格画成一个方块）。手机上一格 1.15 像素，边大约 30 像素宽
-    3: { style: 'charms', cell: [1.15, 1.6], alpha: 1, seed: 3, deco: 'mar' },
+    // 第一版是我随机串的（style:'charms'，代码留着），她嫌不好看，自己摆了一整张参考图，第二版直接照她那张（style:'marFrame'）
+    3: { style: 'marFrame', cell: [1, 1], deco: 'mar' },
     2: { style: 'lace2', cell: [0.17, 0.26], color: '#F4B6F2', alpha: 0.95, deco: 'feb' }
   }
 };
@@ -7925,6 +7926,37 @@ function _drawCharmsFrame(ctx, Wc, Hc, seed) {
     return { x: x, w: d[0], draw: function() { put(n, x, Hc - 2 - d[1]); } };
   }), 0, seed + 67, true);
 }
+// 三月（12.5 第二版）：她自己摆了一整张花边的参考图，直接拿来用（deco-mar-frame.png，原图一半大小）。
+// 原图是方的，卡片是长的：上下两条整条用；左右两边从上往下切成几段，中间那段「小骷髅 + 气泡…小爱心」重复几次接长，
+// 玉桂狗留在中间附近。切口都在两件东西之间的空隙上，接起来看不出缝。下面的数都是原图（4032 那张裁掉空白后）的像素
+var MARF = {
+  src: '/static/deco-mar-frame.png', k: 0.5, W: 3523, H: 3435,
+  top: [0, 524], W1: [524, 859], X: [859, 1637], C: [1637, 1879], Y: [1879, 2148], K: [2148, 2338], X2: [2338, 3115], bottom: [3115, 3435],
+  padTop: 453, padSide: 262, padBottom: 312      // 正文离边：顶上那对光环翅膀最低到 449，左右两串最宽到 258，底下一串从 3127 开始
+};
+var _marfImg = null;
+function _marfReady() {
+  if (!_marfImg) { _marfImg = new Image(); _marfImg.onload = function() { _stitchLast = ''; renderNotesStitchFrame(); }; _marfImg.src = MARF.src; }
+  return _marfImg.complete && _marfImg.naturalWidth ? _marfImg : null;
+}
+function _drawMarFrame(ctx, x0, y0, Wd, Hd) {
+  var im = _marfReady(); if (!im) return;
+  var sc = Wd / MARF.W, k = MARF.k;
+  function blit(seg, dy, dh) { ctx.drawImage(im, 0, seg[0] * k, MARF.W * k, (seg[1] - seg[0]) * k, x0, dy, Wd, dh); }
+  var L = function(seg) { return seg[1] - seg[0]; };
+  // 中间：W1 X [K X]×a C Y K X2 [K X]×b
+  var unit = L(MARF.K) + L(MARF.X), base = L(MARF.W1) + L(MARF.X) + L(MARF.C) + L(MARF.Y) + L(MARF.K) + L(MARF.X2);
+  var avail = Hd / sc - L(MARF.top) - L(MARF.bottom), n = Math.max(0, Math.round((avail - base) / unit));
+  var a = Math.ceil(n / 2), b = n - a, f = avail / (base + n * unit);
+  var seq = [MARF.W1, MARF.X];
+  for (var i = 0; i < a; i++) seq.push(MARF.K, MARF.X);
+  seq.push(MARF.C, MARF.Y, MARF.K, MARF.X2);
+  for (i = 0; i < b; i++) seq.push(MARF.K, MARF.X);
+  blit(MARF.top, y0, L(MARF.top) * sc);
+  var y = y0 + L(MARF.top) * sc;
+  seq.forEach(function(seg) { var h = L(seg) * sc * f; blit(seg, y, h); y += h; });
+  blit(MARF.bottom, y0 + Hd - L(MARF.bottom) * sc, L(MARF.bottom) * sc);
+}
 function _drawCornerFrame(ctx, Wc, Hc, cg) {
   var o = 0.03;
   for (var r = 0; r < cg.H; r++) for (var q = 0; q < cg.W; q++) if (cg.G[r * cg.W + q]) {
@@ -8020,6 +8052,15 @@ function renderNotesStitchFrame() {
   var depth = (thick + (Wpx < 480 ? 4 : 5)) * c + edge;
   // 花边里沿离卡片边多远（一月的灯笼从这里挂下来、小村子坐在这上面）
   _stitchInner = edge + thick * c + (Wpx - 2 * edge - Wc * c) / 2;
+  var marf = f.style === 'marFrame', MR = null;
+  if (marf) {
+    MR = _marfReady();
+    var scM = (Wpx - 2 * edge) / MARF.W;
+    _stitchInner = edge + MARF.padSide * scM;
+    sec.style.setProperty('--st-pt', (edge + MARF.padTop * scM + 4).toFixed(1) + 'px');
+    sec.style.setProperty('--st-pb', (edge + MARF.padBottom * scM + 4).toFixed(1) + 'px');
+    sec.style.setProperty('--st-px', (edge + MARF.padSide * scM + 4).toFixed(1) + 'px');
+  }
   var charms = f.style === 'charms', CR = false;
   var CG = null;
   if (charms) {
@@ -8057,7 +8098,7 @@ function renderNotesStitchFrame() {
   sec.setAttribute('data-deco', f.deco || '');
   _notesPlaceFlakes();
   _notesPlaceJan();
-  var key = _notes.month + '|' + Wpx + '|' + Hpx + '|' + JSON.stringify(f) + (lace ? '|' + !!LG : '') + (corner ? '|' + !!CG : '') + (charms ? '|' + CR : '');
+  var key = _notes.month + '|' + Wpx + '|' + Hpx + '|' + JSON.stringify(f) + (lace ? '|' + !!LG : '') + (corner ? '|' + !!CG : '') + (charms ? '|' + CR : '') + (marf ? '|' + !!MR : '');
   if (cv && key === _stitchLast) return;
   _stitchLast = key;
   if (!cv) {
@@ -8073,6 +8114,13 @@ function renderNotesStitchFrame() {
   cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr);
   var ctx = cv.getContext('2d');
   ctx.setTransform(dpr * c, 0, 0, dpr * c, 0, 0);       // 之后按格子画
+  if (marf) {
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, Wpx, Hpx);
+    ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
+    if (MR) _drawMarFrame(ctx, edge, edge, Wpx - 2 * edge, Hpx - 2 * edge);
+    return;
+  }
   if (charms) {
     ctx.clearRect(0, 0, Wc, Hc);
     if (CR) { ctx.globalAlpha = f.alpha || 1; _drawCharmsFrame(ctx, Wc, Hc, f.seed || 3); }
