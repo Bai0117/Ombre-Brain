@@ -7195,8 +7195,8 @@ var NOTES_DECO = {
   },
   // 三月：她 12.6 画的小甜点往下落（甜甜圈、肉桂卷、棒棒糖慢慢转着落；茶杯不翻跟头，左右轻轻晃）
   marFall: {
-    spin: ['/static/deco-mar-fall-donut.png', '/static/deco-mar-fall-roll.png', '/static/deco-mar-fall-lolli.png'],
-    rock: ['/static/deco-mar-fall-cup.png']
+    spin: ['/static/deco-mar-fall-donut.png?v=2', '/static/deco-mar-fall-roll.png?v=2', '/static/deco-mar-fall-lolli.png?v=2'],
+    rock: ['/static/deco-mar-fall-cup.png?v=2']
   },
   // 月份标题装饰：月份号 → { left, right }。图放 frontend/stickers/deco-month-<两位月份>-left.png / -right.png
   // 例：12: { left: '/static/deco-month-12-left.png', right: '' }。只给一边就镜像到另一边。
@@ -8468,7 +8468,7 @@ function startMarSweets() {
   var n = window.innerWidth < 600 ? 22 : 36;
   function pick(a) { return a[Math.floor(Math.random() * a.length)]; }
   for (var i = 0; i < n; i++) {
-    var rock = Math.random() < 0.25, size = 19 + Math.random() * 9;
+    var rock = Math.random() < 0.25, size = 25 + Math.random() * 11;   // 12.6 她说大一圈
     var f = document.createElement('div'), sway = document.createElement('div'), body = document.createElement('div');
     f.className = 'snowflake petal'; sway.className = 'sf-sway'; body.className = 'sf-body img ' + (rock ? 'rock' : 'spin');
     var src = pick(rock ? F.rock : F.spin);
