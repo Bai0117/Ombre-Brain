@@ -7847,7 +7847,11 @@ var CHARMS = {
   T: 26,   // 一条边的粗细（格）
   big: { egg: [16, 25], cloud: [25, 13], wings: [43, 15], lolli: [11, 25], skull: [18, 22], bow: [26, 24], badge: [11, 13] },
   small: { sparkles: [14, 14], heart: [12, 7] },
-  angel: [45, 33],
+  angel: [45, 33], angelK: 1.5,   // 12.5 她说光环翅膀太小，放大到 1.5 倍
+  // 大物件被抽到的机会：蝴蝶结她说太多了，调到别人的三成
+  weight: { bow: 0.3 },
+  // 三只玉桂狗：坐在底边上，左中右各一只（她 12.5 问怎么没摆进去）
+  cinna: { 'cinna-heart': [28, 21, 0.2], 'cinna-lying': [36, 20, 0.5], 'cinna-sit': [32, 27, 0.8] },
   sideNo: { wings: 1 }      // 左右两条太窄，翅膀放不下
 };
 var _charmImgs = {};
@@ -7861,7 +7865,7 @@ function _charmImg(name) {
   return im.complete && im.naturalWidth ? im : null;
 }
 function _charmsReady() {
-  var all = Object.keys(CHARMS.big).concat(Object.keys(CHARMS.small), ['angel']), ok = true;
+  var all = Object.keys(CHARMS.big).concat(Object.keys(CHARMS.small), ['angel'], Object.keys(CHARMS.cinna)), ok = true;
   all.forEach(function(n) { if (!_charmImg(n)) ok = false; });
   return ok;
 }
@@ -7873,7 +7877,11 @@ function _charmRun(L, seed, side) {
   var seq = [], used = 0, gap = 2, last = '', wantBig = R() < 0.5, guard = 0;
   while (guard++ < 200) {
     var n;
-    if (wantBig) { do { n = bigs[Math.floor(R() * bigs.length)]; } while (n === last && bigs.length > 1); last = n; }
+    if (wantBig) {
+      var tw = 0; bigs.forEach(function(b) { tw += CHARMS.weight[b] == null ? 1 : CHARMS.weight[b]; });
+      do { var x = R() * tw; n = bigs[0]; for (var bi = 0; bi < bigs.length; bi++) { x -= CHARMS.weight[bigs[bi]] == null ? 1 : CHARMS.weight[bigs[bi]]; if (x < 0) { n = bigs[bi]; break; } } } while (n === last && bigs.length > 1);
+      last = n;
+    }
     else n = smalls[Math.floor(R() * smalls.length)];
     var l = len(n);
     if (used + l + (seq.length ? gap : 0) > L) break;
@@ -7898,13 +7906,24 @@ function _drawCharmsFrame(ctx, Wc, Hc, seed) {
       put(it.n, cx - d[0] / 2, it.at);
     });
   });
-  // 上：两段，中间留给带光环的翅膀
-  var A = CHARMS.angel, mid = Wc / 2, half = A[0] / 2 + 3;
-  _charmRun(mid - half - T, seed + 41, false).forEach(function(it) { var d = dims(it.n); put(it.n, T + it.at, T / 2 - d[1] / 2); });
-  _charmRun(Wc - T - (mid + half), seed + 53, false).forEach(function(it) { var d = dims(it.n); put(it.n, mid + half + it.at, T / 2 - d[1] / 2); });
-  put('angel', mid - A[0] / 2, 0);
-  // 下：一整段
-  _charmRun(Wc - 2 * T, seed + 67, false).forEach(function(it) { var d = dims(it.n); put(it.n, T + it.at, Hc - T / 2 - d[1] / 2); });
+  // 上下两条：先放固定的（顶上正中间的光环翅膀，底下三只玉桂狗），剩下的空当随机串
+  function row(fixed, y0, seedBase, bottom) {
+    fixed.sort(function(a, b) { return a.x - b.x; });
+    var from = T, k = 0;
+    fixed.concat([{ x: Wc - T, w: 0, end: true }]).forEach(function(fx) {
+      var to = fx.end ? Wc - T : fx.x - 3;
+      if (to - from > 6) _charmRun(to - from, seedBase + 7 * (k++), false).forEach(function(it) {
+        var d = dims(it.n); put(it.n, from + it.at, bottom ? Hc - T / 2 - d[1] / 2 : T / 2 - d[1] / 2);
+      });
+      if (!fx.end) { fx.draw(); from = fx.x + fx.w + 3; }
+    });
+  }
+  var A = CHARMS.angel, AK = CHARMS.angelK, aw = A[0] * AK, ah = A[1] * AK, ai = _charmImg('angel');
+  row([{ x: Wc / 2 - aw / 2, w: aw, draw: function() { if (ai) ctx.drawImage(ai, Math.round(Wc / 2 - aw / 2), 0, aw, ah); } }], 0, seed + 41, false);
+  row(Object.keys(CHARMS.cinna).map(function(n) {
+    var d = CHARMS.cinna[n], x = Math.round(T + (Wc - 2 * T) * d[2] - d[0] / 2);
+    return { x: x, w: d[0], draw: function() { put(n, x, Hc - 2 - d[1]); } };
+  }), 0, seed + 67, true);
 }
 function _drawCornerFrame(ctx, Wc, Hc, cg) {
   var o = 0.03;
@@ -8007,8 +8026,8 @@ function renderNotesStitchFrame() {
     CR = _charmsReady();
     var insM = edge + (CHARMS.T + 3) * c;
     _stitchInner = edge + CHARMS.T * c;
-    sec.style.setProperty('--st-pt', (edge + (CHARMS.angel[1] + 3) * c).toFixed(1) + 'px');   // 顶上那对翅膀高一点
-    sec.style.setProperty('--st-pb', Math.max(44, insM).toFixed(1) + 'px');
+    sec.style.setProperty('--st-pt', (edge + (CHARMS.angel[1] * CHARMS.angelK + 3) * c).toFixed(1) + 'px');   // 顶上那对翅膀高一点
+    sec.style.setProperty('--st-pb', Math.max(44, edge + (29 + 3) * c).toFixed(1) + 'px');   // 底下坐着玉桂狗，高一点
     sec.style.setProperty('--st-px', insM.toFixed(1) + 'px');
   } else if (corner) {
     // 角花：只占四个角，正文缩进到藤蔓里面一点（竖着那根藤大约 14 格宽、横着那根大约 13 格高）
