@@ -1581,10 +1581,15 @@
     container-type:inline-size; --rw:58px; }
   body.mar-season .mar-scene { display:block; }
   .mar-rider { position:absolute; left:0; bottom:8px; width:var(--rw); animation:marRide 20s linear infinite; will-change:transform; }
-  .mar-rider img { display:block; width:100%; height:auto; image-rendering:pixelated; image-rendering:crisp-edges; }
+  /* 12.6 她说有时候小马不跑了、只是平移：iPhone 的 Safari 有时会把动图停在一帧不播（耗电少的时候、图层被搬到显卡上的时候）。
+     改成自己翻帧：8 帧排成一长条，外面开一个一帧大的小窗，按步子一格一格挪过去，跟动图一样每帧 0.15s */
+  .mar-gallop { overflow:hidden; aspect-ratio:100 / 76; }
+  .mar-gallop img { display:block; width:800%; height:auto; max-width:none; image-rendering:pixelated; image-rendering:crisp-edges;
+    animation:marGallop 1.2s steps(8) infinite; will-change:transform; }
+  @keyframes marGallop { from { transform:translateX(0); } to { transform:translateX(-100%); } }
   @keyframes marRide { 0% { transform:translateX(calc(var(--rw) * -1.1)); } 72%, 100% { transform:translateX(100cqw); } }
   @media (min-width: 700px) { .mar-scene { --rw:76px; height:74px; } }
-  @media (prefers-reduced-motion: reduce) { .mar-rider { animation:none; left:calc(58% - var(--rw) / 2); } }
+  @media (prefers-reduced-motion: reduce) { .mar-rider { animation:none; left:calc(58% - var(--rw) / 2); } .mar-gallop img { animation:none; } }
   /* 手机开了「减少动态效果」：雪橇停在顶栏中间不动，小雪不下 */
   @media (prefers-reduced-motion: reduce) {
     .xmas-sleigh { animation:none; left:calc(58% - var(--px) * 36); }
@@ -2818,7 +2823,7 @@ body[data-space="system"] .tabs .tab[data-tab="stitch"] { display:none !importan
     <div class="xmas-sleigh" id="xmas-sleigh"><img src="/static/deco-sleigh.png" alt="" /></div>
   </div>
   <!-- 三月：玉桂狗骑着小木马从左跑到右（她 12.5 找来的那张，镜像过来往右跑，上面两朵云去掉了），跑过去歇一会儿再来 -->
-  <div id="mar-scene" class="mar-scene" aria-hidden="true"><div class="mar-rider"><img src="/static/deco-mar-rider.png" alt="" /></div></div>
+  <div id="mar-scene" class="mar-scene" aria-hidden="true"><div class="mar-rider"><div class="mar-gallop"><img src="/static/deco-mar-rider-sheet.png" alt="" /></div></div></div>
   <!-- 一月顶栏不放东西了：茶壶倒茶、热可可、小茶杯都试过，她都不太喜欢（12.4 说划掉）。图还留在 stickers 里：deco-teapot / deco-cocoa / deco-teacups -->
   <div class="header-meta">
     <!-- 记忆归属徽标：多人共用一套 OB 时（owner_count>=2）显示「这份记忆是谁的」，单人隐藏。
