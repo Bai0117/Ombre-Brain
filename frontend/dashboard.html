@@ -1507,14 +1507,14 @@
   .notes-pieces img.np-feb-heart { opacity:.8; }
   .notes-pieces img { position:absolute; display:block; height:auto; }
   /* 浅色底上浅蓝太淡：不透明 + 加饱和、压亮度，颜色深一点 */
-  .np-mar-big, .np-mar-roll, .np-mar-nap { opacity:1; filter:saturate(1.8) brightness(.82) contrast(1.12); }
+  .np-mar-big, .np-mar-wing, .np-mar-nap, .np-mar-halo { opacity:1; filter:saturate(1.8) brightness(.82) contrast(1.12); }
   .np-feb-angels { opacity:.75; }
   .np-feb-cupid { opacity:.5; }
   .np-feb-rose { opacity:.62; }
   /* 深色底上：灰丘比特、紫红玫瑰太暗，提亮；浅蓝天使、粉花边本来就亮，只调淡一点 */
   @media (prefers-color-scheme: dark) {
     .np-feb-angels { opacity:.5; }
-    .np-mar-big { opacity:.4; filter:none; } .np-mar-roll { opacity:.5; filter:none; } .np-mar-nap { opacity:.55; filter:none; }
+    .np-mar-big { opacity:.4; filter:none; } .np-mar-wing { opacity:.55; filter:none; } .np-mar-nap, .np-mar-halo { opacity:.55; filter:none; }
     .np-feb-cupid { filter:brightness(2.1); opacity:.55; }
     .np-feb-rose { filter:brightness(1.7); opacity:.6; }
   }
@@ -8271,10 +8271,13 @@ var NOTES_PIECES = {
   3: [
     // 三月（12.5 她做的示意图）：一只放大的十字绣玉桂狗趴在格子中间睡觉，周围是她绣的星星、音符、小闪闪（整张画布一起放，星星的位置就是她摆的）
     { src: '/static/deco-mar-big.png', cls: 'np-mar-big', w: 1.262, x: -0.136, top: ['gt', -0.218] },
-    // 一个肉桂卷，在 L 的左边
-    { src: '/static/deco-mar-roll.png', cls: 'np-mar-roll', lbSide: 'left', wpx: 75, gap: 2, dy: 15 },
+    // 一对翅膀（12.5 她圈的位置）：左翅膀在 L 左边，右翅膀在 B 右边，一样大（肉桂卷不要了）
+    { src: '/static/deco-mar-wing-l.png', cls: 'np-mar-wing', lbSide: 'left', wpx: 62, gap: 2, dy: 20 },
+    { src: '/static/deco-mar-wing-r.png', cls: 'np-mar-wing', lbSide: 'right', wpx: 62, gap: 6, dy: 20 },
     // 一只趴着打盹的小玉桂狗，夹在 L 和 B 中间、往下一点（压到 2026 上面一点）
-    { src: '/static/deco-mar-nap.png', cls: 'np-mar-nap', lbMid: true, wpx: 70, dx: -6, dy: 31 }
+    { src: '/static/deco-mar-nap.png', cls: 'np-mar-nap', lbMid: true, wpx: 70, dx: -6, dy: 31 },
+    // 光环，飘在打盹的小玉桂头顶上
+    { src: '/static/deco-mar-halo.png', cls: 'np-mar-halo', lbMid: true, wpx: 40, dx: -7, dy: 13 }
   ],
   2: [
     // 两个抱在一起的天使（浅蓝），在左边，从月份那一行往下到第三排（12.4 有了花边以后往里收，左边对齐格子，不压花边）
