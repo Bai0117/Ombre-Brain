@@ -1571,6 +1571,15 @@
     100% { opacity:0; transform:translate(calc(var(--px) * var(--drift, -8)), calc(var(--px) * var(--fall, 34))); }
   }
   @media (min-width: 700px) { .xmas-scene { --px:1.75px; } }
+  /* 三月顶栏：骑小木马的玉桂狗（一像素一格的 8 帧动图，跑的动作是图自己的），从左跑到右，跑完歇一会儿 */
+  .mar-scene { display:none; position:absolute; left:0; right:0; bottom:-6px; height:62px; overflow:hidden; pointer-events:none; z-index:2;
+    container-type:inline-size; --rw:58px; }
+  body.mar-season .mar-scene { display:block; }
+  .mar-rider { position:absolute; left:0; bottom:8px; width:var(--rw); animation:marRide 20s linear infinite; will-change:transform; }
+  .mar-rider img { display:block; width:100%; height:auto; image-rendering:pixelated; image-rendering:crisp-edges; }
+  @keyframes marRide { 0% { transform:translateX(calc(var(--rw) * -1.1)); } 72%, 100% { transform:translateX(100cqw); } }
+  @media (min-width: 700px) { .mar-scene { --rw:76px; height:74px; } }
+  @media (prefers-reduced-motion: reduce) { .mar-rider { animation:none; left:calc(58% - var(--rw) / 2); } }
   /* 手机开了「减少动态效果」：雪橇停在顶栏中间不动，小雪不下 */
   @media (prefers-reduced-motion: reduce) {
     .xmas-sleigh { animation:none; left:calc(58% - var(--px) * 36); }
@@ -2803,6 +2812,8 @@ body[data-space="system"] .tabs .tab[data-tab="stitch"] { display:none !importan
   <div id="xmas-scene" class="xmas-scene" aria-hidden="true">
     <div class="xmas-sleigh" id="xmas-sleigh"><img src="/static/deco-sleigh.png" alt="" /></div>
   </div>
+  <!-- 三月：玉桂狗骑着小木马从左跑到右（她 12.5 找来的那张，镜像过来往右跑，上面两朵云去掉了），跑过去歇一会儿再来 -->
+  <div id="mar-scene" class="mar-scene" aria-hidden="true"><div class="mar-rider"><img src="/static/deco-mar-rider.png" alt="" /></div></div>
   <!-- 一月顶栏不放东西了：茶壶倒茶、热可可、小茶杯都试过，她都不太喜欢（12.4 说划掉）。图还留在 stickers 里：deco-teapot / deco-cocoa / deco-teacups -->
   <div class="header-meta">
     <!-- 记忆归属徽标：多人共用一套 OB 时（owner_count>=2）显示「这份记忆是谁的」，单人隐藏。
@@ -8181,10 +8192,13 @@ window.addEventListener('hashchange', function() {
 function _isSnowSeason() { return _seasonPreview() || new Date().getMonth() === 11; }
 // 一月也下雪（还混着窗花）；雪橇和十二月的装饰只在十二月
 function _isJanFall() { return (_janPreview() || new Date().getMonth() === 0) && !_febPreview(); }
-function _isSnowFalling() { return (_isSnowSeason() || _isJanFall()) && !_febPreview(); }
+function _isSnowFalling() { return (_isSnowSeason() || _isJanFall()) && !_febPreview() && !_marPreview(); }
 // 二月落花瓣，不下雪；#feb 预览：小记直接翻到二月
 function _febPreview() { try { return /(^|[#&])feb($|&)/.test(location.hash.slice(1)); } catch (e) { return false; } }
 function _isFebFall() { return _febPreview() || new Date().getMonth() === 1; }
+// 三月：#mar 预览（顶栏出现骑木马的玉桂狗，小记翻到三月）
+function _marPreview() { try { return /(^|[#&])mar($|&)/.test(location.hash.slice(1)); } catch (e) { return false; } }
+function _isMarSeason() { return _marPreview() || new Date().getMonth() === 2; }
 // #jan 预览：顶栏的茶壶出来，小记月历直接翻到一月
 function _janPreview() { try { return /(^|[#&])jan($|&)/.test(location.hash.slice(1)); } catch (e) { return false; } }
 function _isJanSeason() { return _janPreview() || new Date().getMonth() === 0; }
@@ -8209,8 +8223,9 @@ window.addEventListener('hashchange', function() {
 })();
 // 顶栏的雪橇跟着雪一起：十二月或者 #xmas 预览
 function _syncXmasSeason() { try {
-  document.body.classList.toggle('xmas-season', _isSnowSeason() && !_janPreview() && !_febPreview());
+  document.body.classList.toggle('xmas-season', _isSnowSeason() && !_janPreview() && !_febPreview() && !_marPreview());
   document.body.classList.toggle('jan-season', _isJanSeason());
+  document.body.classList.toggle('mar-season', _isMarSeason());
   // 网址末尾带 rec（#rec 或 #xmas&rec）：录屏模式，藏起顶上的猫猫图标和 Bai&Luar、右上两个按钮、底下一排图标（她录屏给别人看，不想露名字）
   document.body.classList.toggle('rec-mode', /(^|[#&])rec($|&)/.test(location.hash.slice(1)));
 } catch (e) {} }
@@ -8423,6 +8438,7 @@ async function loadNotesView() {
     var now = new Date(); _notes.year = now.getFullYear(); _notes.month = _seasonPreview() ? 12 : now.getMonth() + 1;
     if (_janPreview() && now.getMonth() !== 0) { _notes.year += 1; _notes.month = 1; }
     if (_febPreview() && now.getMonth() !== 1) { if (now.getMonth() > 1) _notes.year += 1; _notes.month = 2; }
+    if (_marPreview() && now.getMonth() !== 2) { if (now.getMonth() > 2) _notes.year += 1; _notes.month = 3; }
   }
   var grid = document.getElementById('notes-grid');
   if (!grid) return;
