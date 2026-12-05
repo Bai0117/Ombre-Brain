@@ -7932,7 +7932,7 @@ function _drawCharmsFrame(ctx, Wc, Hc, seed) {
 var MARF = {
   src: '/static/deco-mar-frame.png', k: 0.5, W: 3523, H: 3435,
   top: [0, 524], W1: [524, 859], X: [859, 1637], C: [1637, 1879], Y: [1879, 2148], K: [2148, 2338], X2: [2338, 3115], bottom: [3115, 3435],
-  padTop: 453, padSide: 262, padBottom: 312      // 正文离边：顶上那对光环翅膀最低到 449，左右两串最宽到 258，底下一串从 3127 开始
+  padTop: 453, padSide: 262, padBottom: 312, gapTop: 16      // 正文离边：顶上那对光环翅膀最低到 449，左右两串最宽到 258，底下一串从 3127 开始
 };
 var _marfImg = null;
 function _marfReady() {
@@ -8057,7 +8057,7 @@ function renderNotesStitchFrame() {
     MR = _marfReady();
     var scM = (Wpx - 2 * edge) / MARF.W;
     _stitchInner = edge + MARF.padSide * scM;
-    sec.style.setProperty('--st-pt', (edge + MARF.padTop * scM + 4).toFixed(1) + 'px');
+    sec.style.setProperty('--st-pt', (edge + MARF.padTop * scM + 4 + MARF.gapTop).toFixed(1) + 'px');   // 12.5 她说翅膀快碰到字母了，往下多空一截
     sec.style.setProperty('--st-pb', (edge + MARF.padBottom * scM + 4).toFixed(1) + 'px');
     sec.style.setProperty('--st-px', (edge + MARF.padSide * scM + 4).toFixed(1) + 'px');
   }
