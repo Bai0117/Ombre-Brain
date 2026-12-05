@@ -1506,14 +1506,15 @@
   #notes-view .config-section[data-deco="feb"] .notes-board-toggle.px { gap:44px; }
   .notes-pieces img.np-feb-heart { opacity:.8; }
   .notes-pieces img { position:absolute; display:block; height:auto; }
-  .np-mar-big { opacity:.85; } .np-mar-roll { opacity:.9; } .np-mar-nap { opacity:.95; }
+  /* 浅色底上浅蓝太淡：不透明 + 加饱和、压亮度，颜色深一点 */
+  .np-mar-big, .np-mar-roll, .np-mar-nap { opacity:1; filter:saturate(1.8) brightness(.82) contrast(1.12); }
   .np-feb-angels { opacity:.75; }
   .np-feb-cupid { opacity:.5; }
   .np-feb-rose { opacity:.62; }
   /* 深色底上：灰丘比特、紫红玫瑰太暗，提亮；浅蓝天使、粉花边本来就亮，只调淡一点 */
   @media (prefers-color-scheme: dark) {
     .np-feb-angels { opacity:.5; }
-    .np-mar-big { opacity:.4; } .np-mar-roll { opacity:.5; } .np-mar-nap { opacity:.55; }
+    .np-mar-big { opacity:.4; filter:none; } .np-mar-roll { opacity:.5; filter:none; } .np-mar-nap { opacity:.55; filter:none; }
     .np-feb-cupid { filter:brightness(2.1); opacity:.55; }
     .np-feb-rose { filter:brightness(1.7); opacity:.6; }
   }
