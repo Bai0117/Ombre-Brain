@@ -7201,6 +7201,8 @@ var NOTES_DECO = {
     // 爱心 + 蝴蝶结那版（motif:'heart'，照十二月骨架）的代码也留着。12.4 晚上她又画了一节爱心卷卷小柱（STITCH.tile），一节一节接成一圈，一格画成小方块
     // 12.4 晚上她自己用最早那条粉色蕾丝拼了一张整框给我看（爱心柱子全都正着站，隔两节蕾丝站一个；四个角也是柱子；
     // 左右两边的蕾丝竖过来夹在柱子中间），照她那张做：style 'lace2'，比例也照她那张（花边很细很轻）
+    // 三月：玉桂狗月的小挂饰花边（STITCH 之外的像素小图，一格画成一个方块）。手机上一格 1.15 像素，边大约 30 像素宽
+    3: { style: 'charms', cell: [1.15, 1.6], alpha: 1, seed: 3, deco: 'mar' },
     2: { style: 'lace2', cell: [0.17, 0.26], color: '#F4B6F2', alpha: 0.95, deco: 'feb' }
   }
 };
@@ -7837,6 +7839,73 @@ function _gridFromImg(src) {
   return (e.grid = { W: W, H: H, G: G });
 }
 // 四个角各一枝：左上照原样，右上左右翻，下面两个上下翻
+// 三月：玉桂狗月的小挂饰花边（她 12.5 画的一张素材，我切成一件一件，一像素一格存成 deco-mar-*.png）。
+// 四条边都是一串小挂饰，像手机挂绳那样随机串起来：大物件（彩蛋、云、翅膀、气泡、小骷髅、蝴蝶结、爱心小牌）
+// 中间夹一两个小闪闪或小爱心；全都正着放，不转。顶边正中间放那一对带光环的天使翅膀，只放这一个。
+// 随机用固定的种子，刷新、翻月份都不会变样；屏幕宽窄不同，串的件数跟着变
+var CHARMS = {
+  T: 26,   // 一条边的粗细（格）
+  big: { egg: [16, 25], cloud: [25, 13], wings: [43, 15], lolli: [11, 25], skull: [18, 22], bow: [26, 24], badge: [11, 13] },
+  small: { sparkles: [14, 14], heart: [12, 7] },
+  angel: [45, 33],
+  sideNo: { wings: 1 }      // 左右两条太窄，翅膀放不下
+};
+var _charmImgs = {};
+function _charmImg(name) {
+  var im = _charmImgs[name];
+  if (!im) {
+    im = _charmImgs[name] = new Image();
+    im.onload = function() { _stitchLast = ''; renderNotesStitchFrame(); };
+    im.src = '/static/deco-mar-' + name + '.png';
+  }
+  return im.complete && im.naturalWidth ? im : null;
+}
+function _charmsReady() {
+  var all = Object.keys(CHARMS.big).concat(Object.keys(CHARMS.small), ['angel']), ok = true;
+  all.forEach(function(n) { if (!_charmImg(n)) ok = false; });
+  return ok;
+}
+function _rng(seed) { return function() { seed |= 0; seed = seed + 0x6D2B79F5 | 0; var t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+// 一段串子：长 L 格，返回 [{n: 名字, at: 沿着边的起点}]。大小交替：大、小（有时两个小）、大……不连着放一样的大物件；剩下的空平均分到缝里
+function _charmRun(L, seed, side) {
+  var R = _rng(seed), bigs = Object.keys(CHARMS.big).filter(function(n) { return !(side && CHARMS.sideNo[n]); }), smalls = Object.keys(CHARMS.small);
+  function len(n) { var d = CHARMS.big[n] || CHARMS.small[n]; return side ? d[1] : d[0]; }
+  var seq = [], used = 0, gap = 2, last = '', wantBig = R() < 0.5, guard = 0;
+  while (guard++ < 200) {
+    var n;
+    if (wantBig) { do { n = bigs[Math.floor(R() * bigs.length)]; } while (n === last && bigs.length > 1); last = n; }
+    else n = smalls[Math.floor(R() * smalls.length)];
+    var l = len(n);
+    if (used + l + (seq.length ? gap : 0) > L) break;
+    used += l + (seq.length ? gap : 0); seq.push(n);
+    wantBig = wantBig ? false : (R() < 0.7);
+  }
+  if (!seq.length) return [];
+  var raw = 0; seq.forEach(function(n) { raw += len(n); });
+  var g = (L - raw) / (seq.length + 1), pos = g, out = [];
+  seq.forEach(function(n) { out.push({ n: n, at: Math.round(pos), len: len(n) }); pos += len(n) + g; });
+  return out;
+}
+function _drawCharmsFrame(ctx, Wc, Hc, seed) {
+  var T = CHARMS.T;
+  ctx.imageSmoothingEnabled = false;
+  function put(n, x, y) { var im = _charmImg(n); if (im) ctx.drawImage(im, Math.round(x), Math.round(y)); }
+  function dims(n) { return CHARMS.big[n] || CHARMS.small[n] || CHARMS.angel; }
+  // 左右：从顶到底
+  [[0, seed + 11], [1, seed + 29]].forEach(function(sd) {
+    _charmRun(Hc, sd[1], true).forEach(function(it) {
+      var d = dims(it.n), cx = sd[0] ? Wc - T / 2 : T / 2;
+      put(it.n, cx - d[0] / 2, it.at);
+    });
+  });
+  // 上：两段，中间留给带光环的翅膀
+  var A = CHARMS.angel, mid = Wc / 2, half = A[0] / 2 + 3;
+  _charmRun(mid - half - T, seed + 41, false).forEach(function(it) { var d = dims(it.n); put(it.n, T + it.at, T / 2 - d[1] / 2); });
+  _charmRun(Wc - T - (mid + half), seed + 53, false).forEach(function(it) { var d = dims(it.n); put(it.n, mid + half + it.at, T / 2 - d[1] / 2); });
+  put('angel', mid - A[0] / 2, 0);
+  // 下：一整段
+  _charmRun(Wc - 2 * T, seed + 67, false).forEach(function(it) { var d = dims(it.n); put(it.n, T + it.at, Hc - T / 2 - d[1] / 2); });
+}
 function _drawCornerFrame(ctx, Wc, Hc, cg) {
   var o = 0.03;
   for (var r = 0; r < cg.H; r++) for (var q = 0; q < cg.W; q++) if (cg.G[r * cg.W + q]) {
@@ -7932,8 +8001,16 @@ function renderNotesStitchFrame() {
   var depth = (thick + (Wpx < 480 ? 4 : 5)) * c + edge;
   // 花边里沿离卡片边多远（一月的灯笼从这里挂下来、小村子坐在这上面）
   _stitchInner = edge + thick * c + (Wpx - 2 * edge - Wc * c) / 2;
+  var charms = f.style === 'charms', CR = false;
   var CG = null;
-  if (corner) {
+  if (charms) {
+    CR = _charmsReady();
+    var insM = edge + (CHARMS.T + 3) * c;
+    _stitchInner = edge + CHARMS.T * c;
+    sec.style.setProperty('--st-pt', (edge + (CHARMS.angel[1] + 3) * c).toFixed(1) + 'px');   // 顶上那对翅膀高一点
+    sec.style.setProperty('--st-pb', Math.max(44, insM).toFixed(1) + 'px');
+    sec.style.setProperty('--st-px', insM.toFixed(1) + 'px');
+  } else if (corner) {
     // 角花：只占四个角，正文缩进到藤蔓里面一点（竖着那根藤大约 14 格宽、横着那根大约 13 格高）
     CG = _gridFromImg(f.src);
     var ins = edge + 15 * c;
@@ -7961,7 +8038,7 @@ function renderNotesStitchFrame() {
   sec.setAttribute('data-deco', f.deco || '');
   _notesPlaceFlakes();
   _notesPlaceJan();
-  var key = _notes.month + '|' + Wpx + '|' + Hpx + '|' + JSON.stringify(f) + (lace ? '|' + !!LG : '') + (corner ? '|' + !!CG : '');
+  var key = _notes.month + '|' + Wpx + '|' + Hpx + '|' + JSON.stringify(f) + (lace ? '|' + !!LG : '') + (corner ? '|' + !!CG : '') + (charms ? '|' + CR : '');
   if (cv && key === _stitchLast) return;
   _stitchLast = key;
   if (!cv) {
@@ -7977,6 +8054,11 @@ function renderNotesStitchFrame() {
   cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr);
   var ctx = cv.getContext('2d');
   ctx.setTransform(dpr * c, 0, 0, dpr * c, 0, 0);       // 之后按格子画
+  if (charms) {
+    ctx.clearRect(0, 0, Wc, Hc);
+    if (CR) { ctx.globalAlpha = f.alpha || 1; _drawCharmsFrame(ctx, Wc, Hc, f.seed || 3); }
+    return;
+  }
   if (corner) {
     ctx.clearRect(0, 0, Wc, Hc);
     if (CG) { ctx.globalAlpha = f.alpha || 1; ctx.fillStyle = f.color || '#FF9CF2'; _drawCornerFrame(ctx, Wc, Hc, CG); }
