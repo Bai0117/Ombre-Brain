@@ -7193,9 +7193,10 @@ var NOTES_DECO = {
     // 红玫瑰（rose-2）她说太突兀，12.4 拿掉了，只留浅粉和玫粉两朵
     rose: ['/static/deco-feb-fall-rose-1.png', '/static/deco-feb-fall-rose-3.png']
   },
-  // 三月：她 12.6 画的小甜点往下落（甜甜圈、肉桂卷、棒棒糖慢慢转着落；茶杯不翻跟头，左右轻轻晃）
+  // 三月：她 12.6 画的小甜点往下落（甜甜圈、肉桂卷、棒棒糖、两颗糖慢慢转着落；茶杯不翻跟头，左右轻轻晃）
   marFall: {
-    spin: ['/static/deco-mar-fall-donut.png?v=2', '/static/deco-mar-fall-roll.png?v=2', '/static/deco-mar-fall-lolli.png?v=2'],
+    spin: ['/static/deco-mar-fall-donut.png?v=2', '/static/deco-mar-fall-roll.png?v=2', '/static/deco-mar-fall-lolli.png?v=2',
+           '/static/deco-mar-fall-candy-blue.png', '/static/deco-mar-fall-candy-pink.png'],   // 12.6 又画了两颗糖纸包的糖（浅蓝、粉）
     rock: ['/static/deco-mar-fall-cup.png?v=2']
   },
   // 月份标题装饰：月份号 → { left, right }。图放 frontend/stickers/deco-month-<两位月份>-left.png / -right.png
@@ -8472,7 +8473,7 @@ function startMarSweets() {
     var f = document.createElement('div'), sway = document.createElement('div'), body = document.createElement('div');
     f.className = 'snowflake petal'; sway.className = 'sf-sway'; body.className = 'sf-body img ' + (rock ? 'rock' : 'spin');
     var src = pick(rock ? F.rock : F.spin);
-    if (rock) size *= 1.3; else if (src.indexOf('lolli') >= 0) size *= 1.15;   // 茶杯扁扁的、棒棒糖细细的，放大一点才跟甜甜圈看着一样大
+    if (rock) size *= 1.3; else if (src.indexOf('lolli') >= 0) size *= 1.15; else if (src.indexOf('candy') >= 0) size *= 1.2;   // 茶杯扁扁的、棒棒糖细细的，放大一点才跟甜甜圈看着一样大
     body.style.backgroundImage = 'url(' + src + ')';
     body.style.width = body.style.height = size.toFixed(1) + 'px';
     if (rock) {
