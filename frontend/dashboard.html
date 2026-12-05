@@ -7932,7 +7932,7 @@ function _drawCharmsFrame(ctx, Wc, Hc, seed) {
 var MARF = {
   src: '/static/deco-mar-frame.png', k: 0.5, W: 3523, H: 3435,
   top: [0, 524], W1: [524, 859], X: [859, 1637], C: [1637, 1879], Y: [1879, 2148], K: [2148, 2338], X2: [2338, 3115], bottom: [3115, 3435],
-  padTop: 453, padSide: 262, padBottom: 312, gapTop: 16      // 正文离边：顶上那对光环翅膀最低到 449，左右两串最宽到 258，底下一串从 3127 开始
+  padTop: 453, padSide: 262, padBottom: 312, gapTop: 8      // 正文离边：顶上那对光环翅膀最低到 449，左右两串最宽到 258，底下一串从 3127 开始
 };
 var _marfImg = null;
 function _marfReady() {
@@ -8063,7 +8063,9 @@ function renderNotesStitchFrame() {
   }
   var charms = f.style === 'charms', CR = false;
   var CG = null;
-  if (charms) {
+  if (marf) {
+    // 三月的边距上面已经设好了，别被下面通用的那套盖掉（12.5 加的顶上空白之前没生效就是因为这个）
+  } else if (charms) {
     CR = _charmsReady();
     var insM = edge + (CHARMS.T + 3) * c;
     _stitchInner = edge + CHARMS.T * c;
