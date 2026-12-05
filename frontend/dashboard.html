@@ -7953,7 +7953,7 @@ function _drawCharmsFrame(ctx, Wc, Hc, seed) {
 var MARF = {
   src: '/static/deco-mar-frame.png?v=3', k: 0.5, W: 3523, H: 3435,
   top: [0, 524], W1: [524, 859], X: [859, 1637], C: [1637, 1879], Y: [1879, 2148], K: [2148, 2338], X2: [2338, 3115], bottom: [3115, 3435],
-  padTop: 453, padSide: 262, padBottom: 312, gapTop: 8      // 正文离边：顶上那对光环翅膀最低到 449，左右两串最宽到 258，底下一串从 3127 开始
+  padTop: 453, padSide: 262, padBottom: 312, gapTop: 8, stripSide: 215      // 正文离边：顶上那对光环翅膀最低到 449，左右两串最宽到 258（大多数地方只到 215 左右，格子里的画剪到 stripSide），底下一串从 3127 开始
 };
 var _marfImg = null;
 function _marfReady() {
@@ -8077,7 +8077,7 @@ function renderNotesStitchFrame() {
   if (marf) {
     MR = _marfReady();
     var scM = (Wpx - 2 * edge) / MARF.W;
-    _stitchInner = edge + MARF.padSide * scM;
+    _stitchInner = edge + MARF.stripSide * scM;   // 12.6 她发现大玉桂狗的耳朵尖被剪掉一角：原来剪在花边里面一截的空隙上
     sec.style.setProperty('--st-pt', (edge + MARF.padTop * scM + 4 + MARF.gapTop).toFixed(1) + 'px');   // 12.5 她说翅膀快碰到字母了，往下多空一截
     sec.style.setProperty('--st-pb', (edge + MARF.padBottom * scM + 4).toFixed(1) + 'px');
     sec.style.setProperty('--st-px', (edge + MARF.padSide * scM + 4).toFixed(1) + 'px');
@@ -8278,7 +8278,7 @@ function _notesRenderChrome() {
 var NOTES_PIECES = {
   3: [
     // 三月（12.5 她做的示意图）：一只放大的十字绣玉桂狗趴在格子中间睡觉，周围是她绣的星星、音符、小闪闪（整张画布一起放，星星的位置就是她摆的）
-    { src: '/static/deco-mar-big.png', cls: 'np-mar-big', w: 1.262, x: -0.136, top: ['gt', -0.218] },
+    { src: '/static/deco-mar-big.png', cls: 'np-mar-big', w: 1.262, x: -0.142, top: ['gt', -0.218] },
     // 一对翅膀（12.5 她圈的位置）：左翅膀在 L 左边，右翅膀在 B 右边，一样大（肉桂卷不要了）
     { src: '/static/deco-mar-wing-l.png', cls: 'np-mar-wing', lbSide: 'left', wpx: 62, gap: 2, dy: 20 },
     { src: '/static/deco-mar-wing-r.png', cls: 'np-mar-wing', lbSide: 'right', wpx: 62, gap: 6, dy: 20 },
