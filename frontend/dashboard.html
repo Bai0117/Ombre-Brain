@@ -1669,6 +1669,25 @@
   .jan-candle .sea-win { --ar:82 / 150; }
   .jan-candle img { image-rendering:pixelated; }
   @media (prefers-reduced-motion: reduce) { .jan-candle .sea-win img { animation:none; } }
+  /* 2027 年十二月顶栏：她 12.8 找来的黑底圣诞夜（树、雪人、山坡、月亮都不要），只留圣诞老人的雪橇、四只麋鹿和雪。
+     雪橇按亮度抠透明，90 帧排成 10×9 的格子图：里面一层一格一格往右翻（0.4s 一行），外面一层一行一行往下翻（3.6s 一圈），从左边飞到右边；
+     雪是原图上面那一截，一片接一片铺满顶栏。深色模式白色，浅色模式压成墨色。2026 年还是原来那架小雪橇 */
+  .x27-scene { display:none; position:absolute; left:0; right:0; top:0; bottom:0; overflow:hidden; pointer-events:none; z-index:2; container-type:inline-size; }
+  body.xmas-season.xmas27 .x27-scene { display:block; }
+  body.xmas-season.xmas27 .xmas-scene { display:none; }
+  .x27-snow { position:absolute; inset:0; background:url(/static/deco-xmas27-snow-sheet.png) 0 0 / 250px 3360px repeat-x; animation:x27Snow 3.6s steps(60) infinite;
+    filter:brightness(0); opacity:.3; }
+  @keyframes x27Snow { to { background-position:0 -3360px; } }
+  .x27-sleigh { position:absolute; left:0; bottom:4px; width:var(--sw); --sw:150px; animation:seaSwim 22s linear infinite; will-change:transform; }
+  .x27-win { width:100%; aspect-ratio:210 / 58; overflow:hidden; }
+  .x27-rows { width:100%; animation:x27Rows 3.6s steps(9) infinite; }
+  @keyframes x27Rows { to { transform:translateY(-100%); } }
+  .x27-rows img { display:block; width:1000%; max-width:none; height:auto; animation:x27Cols 0.4s steps(10) infinite; }
+  @keyframes x27Cols { to { transform:translateX(-100%); } }
+  .x27-sleigh img { filter:brightness(0); opacity:.78; }
+  @media (prefers-color-scheme: dark) { .x27-snow { filter:none; opacity:.6; } .x27-sleigh img { filter:none; opacity:.92; } }
+  @media (min-width: 700px) { .x27-sleigh { --sw:190px; } }
+  @media (prefers-reduced-motion: reduce) { .x27-snow, .x27-rows, .x27-rows img { animation:none; } .x27-sleigh { animation:none; left:50%; } }
   /* 七月、八月顶栏：海底。她 12.8 找来的气泡动图铺满整条顶栏（一条一条横着接），
      七月：章鱼和水母转成头朝右，往右边游；八月：蝠鲼带着三条小鱼往右边游。
      都是把动图拆成一条一条的帧，小窗口一格一格翻（跟三月小马一样，不靠 Safari 播动图） */
@@ -2967,6 +2986,11 @@ body[data-space="system"] .tabs .tab[data-tab="stitch"] { display:none !importan
   </div>
   <!-- 一月：刷新按钮左边点着一根小蜡烛 -->
   <div id="jan-candle" class="jan-candle" aria-hidden="true"><div class="sea-win"><img src="/static/deco-jan-candle-sheet.png" style="--n:40;--fd:4s;animation-timing-function:steps(40)" alt="" /></div></div>
+  <!-- 2027 年十二月：圣诞老人的雪橇和四只麋鹿从左边飞到右边，顶栏下着雪（2026 年还是上面那架小雪橇） -->
+  <div id="x27-scene" class="x27-scene" aria-hidden="true">
+    <div class="x27-snow"></div>
+    <div class="x27-sleigh"><div class="x27-win"><div class="x27-rows"><img src="/static/deco-xmas27-sleigh-sheet.png" alt="" /></div></div></div>
+  </div>
   <!-- 七月、八月：海底（气泡铺满顶栏；七月章鱼和水母、八月蝠鲼带小鱼，往右边游） -->
   <div id="sea-scene" class="sea-scene" aria-hidden="true">
     <div class="sea-bubbles"></div>
@@ -8492,7 +8516,9 @@ function renderNotesStitchFrame() {
   if (!sec || typeof ResizeObserver === 'undefined') { window.addEventListener('resize', function() { renderNotesStitchFrame(); }); return; }
   new ResizeObserver(function() { renderNotesStitchFrame(); _notesPlacePieces(); }).observe(sec);
 })();
-function _seasonPreview() { try { return /(^|[#&])xmas($|&)/.test(location.hash.slice(1)) || location.hash === '#xmas'; } catch (e) { return false; } }
+function _seasonPreview() { try { return /(^|[#&])xmas(27)?($|&)/.test(location.hash.slice(1)) || location.hash === '#xmas'; } catch (e) { return false; } }
+// 2027 年起的十二月换成圣诞老人雪橇那版；#xmas27 预览
+function _isXmas27() { try { return /(^|[#&])xmas27($|&)/.test(location.hash.slice(1)) || (new Date().getMonth() === 11 && new Date().getFullYear() >= 2027); } catch (e) { return false; } }
 // #xmas 预览：雪下起来，小记月历直接翻到十二月（冬青雪人、花边都看得到）
 window.addEventListener('hashchange', function() {
   if (!_seasonPreview()) return;
@@ -8645,6 +8671,7 @@ function _aprBunnyTick() {
 // 顶栏的雪橇跟着雪一起：十二月或者 #xmas 预览
 function _syncXmasSeason() { try {
   document.body.classList.toggle('xmas-season', _isSnowSeason() && !_janPreview() && !_febPreview() && !_marPreview() && !_aprPreview() && !_seaPreview() && !_octPreview() && !_mayPreview() && !_junPreview() && !_novPreview() && !_sepPreview());
+  document.body.classList.toggle('xmas27', _isXmas27());
   document.body.classList.toggle('jan-season', _isJanSeason());
   if (_isJanSeason()) setTimeout(_janCandlePlace, 0);
   document.body.classList.toggle('mar-season', _isMarSeason());
