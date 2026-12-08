@@ -1594,6 +1594,12 @@
   body.feb-season .feb-scene { display:block; }
   .feb-sheep { --sw:35px; --ar:112 / 146; bottom:7px; --dur:18s; }
   @media (min-width: 700px) { .feb-sheep { --sw:46px; } }
+  /* 十月顶栏：她 12.8 找来的小幽灵（头顶光环、肚子里一副小骨头），深蓝底抠掉，底下的影子留成淡淡的半透明，慢慢从左边飘到右边 */
+  .oct-scene { display:none; position:absolute; left:0; right:0; bottom:-6px; height:62px; overflow:hidden; pointer-events:none; z-index:2; container-type:inline-size; }
+  body.oct-season .oct-scene { display:block; }
+  .oct-ghost { --sw:27px; --ar:73 / 148; bottom:5px; --dur:26s; }
+  .oct-ghost img { image-rendering:pixelated; }
+  @media (min-width: 700px) { .oct-ghost { --sw:34px; } }
   /* 七月、八月顶栏：海底。她 12.8 找来的气泡动图铺满整条顶栏（一条一条横着接），
      七月：章鱼和水母转成头朝右，往右边游；八月：蝠鲼带着三条小鱼往右边游。
      都是把动图拆成一条一条的帧，小窗口一格一格翻（跟三月小马一样，不靠 Safari 播动图） */
@@ -2866,6 +2872,10 @@ body[data-space="system"] .tabs .tab[data-tab="stitch"] { display:none !importan
   <!-- 二月：粉色小羊从左边一路小跑到右边 -->
   <div id="feb-scene" class="feb-scene" aria-hidden="true">
     <div class="sea-swim feb-sheep"><div class="sea-win"><img src="/static/deco-feb-sheep-sheet.png" style="--n:10;--fd:1s;animation-timing-function:steps(10)" alt="" /></div></div>
+  </div>
+  <!-- 十月（万圣节）：小幽灵从左边慢慢飘到右边 -->
+  <div id="oct-scene" class="oct-scene" aria-hidden="true">
+    <div class="sea-swim oct-ghost"><div class="sea-win"><img src="/static/deco-oct-ghost-sheet.png" style="--n:10;--fd:0.8s;animation-timing-function:steps(10)" alt="" /></div></div>
   </div>
   <!-- 七月、八月：海底（气泡铺满顶栏；七月章鱼和水母、八月蝠鲼带小鱼，往右边游） -->
   <div id="sea-scene" class="sea-scene" aria-hidden="true">
@@ -8262,7 +8272,7 @@ window.addEventListener('hashchange', function() {
 function _isSnowSeason() { return _seasonPreview() || new Date().getMonth() === 11; }
 // 一月也下雪（还混着窗花）；雪橇和十二月的装饰只在十二月
 function _isJanFall() { return (_janPreview() || new Date().getMonth() === 0) && !_febPreview(); }
-function _isSnowFalling() { return (_isSnowSeason() || _isJanFall()) && !_febPreview() && !_marPreview() && !_aprPreview() && !_seaPreview(); }
+function _isSnowFalling() { return (_isSnowSeason() || _isJanFall()) && !_febPreview() && !_marPreview() && !_aprPreview() && !_seaPreview() && !_octPreview(); }
 // 二月落花瓣，不下雪；#feb 预览：小记直接翻到二月
 function _febPreview() { try { return /(^|[#&])feb($|&)/.test(location.hash.slice(1)); } catch (e) { return false; } }
 function _isFebFall() { return _febPreview() || (new Date().getMonth() === 1 && !_marPreview() && !_aprPreview()); }
@@ -8277,6 +8287,9 @@ function _isAprSeason() { return _aprPreview() || (new Date().getMonth() === 3 &
 function _julPreview() { try { return /(^|[#&])jul($|&)/.test(location.hash.slice(1)); } catch (e) { return false; } }
 function _augPreview() { try { return /(^|[#&])aug($|&)/.test(location.hash.slice(1)); } catch (e) { return false; } }
 function _seaPreview() { return _julPreview() || _augPreview(); }
+// 十月：#oct 预览（顶栏飘小幽灵，小记翻到十月）
+function _octPreview() { try { return /(^|[#&])oct($|&)/.test(location.hash.slice(1)); } catch (e) { return false; } }
+function _isOctSeason() { return _octPreview() || (new Date().getMonth() === 9 && !_seaPreview() && !_aprPreview() && !_marPreview()); }
 function _isJulSeason() { return _julPreview() || (new Date().getMonth() === 6 && !_augPreview()); }
 function _isAugSeason() { return _augPreview() || (new Date().getMonth() === 7 && !_julPreview()); }
 // #jan 预览：顶栏的茶壶出来，小记月历直接翻到一月
@@ -8368,12 +8381,13 @@ function _aprBunnyTick() {
 }
 // 顶栏的雪橇跟着雪一起：十二月或者 #xmas 预览
 function _syncXmasSeason() { try {
-  document.body.classList.toggle('xmas-season', _isSnowSeason() && !_janPreview() && !_febPreview() && !_marPreview() && !_aprPreview() && !_seaPreview());
+  document.body.classList.toggle('xmas-season', _isSnowSeason() && !_janPreview() && !_febPreview() && !_marPreview() && !_aprPreview() && !_seaPreview() && !_octPreview());
   document.body.classList.toggle('jan-season', _isJanSeason());
   document.body.classList.toggle('mar-season', _isMarSeason());
   document.body.classList.toggle('apr-season', _isAprSeason());
   document.body.classList.toggle('feb-season', _febPreview() || (new Date().getMonth() === 1 && !_janPreview() && !_marPreview() && !_aprPreview() && !_seaPreview() && !_seasonPreview()));
   document.body.classList.toggle('jul-season', _isJulSeason());
+  document.body.classList.toggle('oct-season', _isOctSeason());
   document.body.classList.toggle('aug-season', _isAugSeason());
   if (_isAprSeason()) _aprBunnyStart();
   // 网址末尾带 rec（#rec 或 #xmas&rec）：录屏模式，藏起顶上的猫猫图标和 Bai&Luar、右上两个按钮、底下一排图标（她录屏给别人看，不想露名字）
@@ -8647,6 +8661,7 @@ async function loadNotesView() {
     if (_aprPreview() && now.getMonth() !== 3) { if (now.getMonth() > 3) _notes.year += 1; _notes.month = 4; }
     if (_julPreview() && now.getMonth() !== 6) { if (now.getMonth() > 6) _notes.year += 1; _notes.month = 7; }
     if (_augPreview() && now.getMonth() !== 7) { if (now.getMonth() > 7) _notes.year += 1; _notes.month = 8; }
+    if (_octPreview() && now.getMonth() !== 9) { if (now.getMonth() > 9) _notes.year += 1; _notes.month = 10; }
   }
   var grid = document.getElementById('notes-grid');
   if (!grid) return;
