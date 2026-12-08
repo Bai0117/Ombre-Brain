@@ -1589,6 +1589,13 @@
   @keyframes marGallop { from { transform:translateX(0); } to { transform:translateX(-100%); } }
   @keyframes marRide { 0% { transform:translateX(calc(var(--rw) * -1.1)); } 72%, 100% { transform:translateX(100cqw); } }
   @media (min-width: 700px) { .mar-scene { --rw:76px; height:74px; } }
+  /* 四月顶栏：她 12.8 找来的字符画兔子（一个个字母拼的），从右边一跳一跳过来，跳到左边转个身，再一跳一跳跑回右边去。
+     画在 canvas 上自己翻帧（不靠动图播），深色模式反色成浅灰 */
+  .apr-scene { display:none; position:absolute; left:0; right:0; bottom:-4px; height:60px; overflow:hidden; pointer-events:none; z-index:2; }
+  body.apr-season .apr-scene { display:block; }
+  .apr-scene canvas { position:absolute; left:0; bottom:0; width:100%; height:100%; opacity:.92; }
+  @media (prefers-color-scheme: dark) { .apr-scene canvas { filter:invert(1); opacity:.85; } }
+  @media (min-width: 700px) { .apr-scene { height:72px; } }
   @media (prefers-reduced-motion: reduce) { .mar-rider { animation:none; left:calc(58% - var(--rw) / 2); } .mar-gallop img { animation:none; } }
   /* 手机开了「减少动态效果」：雪橇停在顶栏中间不动，小雪不下 */
   @media (prefers-reduced-motion: reduce) {
@@ -2824,6 +2831,8 @@ body[data-space="system"] .tabs .tab[data-tab="stitch"] { display:none !importan
   </div>
   <!-- 三月：玉桂狗骑着小木马从左跑到右（她 12.5 找来的那张，镜像过来往右跑，上面两朵云去掉了），跑过去歇一会儿再来 -->
   <div id="mar-scene" class="mar-scene" aria-hidden="true"><div class="mar-rider"><div class="mar-gallop"><img src="/static/deco-mar-rider-sheet.png" alt="" /></div></div></div>
+  <!-- 四月：字符画小兔子从右边一跳一跳过来，转个身再跳回去（她 12.8 找来的动图，我拆成一帧一帧、把跳的路拉长到整个顶栏） -->
+  <div id="apr-scene" class="apr-scene" aria-hidden="true"><canvas id="apr-bunny"></canvas></div>
   <!-- 一月顶栏不放东西了：茶壶倒茶、热可可、小茶杯都试过，她都不太喜欢（12.4 说划掉）。图还留在 stickers 里：deco-teapot / deco-cocoa / deco-teacups -->
   <div class="header-meta">
     <!-- 记忆归属徽标：多人共用一套 OB 时（owner_count>=2）显示「这份记忆是谁的」，单人隐藏。
@@ -8208,14 +8217,17 @@ window.addEventListener('hashchange', function() {
 function _isSnowSeason() { return _seasonPreview() || new Date().getMonth() === 11; }
 // 一月也下雪（还混着窗花）；雪橇和十二月的装饰只在十二月
 function _isJanFall() { return (_janPreview() || new Date().getMonth() === 0) && !_febPreview(); }
-function _isSnowFalling() { return (_isSnowSeason() || _isJanFall()) && !_febPreview() && !_marPreview(); }
+function _isSnowFalling() { return (_isSnowSeason() || _isJanFall()) && !_febPreview() && !_marPreview() && !_aprPreview(); }
 // 二月落花瓣，不下雪；#feb 预览：小记直接翻到二月
 function _febPreview() { try { return /(^|[#&])feb($|&)/.test(location.hash.slice(1)); } catch (e) { return false; } }
-function _isFebFall() { return _febPreview() || (new Date().getMonth() === 1 && !_marPreview()); }
+function _isFebFall() { return _febPreview() || (new Date().getMonth() === 1 && !_marPreview() && !_aprPreview()); }
 // 三月：#mar 预览（顶栏出现骑木马的玉桂狗，小记翻到三月）
 function _marPreview() { try { return /(^|[#&])mar($|&)/.test(location.hash.slice(1)); } catch (e) { return false; } }
-function _isMarFall() { return _marPreview() || (new Date().getMonth() === 2 && !_febPreview() && !_janPreview() && !_seasonPreview()); }
-function _isMarSeason() { return _marPreview() || new Date().getMonth() === 2; }
+function _isMarFall() { return _marPreview() || (new Date().getMonth() === 2 && !_febPreview() && !_janPreview() && !_seasonPreview() && !_aprPreview()); }
+function _isMarSeason() { return _marPreview() || (new Date().getMonth() === 2 && !_aprPreview()); }
+// 四月：#apr 预览（顶栏出现跳来跳去的字符画兔子，小记翻到四月）
+function _aprPreview() { try { return /(^|[#&])apr($|&)/.test(location.hash.slice(1)); } catch (e) { return false; } }
+function _isAprSeason() { return _aprPreview() || (new Date().getMonth() === 3 && !_marPreview()); }
 // #jan 预览：顶栏的茶壶出来，小记月历直接翻到一月
 function _janPreview() { try { return /(^|[#&])jan($|&)/.test(location.hash.slice(1)); } catch (e) { return false; } }
 function _isJanSeason() { return _janPreview() || new Date().getMonth() === 0; }
@@ -8238,11 +8250,76 @@ window.addEventListener('hashchange', function() {
     sl.insertBefore(f, sl.firstChild);
   }
 })();
+// 四月顶栏的字符画兔子。原动图 22 帧（500×263）：往左跳两下 → 转正面、背面 → 往右跳两下 → 转回来。
+// 我把每帧的兔子剪下来排成一条（图缩到 0.6），记下它在原图里的位置；往左那一跳（0–4 帧）每跳一次挪 122，往右那一跳（15–18 帧）挪 176，
+// 循环这两段把路拉长：从顶栏右边外面一路跳到左边五分之一处，转身（11–14 帧），再一路跳出右边，歇几秒再来
+var APR_BUNNY = {
+  src: '/static/deco-apr-bunny-sheet.png', ss: 0.6, H: 263,
+  // 每帧 [条里的 x, 宽, 原图 x, 原图 y, 高]（原图单位）
+  f: [[0,229,271,56,207],[239,229,271,44,219],[478,229,271,33,230],[717,244,210,44,208],[971,258,176,45,207],[1239,230,149,56,207],[1479,231,155,44,219],[1720,230,149,33,230],[1960,244,88,22,208],[2214,258,33,44,208],[2482,230,0,56,207],[2722,230,0,67,196],[2962,183,40,56,207],[3155,163,54,56,196],[3328,190,54,56,196],[3528,230,54,44,208],[3768,230,61,22,230],[4008,244,149,11,208],[4262,258,176,45,207],[4530,231,230,44,208],[4771,210,230,22,230],[4991,177,284,33,219]],
+  left: [[0, 460], [1, 120], [2, 120], [3, 120], [4, 120]], leftStep: -122,
+  turn: [[11, 180], [12, 180], [13, 180], [14, 120]], turnShift: 271,     // 第 10 帧 = 第 0 帧往左挪 271
+  right: [[15, 460], [16, 120], [17, 140], [18, 140]], rightStep: 176,
+  turnAt: 0.2, rest: 4000
+};
+var _aprB = null;
+function _aprBunnyStart() {
+  if (_aprB) return;
+  try { if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return; } catch (e) {}
+  var cv = document.getElementById('apr-bunny'); if (!cv) return;
+  var B = APR_BUNNY, img = new Image();
+  _aprB = { cv: cv, img: img, seq: [], i: 0, t: null };
+  img.onload = function() { _aprBunnyPlan(); _aprBunnyTick(); };
+  img.src = B.src;
+  document.addEventListener('visibilitychange', function() {
+    if (!_aprB) return;
+    clearTimeout(_aprB.t); if (!document.hidden) _aprBunnyTick();
+  });
+  window.addEventListener('resize', function() { if (_aprB && _aprB.img.complete) { _aprB.i = 0; _aprBunnyPlan(); } });
+}
+// 按顶栏现在的宽度排一趟路线：每一步 = [帧, 这帧兔子原点在画布上的 x（css px）, 停多久]
+function _aprBunnyPlan() {
+  var B = APR_BUNNY, cv = _aprB.cv, W = cv.clientWidth || 400, Hc = cv.clientHeight || 60;
+  var dpr = Math.min(3, window.devicePixelRatio || 1);
+  cv.width = Math.round(W * dpr); cv.height = Math.round(Hc * dpr);
+  var k = Hc / B.H; _aprB.k = k; _aprB.dpr = dpr;
+  var seq = [], f0 = B.f[0];
+  var a0 = W + 4 - f0[2] * k;                         // 第一帧兔子的左边刚好在顶栏右边外面
+  var n = Math.max(2, Math.ceil((W + 4 - W * B.turnAt) / (-B.leftStep * k)));
+  for (var c = 0; c < n; c++) B.left.forEach(function(s) { seq.push([s[0], a0 + c * B.leftStep * k, s[1]]); });
+  var at = a0 + n * B.leftStep * k + B.turnShift * k;
+  seq.push([0, a0 + n * B.leftStep * k, 460]);         // 落地站一下（就是原图第 10 帧）
+  B.turn.forEach(function(s) { seq.push([s[0], at, s[1]]); });
+  for (var j = 0; ; j++) {
+    var ax = at + j * B.rightStep * k;
+    if (ax + B.f[15][2] * k > W + 4) break;
+    B.right.forEach(function(s) { seq.push([s[0], ax, s[1]]); });
+  }
+  seq.push([-1, 0, B.rest]);                            // 跑出去了，歇一会儿
+  _aprB.seq = seq;
+}
+function _aprBunnyTick() {
+  var b = _aprB; if (!b || document.hidden) return;
+  if (!document.body.classList.contains('apr-season')) { b.t = setTimeout(_aprBunnyTick, 1000); return; }
+  if (!b.seq.length) return;
+  var B = APR_BUNNY, st = b.seq[b.i % b.seq.length], ctx = b.cv.getContext('2d');
+  ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, b.cv.width, b.cv.height);
+  if (st[0] >= 0) {
+    var f = B.f[st[0]], k = b.k * b.dpr;
+    ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
+    ctx.drawImage(b.img, f[0] * B.ss, 0, f[1] * B.ss, f[4] * B.ss,
+      (st[1] + f[2] * b.k) * b.dpr, f[3] * k, f[1] * k, f[4] * k);
+  }
+  b.i = (b.i + 1) % b.seq.length;
+  b.t = setTimeout(_aprBunnyTick, st[2]);
+}
 // 顶栏的雪橇跟着雪一起：十二月或者 #xmas 预览
 function _syncXmasSeason() { try {
-  document.body.classList.toggle('xmas-season', _isSnowSeason() && !_janPreview() && !_febPreview() && !_marPreview());
+  document.body.classList.toggle('xmas-season', _isSnowSeason() && !_janPreview() && !_febPreview() && !_marPreview() && !_aprPreview());
   document.body.classList.toggle('jan-season', _isJanSeason());
   document.body.classList.toggle('mar-season', _isMarSeason());
+  document.body.classList.toggle('apr-season', _isAprSeason());
+  if (_isAprSeason()) _aprBunnyStart();
   // 网址末尾带 rec（#rec 或 #xmas&rec）：录屏模式，藏起顶上的猫猫图标和 Bai&Luar、右上两个按钮、底下一排图标（她录屏给别人看，不想露名字）
   document.body.classList.toggle('rec-mode', /(^|[#&])rec($|&)/.test(location.hash.slice(1)));
 } catch (e) {} }
@@ -8511,6 +8588,7 @@ async function loadNotesView() {
     if (_janPreview() && now.getMonth() !== 0) { _notes.year += 1; _notes.month = 1; }
     if (_febPreview() && now.getMonth() !== 1) { if (now.getMonth() > 1) _notes.year += 1; _notes.month = 2; }
     if (_marPreview() && now.getMonth() !== 2) { if (now.getMonth() > 2) _notes.year += 1; _notes.month = 3; }
+    if (_aprPreview() && now.getMonth() !== 3) { if (now.getMonth() > 3) _notes.year += 1; _notes.month = 4; }
   }
   var grid = document.getElementById('notes-grid');
   if (!grid) return;
