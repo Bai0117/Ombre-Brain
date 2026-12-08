@@ -1594,9 +1594,10 @@
      都是把动图拆成一条一条的帧，小窗口一格一格翻（跟三月小马一样，不靠 Safari 播动图） */
   .sea-scene { display:none; position:absolute; left:0; right:0; top:0; bottom:-6px; overflow:hidden; pointer-events:none; z-index:2; container-type:inline-size; }
   body.jul-season .sea-scene, body.aug-season .sea-scene { display:block; }
-  .sea-bubbles { position:absolute; inset:0; background:url(/static/deco-sea-bubbles-sheet.png) 0 0 / 200px 1672.5px repeat-x;
-    animation:seaBubbles 1.5s steps(15) infinite; filter:brightness(.62) contrast(1.6) saturate(1.6); opacity:.9; }
-  @keyframes seaBubbles { to { background-position:0 -1672.5px; } }
+  /* 12.8 她说泡泡太大、往上冒太快：缩小（一片 140 宽），一圈从 1.5s 放慢到 2.7s；也不再漏到顶栏下面那条线外 */
+  .sea-bubbles { position:absolute; left:0; right:0; top:0; bottom:6px; background:url(/static/deco-sea-bubbles-sheet.png) 0 0 / 140px 1170.75px repeat-x;
+    animation:seaBubbles 2.7s steps(15) infinite; filter:brightness(.62) contrast(1.6) saturate(1.6); opacity:.9; }
+  @keyframes seaBubbles { to { background-position:0 -1170.75px; } }
   @media (prefers-color-scheme: dark) { .sea-bubbles { filter:none; opacity:.75; } }
   .sea-swim { position:absolute; left:0; width:var(--sw); animation:seaSwim var(--dur) linear infinite; animation-delay:var(--delay, 0s); will-change:transform; }
   @keyframes seaSwim { 0% { transform:translateX(calc(var(--sw) * -1.15)); } 100% { transform:translateX(100cqw); } }
