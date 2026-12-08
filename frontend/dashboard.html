@@ -8595,11 +8595,20 @@ function _aprBunnyStart() {
     if (!_aprB) return;
     clearTimeout(_aprB.t); if (!document.hidden) _aprBunnyTick();
   });
-  window.addEventListener('resize', function() { if (_aprB && _aprB.img.complete) { _aprB.i = 0; _aprBunnyPlan(); } });
+  // 12.8 她发现手机上一拉页面兔子就从头跳：Safari 地址栏一伸一缩也算 resize。只有顶栏真的变宽变窄才重排路线，
+  // 重排时按走到的比例接着跳，不从头来
+  window.addEventListener('resize', function() {
+    if (!_aprB || !_aprB.img.complete) return;
+    var W = _aprB.cv.clientWidth;
+    if (!W || Math.abs(W - (_aprB.W || 0)) < 2) return;
+    var frac = _aprB.seq.length ? _aprB.i / _aprB.seq.length : 0;
+    _aprBunnyPlan(); _aprB.i = Math.floor(frac * _aprB.seq.length) % Math.max(1, _aprB.seq.length);
+  });
 }
 // 按顶栏现在的宽度排一趟路线：每一步 = [帧, 这帧兔子原点在画布上的 x（css px）, 停多久]
 function _aprBunnyPlan() {
   var B = APR_BUNNY, cv = _aprB.cv, W = cv.clientWidth || 400, Hc = cv.clientHeight || 60;
+  _aprB.W = W;
   var dpr = Math.min(3, window.devicePixelRatio || 1);
   cv.width = Math.round(W * dpr); cv.height = Math.round(Hc * dpr);
   var k = Hc / B.H; _aprB.k = k; _aprB.dpr = dpr;
