@@ -1641,12 +1641,14 @@
   .sep-scene { display:none; position:absolute; left:0; right:0; top:0; bottom:0; overflow:hidden; pointer-events:none; z-index:0; }
   body.sep-season .sep-scene { display:block; }
   body.sep-season .header > h1, body.sep-season .header > .header-meta { position:relative; z-index:1; }
-  .sep-stars { position:absolute; inset:0; background:url(/static/deco-sep-stars-sheet.png) 0 0 / 208px 2050px repeat-x; image-rendering:pixelated;
-    animation:sepStars 4.5s steps(25) infinite; }   /* 12.8 她说流星慢一点：一圈 2.5s → 4.5s */
-  @keyframes sepStars { to { background-position:0 -2050px; } }
-  .sep-moon { position:absolute; top:5px; left:calc(57% + 2px); width:24px; }
+  /* 12.8 她说星星分布不均匀：星星重新撒过——一格一格均匀铺、格子里随机偏一点，几颗十字星各自慢慢闪；流星照原图的轨迹，往上挪到看得见的地方。
+     她又说要慢慢的氛围：流星和小猫甩尾巴一圈 2.5s → 4.5s → 7.5s */
+  .sep-stars { position:absolute; inset:0; background:url(/static/deco-sep-stars-sheet.png?v=3) 0 0 / 520px 1400px repeat-x; image-rendering:pixelated;
+    animation:sepStars 7.5s steps(25) infinite; }
+  @keyframes sepStars { to { background-position:0 -1400px; } }
+  .sep-moon { position:absolute; top:4px; left:calc(57% - 10px); width:20px; }   /* 月亮在小猫头顶正上方，小一点 */
   .sep-moon .sea-win { --ar:50 / 62; }
-  .sep-cat { position:absolute; bottom:0; left:calc(57% - 22px); width:15.8px; }
+  .sep-cat { position:absolute; bottom:0; left:calc(57% - 7.9px); width:15.8px; }
   .sep-cat .sea-win { --ar:24 / 18; }
   .sep-moon img, .sep-cat img { image-rendering:pixelated; }
   .sep-stars, .sep-cat img { filter:brightness(.36); } .sep-moon img { filter:brightness(.5); }
@@ -2953,7 +2955,7 @@ body[data-space="system"] .tabs .tab[data-tab="stitch"] { display:none !importan
   <div id="sep-scene" class="sep-scene" aria-hidden="true">
     <div class="sep-stars"></div>
     <div class="sep-moon"><div class="sea-win"><img src="/static/deco-sep-moon-sheet.png" style="--n:25;--fd:2.5s;animation-timing-function:steps(25)" alt="" /></div></div>
-    <div class="sep-cat"><div class="sea-win"><img src="/static/deco-sep-cat-sheet.png" style="--n:25;--fd:4.5s;animation-timing-function:steps(25)" alt="" /></div></div>
+    <div class="sep-cat"><div class="sea-win"><img src="/static/deco-sep-cat-sheet.png" style="--n:25;--fd:7.5s;animation-timing-function:steps(25)" alt="" /></div></div>
   </div>
   <!-- 一月：刷新按钮左边点着一根小蜡烛 -->
   <div id="jan-candle" class="jan-candle" aria-hidden="true"><div class="sea-win"><img src="/static/deco-jan-candle-sheet.png" style="--n:40;--fd:4s;animation-timing-function:steps(40)" alt="" /></div></div>
