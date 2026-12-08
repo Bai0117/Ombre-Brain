@@ -8260,7 +8260,9 @@ var APR_BUNNY = {
   left: [[0, 460], [1, 120], [2, 120], [3, 120], [4, 120]], leftStep: -122,
   turn: [[11, 180], [12, 180], [13, 180], [14, 120]], turnShift: 271,     // 第 10 帧 = 第 0 帧往左挪 271
   right: [[15, 460], [16, 120], [17, 140], [18, 140]], rightStep: 176,
-  turnAt: 0.2, rest: 4000
+  turnAt: 0.2, rest: 4000,
+  // 12.8 她发现往左跳的时候脚踩过了顶栏的边线、往右跳正好踩在线上：原图里往左那几帧（0–12）本来就画得低 11，提上去跟往右的对齐
+  liftL: 11, liftUpTo: 12
 };
 var _aprB = null;
 function _aprBunnyStart() {
@@ -8308,7 +8310,7 @@ function _aprBunnyTick() {
     var f = B.f[st[0]], k = b.k * b.dpr;
     ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
     ctx.drawImage(b.img, f[0] * B.ss, 0, f[1] * B.ss, f[4] * B.ss,
-      (st[1] + f[2] * b.k) * b.dpr, f[3] * k, f[1] * k, f[4] * k);
+      (st[1] + f[2] * b.k) * b.dpr, (f[3] - (st[0] <= B.liftUpTo ? B.liftL : 0)) * k, f[1] * k, f[4] * k);
   }
   b.i = (b.i + 1) % b.seq.length;
   b.t = setTimeout(_aprBunnyTick, st[2]);
