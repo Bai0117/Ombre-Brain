@@ -1642,7 +1642,7 @@
   body.sep-season .sep-scene { display:block; }
   body.sep-season .header > h1, body.sep-season .header > .header-meta { position:relative; z-index:1; }
   .sep-stars { position:absolute; inset:0; background:url(/static/deco-sep-stars-sheet.png) 0 0 / 208px 2050px repeat-x; image-rendering:pixelated;
-    animation:sepStars 2.5s steps(25) infinite; }
+    animation:sepStars 4.5s steps(25) infinite; }   /* 12.8 她说流星慢一点：一圈 2.5s → 4.5s */
   @keyframes sepStars { to { background-position:0 -2050px; } }
   .sep-moon { position:absolute; top:5px; left:calc(57% + 2px); width:24px; }
   .sep-moon .sea-win { --ar:50 / 62; }
@@ -2946,7 +2946,7 @@ body[data-space="system"] .tabs .tab[data-tab="stitch"] { display:none !importan
   <div id="sep-scene" class="sep-scene" aria-hidden="true">
     <div class="sep-stars"></div>
     <div class="sep-moon"><div class="sea-win"><img src="/static/deco-sep-moon-sheet.png" style="--n:25;--fd:2.5s;animation-timing-function:steps(25)" alt="" /></div></div>
-    <div class="sep-cat"><div class="sea-win"><img src="/static/deco-sep-cat-sheet.png" style="--n:25;--fd:2.5s;animation-timing-function:steps(25)" alt="" /></div></div>
+    <div class="sep-cat"><div class="sea-win"><img src="/static/deco-sep-cat-sheet.png" style="--n:25;--fd:4.5s;animation-timing-function:steps(25)" alt="" /></div></div>
   </div>
   <!-- 七月、八月：海底（气泡铺满顶栏；七月章鱼和水母、八月蝠鲼带小鱼，往右边游） -->
   <div id="sea-scene" class="sea-scene" aria-hidden="true">
