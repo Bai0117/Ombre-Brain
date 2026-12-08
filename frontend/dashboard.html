@@ -1615,10 +1615,10 @@
   .may-scene { display:none; position:absolute; left:0; right:0; bottom:-6px; height:62px; overflow:hidden; pointer-events:none; z-index:2; container-type:inline-size; }
   body.may-season .may-scene { display:block; }
   .may-fly { --sw:62px; --ar:124 / 105; top:4px; --dur:21s; }
-  .may-fly .sea-win { animation:mayBob 2.6s ease-in-out infinite alternate; }
+  .may-fly .sea-win { animation:mayBob 2.6s ease-in-out infinite alternate; scale:-1 1; }   /* 12.8 她说蝴蝶反了：左右翻过来，头朝飞的方向 */
   @keyframes mayBob { from { transform:translateY(-5px); } to { transform:translateY(6px); } }
-  .may-fly img { filter:brightness(0); opacity:.78; }
-  @media (prefers-color-scheme: dark) { .may-fly img { filter:none; opacity:.92; } }
+  .may-fly img { filter:brightness(0); opacity:.95; }   /* 12.8 她说太透明：图本身抠得实一点，这里也不再调淡 */
+  @media (prefers-color-scheme: dark) { .may-fly img { filter:none; opacity:1; } }
   @media (min-width: 700px) { .may-fly { --sw:76px; } }
   @media (prefers-reduced-motion: reduce) { .may-fly .sea-win { animation:none; } }
   /* 六月顶栏（梅雨）：一朵下着小雨的小云（她 12.8 找来的，只用它开开心心下小雨的那几帧，后面生气打雷、整屏闪白的不要）在顶栏里慢悠悠飘来飘去。
@@ -2971,7 +2971,7 @@ body[data-space="system"] .tabs .tab[data-tab="stitch"] { display:none !importan
   </div>
   <!-- 五月：一只蝴蝶扇着翅膀、撒着亮粉，从左边飞到右边 -->
   <div id="may-scene" class="may-scene" aria-hidden="true">
-    <div class="sea-swim may-fly"><div class="sea-win"><img src="/static/deco-may-butterfly-sheet.png" style="--n:51;--fd:2.04s;animation-timing-function:steps(51)" alt="" /></div></div>
+    <div class="sea-swim may-fly"><div class="sea-win"><img src="/static/deco-may-butterfly-sheet.png?v=2" style="--n:51;--fd:2.04s;animation-timing-function:steps(51)" alt="" /></div></div>
   </div>
   <!-- 六月（梅雨）：一朵下着小雨的小云在顶栏里飘来飘去 -->
   <div id="jun-scene" class="jun-scene" aria-hidden="true">
