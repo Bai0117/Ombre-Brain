@@ -1518,7 +1518,7 @@
   /* 深色底上：灰丘比特、紫红玫瑰太暗，提亮；浅蓝天使、粉花边本来就亮，只调淡一点 */
   @media (prefers-color-scheme: dark) {
     .np-feb-angels { opacity:.5; }
-    .np-apr-flower { opacity:.6; filter:brightness(1.4) saturate(1.3); } .np-apr-sheep, .np-apr-bunny { filter:brightness(1.7); } .np-apr-wing { filter:brightness(1.6); }   /* 灰线在深色底上太暗，提亮 */   /* 深绿的花在深色底上会糊掉，提亮 */
+    .np-apr-flower { opacity:.6; filter:brightness(1.4) saturate(1.3); } .np-apr-sheep, .np-apr-bunny { filter:brightness(1.7); }   /* 灰线在深色底上太暗，提亮 */   /* 深绿的花在深色底上会糊掉，提亮 */
     .np-mar-big { opacity:.4; filter:none; } .np-mar-wing { opacity:.55; filter:none; } .np-mar-nap, .np-mar-halo { opacity:.55; filter:none; }
     .np-feb-cupid { filter:brightness(2.1); opacity:.55; }
     .np-feb-rose { filter:brightness(1.7); opacity:.6; }
@@ -8735,11 +8735,8 @@ var NOTES_PIECES = {
     // 中间蹦起来那只放在她圈的地方（L 和 B 中间、偏右一点），两边甩绳子的两只站到字母后面
     // 12.8 她又说 L、B 中间空大一点刚好让羊羊进去：字母拉开（gap 72），三只整整齐齐放在两个字母中间
     { src: '/static/deco-apr-sheep.png?v=2', cls: 'np-apr-sheep', lbMid: true, wpx: 92, dx: 0, dy: 3 },
-    // 12.8 她绣的一对紫色翅膀（浅蓝、淡紫、深紫三种线），切开一左一右放在月份两边，翅膀根都朝着月份
-    { src: '/static/deco-apr-lilac-l.png', cls: 'np-apr-wing', w: 0.169, x: 0.083, top: ['gt', -0.248] },
-    { src: '/static/deco-apr-lilac-r.png', cls: 'np-apr-wing', w: 0.165, x: 0.748, top: ['gt', -0.248] }
-    // 坐着竖耳朵的兔兔原来在月份右边，被右边那只翅膀占了，先收起来等她说放哪儿（图 deco-apr-bunny.png 还在）
-    // { src: '/static/deco-apr-bunny.png', cls: 'np-apr-bunny', w: 0.153, x: 0.761, top: ['gt', -0.245] }
+    // 坐着竖耳朵的兔兔：在月份的右边（她圈的位置）。12.8 中间试过一对紫色的大兔子放月份两边，她看了说丑，拿掉了，竖耳朵兔兔请回来
+    { src: '/static/deco-apr-bunny.png', cls: 'np-apr-bunny', w: 0.153, x: 0.761, top: ['gt', -0.245] }
   ],
   3: [
     // 三月（12.5 她做的示意图）：一只放大的十字绣玉桂狗趴在格子中间睡觉，周围是她绣的星星、音符、小闪闪（整张画布一起放，星星的位置就是她摆的）
