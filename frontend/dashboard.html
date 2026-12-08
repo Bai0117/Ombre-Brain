@@ -1611,6 +1611,20 @@
   @media (prefers-color-scheme: dark) { .may-fly img { filter:none; opacity:.92; } }
   @media (min-width: 700px) { .may-fly { --sw:76px; } }
   @media (prefers-reduced-motion: reduce) { .may-fly .sea-win { animation:none; } }
+  /* 六月顶栏（梅雨）：她 12.8 找来的黑底雨（雨点落进水里一圈圈涟漪），按亮度抠透明、截下面有涟漪的那条，一片接一片铺满顶栏；
+     深色模式是白雨，浅色模式压成墨色。小雨云（只用它开开心心下小雨的那几帧，后面生气打雷、整屏闪白的不要）在顶栏里慢悠悠飘来飘去 */
+  .jun-scene { display:none; position:absolute; left:0; right:0; top:0; bottom:-6px; overflow:hidden; pointer-events:none; z-index:2; container-type:inline-size; }
+  body.jun-season .jun-scene { display:block; }
+  .jun-rain { position:absolute; left:0; right:0; bottom:6px; height:62px; background:url(/static/deco-jun-rain-sheet.png) 0 0 / 133.3px 2976px repeat-x;
+    animation:junRain 5.76s steps(48) infinite; filter:brightness(0); opacity:.38; }
+  @keyframes junRain { to { background-position:0 -2976px; } }
+  @media (prefers-color-scheme: dark) { .jun-rain { filter:none; opacity:.55; } }
+  .jun-cloud { position:absolute; top:0; left:0; width:36px; animation:junDrift 16s ease-in-out infinite alternate; will-change:transform; }
+  .jun-cloud .sea-win { --ar:116 / 196; animation:mayBob 2.2s ease-in-out infinite alternate; }
+  .jun-cloud img { image-rendering:pixelated; filter:drop-shadow(1px 0 0 #8ea4b0) drop-shadow(-1px 0 0 #8ea4b0) drop-shadow(0 1px 0 #8ea4b0) drop-shadow(0 -1px 0 #8ea4b0); }
+  @media (prefers-color-scheme: dark) { .jun-cloud img { filter:none; } }
+  @keyframes junDrift { from { transform:translateX(10px); } to { transform:translateX(calc(100cqw - 48px)); } }
+  @media (prefers-reduced-motion: reduce) { .jun-rain, .jun-cloud, .jun-cloud .sea-win { animation:none; } .jun-cloud { left:58%; } }
   /* 七月、八月顶栏：海底。她 12.8 找来的气泡动图铺满整条顶栏（一条一条横着接），
      七月：章鱼和水母转成头朝右，往右边游；八月：蝠鲼带着三条小鱼往右边游。
      都是把动图拆成一条一条的帧，小窗口一格一格翻（跟三月小马一样，不靠 Safari 播动图） */
@@ -2891,6 +2905,11 @@ body[data-space="system"] .tabs .tab[data-tab="stitch"] { display:none !importan
   <!-- 五月：一只蝴蝶扇着翅膀、撒着亮粉，从左边飞到右边 -->
   <div id="may-scene" class="may-scene" aria-hidden="true">
     <div class="sea-swim may-fly"><div class="sea-win"><img src="/static/deco-may-butterfly-sheet.png" style="--n:51;--fd:2.04s;animation-timing-function:steps(51)" alt="" /></div></div>
+  </div>
+  <!-- 六月（梅雨）：雨铺满顶栏，一朵下着小雨的小云在里面飘来飘去 -->
+  <div id="jun-scene" class="jun-scene" aria-hidden="true">
+    <div class="jun-rain"></div>
+    <div class="jun-cloud"><div class="sea-win"><img src="/static/deco-jun-cloud-sheet.png" style="--n:8;--fd:0.64s;animation-timing-function:steps(8)" alt="" /></div></div>
   </div>
   <!-- 七月、八月：海底（气泡铺满顶栏；七月章鱼和水母、八月蝠鲼带小鱼，往右边游） -->
   <div id="sea-scene" class="sea-scene" aria-hidden="true">
@@ -8287,7 +8306,7 @@ window.addEventListener('hashchange', function() {
 function _isSnowSeason() { return _seasonPreview() || new Date().getMonth() === 11; }
 // 一月也下雪（还混着窗花）；雪橇和十二月的装饰只在十二月
 function _isJanFall() { return (_janPreview() || new Date().getMonth() === 0) && !_febPreview(); }
-function _isSnowFalling() { return (_isSnowSeason() || _isJanFall()) && !_febPreview() && !_marPreview() && !_aprPreview() && !_seaPreview() && !_octPreview() && !_mayPreview(); }
+function _isSnowFalling() { return (_isSnowSeason() || _isJanFall()) && !_febPreview() && !_marPreview() && !_aprPreview() && !_seaPreview() && !_octPreview() && !_mayPreview() && !_junPreview(); }
 // 二月落花瓣，不下雪；#feb 预览：小记直接翻到二月
 function _febPreview() { try { return /(^|[#&])feb($|&)/.test(location.hash.slice(1)); } catch (e) { return false; } }
 function _isFebFall() { return _febPreview() || (new Date().getMonth() === 1 && !_marPreview() && !_aprPreview()); }
@@ -8302,6 +8321,9 @@ function _isAprSeason() { return _aprPreview() || (new Date().getMonth() === 3 &
 function _julPreview() { try { return /(^|[#&])jul($|&)/.test(location.hash.slice(1)); } catch (e) { return false; } }
 function _augPreview() { try { return /(^|[#&])aug($|&)/.test(location.hash.slice(1)); } catch (e) { return false; } }
 function _seaPreview() { return _julPreview() || _augPreview(); }
+// 六月：#jun 预览（顶栏下雨、小云飘，小记翻到六月）
+function _junPreview() { try { return /(^|[#&])jun($|&)/.test(location.hash.slice(1)); } catch (e) { return false; } }
+function _isJunSeason() { return _junPreview() || (new Date().getMonth() === 5 && !_seaPreview() && !_aprPreview() && !_marPreview() && !_octPreview() && !_mayPreview() && !_junPreview()); }
 // 五月：#may 预览（顶栏飞蝴蝶，小记翻到五月）
 function _mayPreview() { try { return /(^|[#&])may($|&)/.test(location.hash.slice(1)); } catch (e) { return false; } }
 function _isMaySeason() { return _mayPreview() || (new Date().getMonth() === 4 && !_seaPreview() && !_aprPreview() && !_marPreview() && !_octPreview()); }
@@ -8399,7 +8421,7 @@ function _aprBunnyTick() {
 }
 // 顶栏的雪橇跟着雪一起：十二月或者 #xmas 预览
 function _syncXmasSeason() { try {
-  document.body.classList.toggle('xmas-season', _isSnowSeason() && !_janPreview() && !_febPreview() && !_marPreview() && !_aprPreview() && !_seaPreview() && !_octPreview() && !_mayPreview());
+  document.body.classList.toggle('xmas-season', _isSnowSeason() && !_janPreview() && !_febPreview() && !_marPreview() && !_aprPreview() && !_seaPreview() && !_octPreview() && !_mayPreview() && !_junPreview());
   document.body.classList.toggle('jan-season', _isJanSeason());
   document.body.classList.toggle('mar-season', _isMarSeason());
   document.body.classList.toggle('apr-season', _isAprSeason());
@@ -8407,6 +8429,7 @@ function _syncXmasSeason() { try {
   document.body.classList.toggle('jul-season', _isJulSeason());
   document.body.classList.toggle('oct-season', _isOctSeason());
   document.body.classList.toggle('may-season', _isMaySeason());
+  document.body.classList.toggle('jun-season', _isJunSeason());
   document.body.classList.toggle('aug-season', _isAugSeason());
   if (_isAprSeason()) _aprBunnyStart();
   // 网址末尾带 rec（#rec 或 #xmas&rec）：录屏模式，藏起顶上的猫猫图标和 Bai&Luar、右上两个按钮、底下一排图标（她录屏给别人看，不想露名字）
@@ -8682,6 +8705,7 @@ async function loadNotesView() {
     if (_augPreview() && now.getMonth() !== 7) { if (now.getMonth() > 7) _notes.year += 1; _notes.month = 8; }
     if (_octPreview() && now.getMonth() !== 9) { if (now.getMonth() > 9) _notes.year += 1; _notes.month = 10; }
     if (_mayPreview() && now.getMonth() !== 4) { if (now.getMonth() > 4) _notes.year += 1; _notes.month = 5; }
+    if (_junPreview() && now.getMonth() !== 5) { if (now.getMonth() > 5) _notes.year += 1; _notes.month = 6; }
   }
   var grid = document.getElementById('notes-grid');
   if (!grid) return;
