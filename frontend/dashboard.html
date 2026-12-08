@@ -1506,6 +1506,8 @@
   .notes-pieces { position:absolute; inset:0; z-index:-1; pointer-events:none; }
   /* 二月：L、B 中间夹一颗小爱心，两个字母分开一点给它留位置 */
   #notes-view .config-section[data-deco="feb"] .notes-board-toggle.px { gap:44px; }
+  /* 四月：L、B 中间放三只跳绳的小绵羊（12.8 她说空隙大一点，刚好让羊羊进去） */
+  #notes-view .config-section[data-deco="apr"] .notes-board-toggle.px { gap:72px; }
   .notes-pieces img.np-feb-heart { opacity:.8; }
   .notes-pieces img { position:absolute; display:block; height:auto; }
   /* 浅色底上浅蓝太淡：不透明 + 加饱和、压亮度，颜色深一点 */
@@ -1516,7 +1518,7 @@
   /* 深色底上：灰丘比特、紫红玫瑰太暗，提亮；浅蓝天使、粉花边本来就亮，只调淡一点 */
   @media (prefers-color-scheme: dark) {
     .np-feb-angels { opacity:.5; }
-    .np-apr-flower { opacity:.6; filter:brightness(1.4) saturate(1.3); } .np-apr-sheep, .np-apr-bunny { filter:brightness(1.7); }   /* 灰线在深色底上太暗，提亮 */   /* 深绿的花在深色底上会糊掉，提亮 */
+    .np-apr-flower { opacity:.6; filter:brightness(1.4) saturate(1.3); } .np-apr-sheep, .np-apr-bunny { filter:brightness(1.7); } .np-apr-wing { filter:brightness(1.6); }   /* 灰线在深色底上太暗，提亮 */   /* 深绿的花在深色底上会糊掉，提亮 */
     .np-mar-big { opacity:.4; filter:none; } .np-mar-wing { opacity:.55; filter:none; } .np-mar-nap, .np-mar-halo { opacity:.55; filter:none; }
     .np-feb-cupid { filter:brightness(2.1); opacity:.55; }
     .np-feb-rose { filter:brightness(1.7); opacity:.6; }
@@ -7411,7 +7413,7 @@ var NOTES_DECO = {
     // 第一版是我随机串的（style:'charms'，代码留着），她嫌不好看，自己摆了一整张参考图，第二版直接照她那张（style:'marFrame'）
     3: { style: 'marFrame', cell: [1, 1], deco: 'mar' },
     // 四月：她 12.8 画的兔子花带（深灰空心小菱形 + 浅灰小兔子），一格一个小方块，绕一圈兔子追着跑；四个角各一颗小爱心（她说四月是兔兔繁殖的季节）
-    4: { style: 'rabbit', corner: 'heart', cell: [1.3, 2], colors: { d: '#6D6D6D', p: '#D1D1D1' } },
+    4: { style: 'rabbit', corner: 'heart', cell: [1.3, 2], colors: { d: '#6D6D6D', p: '#D1D1D1' }, deco: 'apr' },
     2: { style: 'lace2', cell: [0.17, 0.26], color: '#F4B6F2', alpha: 0.95, deco: 'feb' }
   }
 };
@@ -8731,9 +8733,13 @@ var NOTES_PIECES = {
     { src: '/static/deco-apr-flower.png', cls: 'np-apr-flower', w: 0.7815, x: 0.0816, top: ['gt', 0.014] },
     // 12.8 她又绣了三只小绵羊在玩跳绳（两边两只甩绳子，中间一只蹦起来）——三只是一起的，不能拆。
     // 中间蹦起来那只放在她圈的地方（L 和 B 中间、偏右一点），两边甩绳子的两只站到字母后面
-    { src: '/static/deco-apr-sheep.png?v=2', cls: 'np-apr-sheep', lbMid: true, wpx: 110, dx: 9, dy: 6 },
-    // 一只坐着竖耳朵的兔兔（只有轮廓线）：在月份的右边（她圈的位置）
-    { src: '/static/deco-apr-bunny.png', cls: 'np-apr-bunny', w: 0.153, x: 0.761, top: ['gt', -0.245] }
+    // 12.8 她又说 L、B 中间空大一点刚好让羊羊进去：字母拉开（gap 72），三只整整齐齐放在两个字母中间
+    { src: '/static/deco-apr-sheep.png?v=2', cls: 'np-apr-sheep', lbMid: true, wpx: 92, dx: 0, dy: 3 },
+    // 12.8 她绣的一对紫色翅膀（浅蓝、淡紫、深紫三种线），切开一左一右放在月份两边，翅膀根都朝着月份
+    { src: '/static/deco-apr-lilac-l.png', cls: 'np-apr-wing', w: 0.169, x: 0.083, top: ['gt', -0.248] },
+    { src: '/static/deco-apr-lilac-r.png', cls: 'np-apr-wing', w: 0.165, x: 0.748, top: ['gt', -0.248] }
+    // 坐着竖耳朵的兔兔原来在月份右边，被右边那只翅膀占了，先收起来等她说放哪儿（图 deco-apr-bunny.png 还在）
+    // { src: '/static/deco-apr-bunny.png', cls: 'np-apr-bunny', w: 0.153, x: 0.761, top: ['gt', -0.245] }
   ],
   3: [
     // 三月（12.5 她做的示意图）：一只放大的十字绣玉桂狗趴在格子中间睡觉，周围是她绣的星星、音符、小闪闪（整张画布一起放，星星的位置就是她摆的）
