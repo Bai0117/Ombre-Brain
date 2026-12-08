@@ -1516,7 +1516,7 @@
   /* 深色底上：灰丘比特、紫红玫瑰太暗，提亮；浅蓝天使、粉花边本来就亮，只调淡一点 */
   @media (prefers-color-scheme: dark) {
     .np-feb-angels { opacity:.5; }
-    .np-apr-flower { opacity:.6; filter:brightness(1.4) saturate(1.3); }   /* 深绿的花在深色底上会糊掉，提亮 */
+    .np-apr-flower { opacity:.6; filter:brightness(1.4) saturate(1.3); } .np-apr-sheep, .np-apr-bunny { filter:brightness(1.7); }   /* 灰线在深色底上太暗，提亮 */   /* 深绿的花在深色底上会糊掉，提亮 */
     .np-mar-big { opacity:.4; filter:none; } .np-mar-wing { opacity:.55; filter:none; } .np-mar-nap, .np-mar-halo { opacity:.55; filter:none; }
     .np-feb-cupid { filter:brightness(2.1); opacity:.55; }
     .np-feb-rose { filter:brightness(1.7); opacity:.6; }
@@ -8728,7 +8728,11 @@ var NOTES_PIECES = {
   4: [
     // 四月（12.8 她绣的一大枝十字绣：深绿的花、浅绿的枝叶，叶子里藏着几只淡绿的大兔子——她说兔兔太浅，调深了一点）。
     // 照她摆在小记上的示意图量的：左边比格子左边往里 0.08、宽 0.78 个格子宽，顶跟第一排圈圈的顶差不多齐
-    { src: '/static/deco-apr-flower.png', cls: 'np-apr-flower', w: 0.7815, x: 0.0816, top: ['gt', 0.014] }
+    { src: '/static/deco-apr-flower.png', cls: 'np-apr-flower', w: 0.7815, x: 0.0816, top: ['gt', 0.014] },
+    // 12.8 她又绣了一只蹦起来的小绵羊（四月是小羊羔出生的季节）：夹在 L 和 B 中间（她圈的位置：中线比两个字母正中偏右一点）
+    { src: '/static/deco-apr-sheep.png', cls: 'np-apr-sheep', lbMid: true, wpx: 34, dx: 9, dy: 6 },
+    // 一只坐着竖耳朵的兔兔（只有轮廓线）：在月份的右边（她圈的位置）
+    { src: '/static/deco-apr-bunny.png', cls: 'np-apr-bunny', w: 0.153, x: 0.761, top: ['gt', -0.245] }
   ],
   3: [
     // 三月（12.5 她做的示意图）：一只放大的十字绣玉桂狗趴在格子中间睡觉，周围是她绣的星星、音符、小闪闪（整张画布一起放，星星的位置就是她摆的）
