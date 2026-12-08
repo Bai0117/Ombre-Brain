@@ -1653,6 +1653,13 @@
   .sep-stars { opacity:.7; }
   @media (prefers-color-scheme: dark) { .sep-stars, .sep-moon img, .sep-cat img { filter:none; } .sep-stars { opacity:.85; } }
   @media (prefers-reduced-motion: reduce) { .sep-stars { animation:none; } }
+  /* 一月顶栏：她 12.8 找来的小蜡烛（火苗一跳一跳，偶尔飞出火星），深红底抠掉；放在她圈的地方——刷新按钮左边一点，蜡烛底踩在顶栏的底线上。
+     位置由 _janCandlePlace 按刷新按钮量出来（手机、电脑按钮位置不一样） */
+  .jan-candle { display:none; position:absolute; bottom:0; height:52px; aspect-ratio:82 / 150; pointer-events:none; z-index:2; }
+  body.jan-season .jan-candle { display:block; }
+  .jan-candle .sea-win { --ar:82 / 150; }
+  .jan-candle img { image-rendering:pixelated; }
+  @media (prefers-reduced-motion: reduce) { .jan-candle .sea-win img { animation:none; } }
   /* 七月、八月顶栏：海底。她 12.8 找来的气泡动图铺满整条顶栏（一条一条横着接），
      七月：章鱼和水母转成头朝右，往右边游；八月：蝠鲼带着三条小鱼往右边游。
      都是把动图拆成一条一条的帧，小窗口一格一格翻（跟三月小马一样，不靠 Safari 播动图） */
@@ -2948,6 +2955,8 @@ body[data-space="system"] .tabs .tab[data-tab="stitch"] { display:none !importan
     <div class="sep-moon"><div class="sea-win"><img src="/static/deco-sep-moon-sheet.png" style="--n:25;--fd:2.5s;animation-timing-function:steps(25)" alt="" /></div></div>
     <div class="sep-cat"><div class="sea-win"><img src="/static/deco-sep-cat-sheet.png" style="--n:25;--fd:4.5s;animation-timing-function:steps(25)" alt="" /></div></div>
   </div>
+  <!-- 一月：刷新按钮左边点着一根小蜡烛 -->
+  <div id="jan-candle" class="jan-candle" aria-hidden="true"><div class="sea-win"><img src="/static/deco-jan-candle-sheet.png" style="--n:40;--fd:4s;animation-timing-function:steps(40)" alt="" /></div></div>
   <!-- 七月、八月：海底（气泡铺满顶栏；七月章鱼和水母、八月蝠鲼带小鱼，往右边游） -->
   <div id="sea-scene" class="sea-scene" aria-hidden="true">
     <div class="sea-bubbles"></div>
@@ -8358,6 +8367,18 @@ function _isAprSeason() { return _aprPreview() || (new Date().getMonth() === 3 &
 function _julPreview() { try { return /(^|[#&])jul($|&)/.test(location.hash.slice(1)); } catch (e) { return false; } }
 function _augPreview() { try { return /(^|[#&])aug($|&)/.test(location.hash.slice(1)); } catch (e) { return false; } }
 function _seaPreview() { return _julPreview() || _augPreview(); }
+// 一月的小蜡烛：蜡烛身子的中线（图里从左数 23.6% 的地方）对准刷新按钮中线往左 40px（她 12.8 圈的位置）
+function _janCandlePlace() {
+  var c = document.getElementById('jan-candle'); if (!c || !document.body.classList.contains('jan-season')) return;
+  var hd = c.parentElement, b = null, rb = document.getElementById('btn-refresh');
+  if (rb && rb.getBoundingClientRect().width > 0) b = rb.getBoundingClientRect();
+  else { var btns = hd.querySelectorAll('button'); for (var i = 0; i < btns.length; i++) { var r = btns[i].getBoundingClientRect(); if (r.width > 0 && r.left > hd.getBoundingClientRect().width / 2) { b = r; break; } } }
+  if (!b) return;
+  var hr = hd.getBoundingClientRect(), w = c.getBoundingClientRect().width || 28;
+  c.style.left = (b.left + b.width / 2 - hr.left - 40 - w * 0.236).toFixed(1) + 'px';
+}
+window.addEventListener('resize', _janCandlePlace);
+window.addEventListener('load', function() { _janCandlePlace(); setTimeout(_janCandlePlace, 1200); });
 // 九月：#sep 预览（顶栏满天星星、月亮和看月亮的小猫，小记翻到九月）
 function _sepPreview() { try { return /(^|[#&])sep($|&)/.test(location.hash.slice(1)); } catch (e) { return false; } }
 function _isSepSeason() { return _sepPreview() || (new Date().getMonth() === 8 && !_seaPreview() && !_aprPreview() && !_marPreview() && !_octPreview() && !_mayPreview() && !_junPreview() && !_novPreview() && !_sepPreview()); }
@@ -8466,6 +8487,7 @@ function _aprBunnyTick() {
 function _syncXmasSeason() { try {
   document.body.classList.toggle('xmas-season', _isSnowSeason() && !_janPreview() && !_febPreview() && !_marPreview() && !_aprPreview() && !_seaPreview() && !_octPreview() && !_mayPreview() && !_junPreview() && !_novPreview() && !_sepPreview());
   document.body.classList.toggle('jan-season', _isJanSeason());
+  if (_isJanSeason()) setTimeout(_janCandlePlace, 0);
   document.body.classList.toggle('mar-season', _isMarSeason());
   document.body.classList.toggle('apr-season', _isAprSeason());
   document.body.classList.toggle('feb-season', _febPreview() || (new Date().getMonth() === 1 && !_janPreview() && !_marPreview() && !_aprPreview() && !_seaPreview() && !_seasonPreview()));
