@@ -1600,6 +1600,12 @@
   .oct-ghost { --sw:27px; --ar:73 / 148; bottom:5px; --dur:26s; }
   .oct-ghost img { image-rendering:pixelated; }
   @media (min-width: 700px) { .oct-ghost { --sw:34px; } }
+  /* 12.8 她说还是好喜欢那个漂浮的小吸血鬼女生：十月也放进来，长头发往后飘，跟小幽灵错开着、比它快一点从左边飘到右边，一边飘一边上下浮 */
+  .oct-vamp { --sw:56px; --ar:162 / 144; top:2px; --dur:19s; --delay:-8s; }
+  .oct-vamp .sea-win { animation:mayBob 2.4s ease-in-out infinite alternate; }
+  .oct-vamp img { image-rendering:pixelated; }
+  @media (prefers-color-scheme: dark) { .oct-vamp img { filter:drop-shadow(0 0 0.6px rgba(225,225,240,.55)) drop-shadow(0 0 0.6px rgba(225,225,240,.35)); } }   /* 深色底上黑头发会糊进去，描一圈淡淡的亮边 */
+  @media (min-width: 700px) { .oct-vamp { --sw:70px; } }
   /* 五月顶栏：她 12.8 找来的黑底灰白蝴蝶（51 帧扇翅膀，还撒着亮粉）。按亮度抠成透明：深色模式是发光的白蝴蝶，
      浅色模式压成墨色，像一只铅笔画的蝴蝶。一边扇一边上下飘，从左边飞到右边 */
   .may-scene { display:none; position:absolute; left:0; right:0; bottom:-6px; height:62px; overflow:hidden; pointer-events:none; z-index:2; container-type:inline-size; }
@@ -2935,9 +2941,10 @@ body[data-space="system"] .tabs .tab[data-tab="stitch"] { display:none !importan
   <div id="feb-scene" class="feb-scene" aria-hidden="true">
     <div class="sea-swim feb-sheep"><div class="sea-win"><img src="/static/deco-feb-sheep-sheet.png" style="--n:10;--fd:1s;animation-timing-function:steps(10)" alt="" /></div></div>
   </div>
-  <!-- 十月（万圣节）：小幽灵从左边慢慢飘到右边 -->
+  <!-- 十月（万圣节）：小幽灵从左边慢慢飘到右边，小吸血鬼女生也飘过去 -->
   <div id="oct-scene" class="oct-scene" aria-hidden="true">
     <div class="sea-swim oct-ghost"><div class="sea-win"><img src="/static/deco-oct-ghost-sheet.png" style="--n:10;--fd:0.8s;animation-timing-function:steps(10)" alt="" /></div></div>
+    <div class="sea-swim oct-vamp"><div class="sea-win"><img src="/static/deco-oct-vamp-sheet.png" style="--n:4;--fd:0.8s;animation-timing-function:steps(4)" alt="" /></div></div>
   </div>
   <!-- 五月：一只蝴蝶扇着翅膀、撒着亮粉，从左边飞到右边 -->
   <div id="may-scene" class="may-scene" aria-hidden="true">
