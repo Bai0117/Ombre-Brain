@@ -1615,15 +1615,16 @@
      铺满顶栏的雨也试过，她看了说太奇怪，不要了（图删了）；云缩小一圈，雨丝不再漏到顶栏外面 */
   .jun-scene { display:none; position:absolute; left:0; right:0; top:0; bottom:0; overflow:hidden; pointer-events:none; z-index:2; container-type:inline-size; }
   body.jun-season .jun-scene { display:block; }
-  .jun-cloud { position:absolute; top:2px; left:0; width:26px; animation:junDrift 32s ease-in-out infinite; will-change:transform; }
-  .jun-cloud .sea-win { --ar:116 / 196; animation:mayBob 2.2s ease-in-out infinite alternate; }
+  .jun-cloud { position:absolute; top:2px; left:0; width:29.6px; animation:junDrift 32s ease-in-out infinite; will-change:transform; }
+  .jun-cloud .sea-win { --ar:132 / 196; animation:mayBob 2.2s ease-in-out infinite alternate; }
   .jun-cloud img { image-rendering:pixelated; filter:drop-shadow(0 0 0.5px #7d93a0) drop-shadow(0 0 0.5px #7d93a0); }
   @media (prefers-color-scheme: dark) { .jun-cloud img { filter:none; } }
+  /* 12.8 她等了好久它都不生气：现在开开心心下五轮小雨，然后变灰、生气、轰隆隆打两下雷，再变回开心（原图整屏闪白那一帧还是不要），一轮 4.6 秒 */
   /* 12.8 她笑说云飘到头是倒退着回来的：到头先转个身（脸朝回去的方向）再飘回来 */
   @keyframes junDrift {
     0% { transform:translateX(10px) scaleX(1); }
-    49.9% { transform:translateX(calc(100cqw - 38px)) scaleX(1); }
-    50% { transform:translateX(calc(100cqw - 38px)) scaleX(-1); }
+    49.9% { transform:translateX(calc(100cqw - 42px)) scaleX(1); }
+    50% { transform:translateX(calc(100cqw - 42px)) scaleX(-1); }
     100% { transform:translateX(10px) scaleX(-1); }
   }
   @media (prefers-reduced-motion: reduce) { .jun-cloud, .jun-cloud .sea-win { animation:none; } .jun-cloud { left:58%; } }
@@ -2910,7 +2911,7 @@ body[data-space="system"] .tabs .tab[data-tab="stitch"] { display:none !importan
   </div>
   <!-- 六月（梅雨）：一朵下着小雨的小云在顶栏里飘来飘去 -->
   <div id="jun-scene" class="jun-scene" aria-hidden="true">
-    <div class="jun-cloud"><div class="sea-win"><img src="/static/deco-jun-cloud-sheet.png" style="--n:8;--fd:0.64s;animation-timing-function:steps(8)" alt="" /></div></div>
+    <div class="jun-cloud"><div class="sea-win"><img src="/static/deco-jun-cloud-sheet.png?v=2" style="--n:58;--fd:4.64s;animation-timing-function:steps(58)" alt="" /></div></div>
   </div>
   <!-- 七月、八月：海底（气泡铺满顶栏；七月章鱼和水母、八月蝠鲼带小鱼，往右边游） -->
   <div id="sea-scene" class="sea-scene" aria-hidden="true">
