@@ -1589,6 +1589,29 @@
   @keyframes marGallop { from { transform:translateX(0); } to { transform:translateX(-100%); } }
   @keyframes marRide { 0% { transform:translateX(calc(var(--rw) * -1.1)); } 72%, 100% { transform:translateX(100cqw); } }
   @media (min-width: 700px) { .mar-scene { --rw:76px; height:74px; } }
+  /* 七月、八月顶栏：海底。她 12.8 找来的气泡动图铺满整条顶栏（一条一条横着接），
+     七月：章鱼和水母转成头朝右，往右边游；八月：蝠鲼带着三条小鱼往右边游。
+     都是把动图拆成一条一条的帧，小窗口一格一格翻（跟三月小马一样，不靠 Safari 播动图） */
+  .sea-scene { display:none; position:absolute; left:0; right:0; top:0; bottom:-6px; overflow:hidden; pointer-events:none; z-index:2; container-type:inline-size; }
+  body.jul-season .sea-scene, body.aug-season .sea-scene { display:block; }
+  .sea-bubbles { position:absolute; inset:0; background:url(/static/deco-sea-bubbles-sheet.png) 0 0 / 200px 1672.5px repeat-x;
+    animation:seaBubbles 1.5s steps(15) infinite; filter:brightness(.62) contrast(1.6) saturate(1.6); opacity:.9; }
+  @keyframes seaBubbles { to { background-position:0 -1672.5px; } }
+  @media (prefers-color-scheme: dark) { .sea-bubbles { filter:none; opacity:.75; } }
+  .sea-swim { position:absolute; left:0; width:var(--sw); animation:seaSwim var(--dur) linear infinite; animation-delay:var(--delay, 0s); will-change:transform; }
+  @keyframes seaSwim { 0% { transform:translateX(calc(var(--sw) * -1.15)); } 100% { transform:translateX(100cqw); } }
+  .sea-win { overflow:hidden; width:100%; aspect-ratio:var(--ar); }
+  .sea-win img { display:block; width:calc(var(--n) * 100%); height:auto; max-width:none; animation:seaStep var(--fd) infinite; will-change:transform; }
+  @keyframes seaStep { from { transform:translateX(0); } to { transform:translateX(-100%); } }
+  .sea-octo, .sea-jelly { display:none; } .sea-ray { display:none; }
+  body.jul-season .sea-octo, body.jul-season .sea-jelly { display:block; }
+  body.aug-season .sea-ray { display:block; }
+  .sea-octo { --sw:31px; --ar:118 / 134; top:6px; --dur:17s; }
+  .sea-octo img { image-rendering:pixelated; }
+  .sea-jelly { --sw:36px; --ar:101 / 76; bottom:8px; --dur:24s; --delay:-9s; }
+  .sea-ray { --sw:128px; --ar:396 / 164; bottom:4px; --dur:22s; }
+  @media (min-width: 700px) { .sea-octo { --sw:40px; } .sea-jelly { --sw:46px; } .sea-ray { --sw:160px; } }
+  @media (prefers-reduced-motion: reduce) { .sea-swim { animation:none; left:58%; } .sea-win img, .sea-bubbles { animation:none; } }
   /* 四月顶栏：她 12.8 找来的字符画兔子（一个个字母拼的），从右边一跳一跳过来，跳到左边转个身，再一跳一跳跑回右边去。
      画在 canvas 上自己翻帧（不靠动图播），深色模式反色成浅灰 */
   .apr-scene { display:none; position:absolute; left:0; right:0; bottom:-4px; height:60px; overflow:hidden; pointer-events:none; z-index:2; }
@@ -2831,6 +2854,13 @@ body[data-space="system"] .tabs .tab[data-tab="stitch"] { display:none !importan
   </div>
   <!-- 三月：玉桂狗骑着小木马从左跑到右（她 12.5 找来的那张，镜像过来往右跑，上面两朵云去掉了），跑过去歇一会儿再来 -->
   <div id="mar-scene" class="mar-scene" aria-hidden="true"><div class="mar-rider"><div class="mar-gallop"><img src="/static/deco-mar-rider-sheet.png" alt="" /></div></div></div>
+  <!-- 七月、八月：海底（气泡铺满顶栏；七月章鱼和水母、八月蝠鲼带小鱼，往右边游） -->
+  <div id="sea-scene" class="sea-scene" aria-hidden="true">
+    <div class="sea-bubbles"></div>
+    <div class="sea-swim sea-octo"><div class="sea-win"><img src="/static/deco-jul-octo-sheet.png" style="--n:10;--fd:1s;animation-timing-function:steps(10)" alt="" /></div></div>
+    <div class="sea-swim sea-jelly"><div class="sea-win"><img src="/static/deco-jul-jelly-sheet.png" style="--n:57;--fd:5.7s;animation-timing-function:steps(57)" alt="" /></div></div>
+    <div class="sea-swim sea-ray"><div class="sea-win"><img src="/static/deco-aug-ray-sheet.png" style="--n:8;--fd:1.6s;animation-timing-function:steps(8)" alt="" /></div></div>
+  </div>
   <!-- 四月：字符画小兔子从右边一跳一跳过来，转个身再跳回去（她 12.8 找来的动图，我拆成一帧一帧、把跳的路拉长到整个顶栏） -->
   <div id="apr-scene" class="apr-scene" aria-hidden="true"><canvas id="apr-bunny"></canvas></div>
   <!-- 一月顶栏不放东西了：茶壶倒茶、热可可、小茶杯都试过，她都不太喜欢（12.4 说划掉）。图还留在 stickers 里：deco-teapot / deco-cocoa / deco-teacups -->
@@ -8217,7 +8247,7 @@ window.addEventListener('hashchange', function() {
 function _isSnowSeason() { return _seasonPreview() || new Date().getMonth() === 11; }
 // 一月也下雪（还混着窗花）；雪橇和十二月的装饰只在十二月
 function _isJanFall() { return (_janPreview() || new Date().getMonth() === 0) && !_febPreview(); }
-function _isSnowFalling() { return (_isSnowSeason() || _isJanFall()) && !_febPreview() && !_marPreview() && !_aprPreview(); }
+function _isSnowFalling() { return (_isSnowSeason() || _isJanFall()) && !_febPreview() && !_marPreview() && !_aprPreview() && !_seaPreview(); }
 // 二月落花瓣，不下雪；#feb 预览：小记直接翻到二月
 function _febPreview() { try { return /(^|[#&])feb($|&)/.test(location.hash.slice(1)); } catch (e) { return false; } }
 function _isFebFall() { return _febPreview() || (new Date().getMonth() === 1 && !_marPreview() && !_aprPreview()); }
@@ -8228,6 +8258,12 @@ function _isMarSeason() { return _marPreview() || (new Date().getMonth() === 2 &
 // 四月：#apr 预览（顶栏出现跳来跳去的字符画兔子，小记翻到四月）
 function _aprPreview() { try { return /(^|[#&])apr($|&)/.test(location.hash.slice(1)); } catch (e) { return false; } }
 function _isAprSeason() { return _aprPreview() || (new Date().getMonth() === 3 && !_marPreview()); }
+// 七月、八月：#jul / #aug 预览（顶栏变海底，小记翻到七月/八月）
+function _julPreview() { try { return /(^|[#&])jul($|&)/.test(location.hash.slice(1)); } catch (e) { return false; } }
+function _augPreview() { try { return /(^|[#&])aug($|&)/.test(location.hash.slice(1)); } catch (e) { return false; } }
+function _seaPreview() { return _julPreview() || _augPreview(); }
+function _isJulSeason() { return _julPreview() || (new Date().getMonth() === 6 && !_augPreview()); }
+function _isAugSeason() { return _augPreview() || (new Date().getMonth() === 7 && !_julPreview()); }
 // #jan 预览：顶栏的茶壶出来，小记月历直接翻到一月
 function _janPreview() { try { return /(^|[#&])jan($|&)/.test(location.hash.slice(1)); } catch (e) { return false; } }
 function _isJanSeason() { return _janPreview() || new Date().getMonth() === 0; }
@@ -8317,10 +8353,12 @@ function _aprBunnyTick() {
 }
 // 顶栏的雪橇跟着雪一起：十二月或者 #xmas 预览
 function _syncXmasSeason() { try {
-  document.body.classList.toggle('xmas-season', _isSnowSeason() && !_janPreview() && !_febPreview() && !_marPreview() && !_aprPreview());
+  document.body.classList.toggle('xmas-season', _isSnowSeason() && !_janPreview() && !_febPreview() && !_marPreview() && !_aprPreview() && !_seaPreview());
   document.body.classList.toggle('jan-season', _isJanSeason());
   document.body.classList.toggle('mar-season', _isMarSeason());
   document.body.classList.toggle('apr-season', _isAprSeason());
+  document.body.classList.toggle('jul-season', _isJulSeason());
+  document.body.classList.toggle('aug-season', _isAugSeason());
   if (_isAprSeason()) _aprBunnyStart();
   // 网址末尾带 rec（#rec 或 #xmas&rec）：录屏模式，藏起顶上的猫猫图标和 Bai&Luar、右上两个按钮、底下一排图标（她录屏给别人看，不想露名字）
   document.body.classList.toggle('rec-mode', /(^|[#&])rec($|&)/.test(location.hash.slice(1)));
@@ -8591,6 +8629,8 @@ async function loadNotesView() {
     if (_febPreview() && now.getMonth() !== 1) { if (now.getMonth() > 1) _notes.year += 1; _notes.month = 2; }
     if (_marPreview() && now.getMonth() !== 2) { if (now.getMonth() > 2) _notes.year += 1; _notes.month = 3; }
     if (_aprPreview() && now.getMonth() !== 3) { if (now.getMonth() > 3) _notes.year += 1; _notes.month = 4; }
+    if (_julPreview() && now.getMonth() !== 6) { if (now.getMonth() > 6) _notes.year += 1; _notes.month = 7; }
+    if (_augPreview() && now.getMonth() !== 7) { if (now.getMonth() > 7) _notes.year += 1; _notes.month = 8; }
   }
   var grid = document.getElementById('notes-grid');
   if (!grid) return;
