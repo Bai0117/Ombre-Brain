@@ -1601,11 +1601,12 @@
   .oct-ghost img { image-rendering:pixelated; }
   @media (min-width: 700px) { .oct-ghost { --sw:34px; } }
   /* 12.8 她说还是好喜欢那个漂浮的小吸血鬼女生：十月也放进来，长头发往后飘，跟小幽灵错开着、比它快一点从左边飘到右边，一边飘一边上下浮 */
-  .oct-vamp { --sw:56px; --ar:162 / 144; top:2px; --dur:19s; --delay:-8s; }
-  .oct-vamp .sea-win { animation:mayBob 2.4s ease-in-out infinite alternate; }
+  .oct-vamp { --sw:50px; --ar:162 / 144; top:4px; --dur:19s; --delay:-8s; }   /* 12.8 她说头发飘出边框：缩一点、上下浮小一点，整个人都在顶栏里面 */
+  .oct-vamp .sea-win { animation:octBob 2.4s ease-in-out infinite alternate; }
+  @keyframes octBob { from { transform:translateY(-3px); } to { transform:translateY(3px); } }
   .oct-vamp img { image-rendering:pixelated; }
   @media (prefers-color-scheme: dark) { .oct-vamp img { filter:drop-shadow(0 0 0.6px rgba(225,225,240,.55)) drop-shadow(0 0 0.6px rgba(225,225,240,.35)); } }   /* 深色底上黑头发会糊进去，描一圈淡淡的亮边 */
-  @media (min-width: 700px) { .oct-vamp { --sw:70px; } }
+  @media (min-width: 700px) { .oct-vamp { --sw:58px; } }
   /* 五月顶栏：她 12.8 找来的黑底灰白蝴蝶（51 帧扇翅膀，还撒着亮粉）。按亮度抠成透明：深色模式是发光的白蝴蝶，
      浅色模式压成墨色，像一只铅笔画的蝴蝶。一边扇一边上下飘，从左边飞到右边 */
   .may-scene { display:none; position:absolute; left:0; right:0; bottom:-6px; height:62px; overflow:hidden; pointer-events:none; z-index:2; container-type:inline-size; }
