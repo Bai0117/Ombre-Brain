@@ -1611,20 +1611,16 @@
   @media (prefers-color-scheme: dark) { .may-fly img { filter:none; opacity:.92; } }
   @media (min-width: 700px) { .may-fly { --sw:76px; } }
   @media (prefers-reduced-motion: reduce) { .may-fly .sea-win { animation:none; } }
-  /* 六月顶栏（梅雨）：她 12.8 找来的黑底雨（雨点落进水里一圈圈涟漪），按亮度抠透明、截下面有涟漪的那条，一片接一片铺满顶栏；
-     深色模式是白雨，浅色模式压成墨色。小雨云（只用它开开心心下小雨的那几帧，后面生气打雷、整屏闪白的不要）在顶栏里慢悠悠飘来飘去 */
-  .jun-scene { display:none; position:absolute; left:0; right:0; top:0; bottom:-6px; overflow:hidden; pointer-events:none; z-index:2; container-type:inline-size; }
+  /* 六月顶栏（梅雨）：一朵下着小雨的小云（她 12.8 找来的，只用它开开心心下小雨的那几帧，后面生气打雷、整屏闪白的不要）在顶栏里慢悠悠飘来飘去。
+     铺满顶栏的雨也试过，她看了说太奇怪，不要了（图删了）；云缩小一圈，雨丝不再漏到顶栏外面 */
+  .jun-scene { display:none; position:absolute; left:0; right:0; top:0; bottom:0; overflow:hidden; pointer-events:none; z-index:2; container-type:inline-size; }
   body.jun-season .jun-scene { display:block; }
-  .jun-rain { position:absolute; left:0; right:0; bottom:6px; height:62px; background:url(/static/deco-jun-rain-sheet.png) 0 0 / 133.3px 2976px repeat-x;
-    animation:junRain 5.76s steps(48) infinite; filter:brightness(0); opacity:.38; }
-  @keyframes junRain { to { background-position:0 -2976px; } }
-  @media (prefers-color-scheme: dark) { .jun-rain { filter:none; opacity:.55; } }
-  .jun-cloud { position:absolute; top:0; left:0; width:36px; animation:junDrift 16s ease-in-out infinite alternate; will-change:transform; }
+  .jun-cloud { position:absolute; top:2px; left:0; width:26px; animation:junDrift 16s ease-in-out infinite alternate; will-change:transform; }
   .jun-cloud .sea-win { --ar:116 / 196; animation:mayBob 2.2s ease-in-out infinite alternate; }
-  .jun-cloud img { image-rendering:pixelated; filter:drop-shadow(1px 0 0 #8ea4b0) drop-shadow(-1px 0 0 #8ea4b0) drop-shadow(0 1px 0 #8ea4b0) drop-shadow(0 -1px 0 #8ea4b0); }
+  .jun-cloud img { image-rendering:pixelated; filter:drop-shadow(0 0 0.5px #7d93a0) drop-shadow(0 0 0.5px #7d93a0); }
   @media (prefers-color-scheme: dark) { .jun-cloud img { filter:none; } }
-  @keyframes junDrift { from { transform:translateX(10px); } to { transform:translateX(calc(100cqw - 48px)); } }
-  @media (prefers-reduced-motion: reduce) { .jun-rain, .jun-cloud, .jun-cloud .sea-win { animation:none; } .jun-cloud { left:58%; } }
+  @keyframes junDrift { from { transform:translateX(10px); } to { transform:translateX(calc(100cqw - 38px)); } }
+  @media (prefers-reduced-motion: reduce) { .jun-cloud, .jun-cloud .sea-win { animation:none; } .jun-cloud { left:58%; } }
   /* 七月、八月顶栏：海底。她 12.8 找来的气泡动图铺满整条顶栏（一条一条横着接），
      七月：章鱼和水母转成头朝右，往右边游；八月：蝠鲼带着三条小鱼往右边游。
      都是把动图拆成一条一条的帧，小窗口一格一格翻（跟三月小马一样，不靠 Safari 播动图） */
@@ -2906,9 +2902,8 @@ body[data-space="system"] .tabs .tab[data-tab="stitch"] { display:none !importan
   <div id="may-scene" class="may-scene" aria-hidden="true">
     <div class="sea-swim may-fly"><div class="sea-win"><img src="/static/deco-may-butterfly-sheet.png" style="--n:51;--fd:2.04s;animation-timing-function:steps(51)" alt="" /></div></div>
   </div>
-  <!-- 六月（梅雨）：雨铺满顶栏，一朵下着小雨的小云在里面飘来飘去 -->
+  <!-- 六月（梅雨）：一朵下着小雨的小云在顶栏里飘来飘去 -->
   <div id="jun-scene" class="jun-scene" aria-hidden="true">
-    <div class="jun-rain"></div>
     <div class="jun-cloud"><div class="sea-win"><img src="/static/deco-jun-cloud-sheet.png" style="--n:8;--fd:0.64s;animation-timing-function:steps(8)" alt="" /></div></div>
   </div>
   <!-- 七月、八月：海底（气泡铺满顶栏；七月章鱼和水母、八月蝠鲼带小鱼，往右边游） -->
