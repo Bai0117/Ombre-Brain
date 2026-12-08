@@ -1615,11 +1615,17 @@
      铺满顶栏的雨也试过，她看了说太奇怪，不要了（图删了）；云缩小一圈，雨丝不再漏到顶栏外面 */
   .jun-scene { display:none; position:absolute; left:0; right:0; top:0; bottom:0; overflow:hidden; pointer-events:none; z-index:2; container-type:inline-size; }
   body.jun-season .jun-scene { display:block; }
-  .jun-cloud { position:absolute; top:2px; left:0; width:26px; animation:junDrift 16s ease-in-out infinite alternate; will-change:transform; }
+  .jun-cloud { position:absolute; top:2px; left:0; width:26px; animation:junDrift 32s ease-in-out infinite; will-change:transform; }
   .jun-cloud .sea-win { --ar:116 / 196; animation:mayBob 2.2s ease-in-out infinite alternate; }
   .jun-cloud img { image-rendering:pixelated; filter:drop-shadow(0 0 0.5px #7d93a0) drop-shadow(0 0 0.5px #7d93a0); }
   @media (prefers-color-scheme: dark) { .jun-cloud img { filter:none; } }
-  @keyframes junDrift { from { transform:translateX(10px); } to { transform:translateX(calc(100cqw - 38px)); } }
+  /* 12.8 她笑说云飘到头是倒退着回来的：到头先转个身（脸朝回去的方向）再飘回来 */
+  @keyframes junDrift {
+    0% { transform:translateX(10px) scaleX(1); }
+    49.9% { transform:translateX(calc(100cqw - 38px)) scaleX(1); }
+    50% { transform:translateX(calc(100cqw - 38px)) scaleX(-1); }
+    100% { transform:translateX(10px) scaleX(-1); }
+  }
   @media (prefers-reduced-motion: reduce) { .jun-cloud, .jun-cloud .sea-win { animation:none; } .jun-cloud { left:58%; } }
   /* 七月、八月顶栏：海底。她 12.8 找来的气泡动图铺满整条顶栏（一条一条横着接），
      七月：章鱼和水母转成头朝右，往右边游；八月：蝠鲼带着三条小鱼往右边游。
