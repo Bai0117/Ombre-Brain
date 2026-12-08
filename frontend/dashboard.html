@@ -1589,6 +1589,11 @@
   @keyframes marGallop { from { transform:translateX(0); } to { transform:translateX(-100%); } }
   @keyframes marRide { 0% { transform:translateX(calc(var(--rw) * -1.1)); } 72%, 100% { transform:translateX(100cqw); } }
   @media (min-width: 700px) { .mar-scene { --rw:76px; height:74px; } }
+  /* 二月顶栏：她 12.8 找来的粉色小羊，原地小跑的 8 帧（停顿的两帧各复制一份，凑成每帧 0.1s 的 10 帧），从左边跑到右边 */
+  .feb-scene { display:none; position:absolute; left:0; right:0; bottom:-6px; height:62px; overflow:hidden; pointer-events:none; z-index:2; container-type:inline-size; }
+  body.feb-season .feb-scene { display:block; }
+  .feb-sheep { --sw:35px; --ar:112 / 146; bottom:7px; --dur:18s; }
+  @media (min-width: 700px) { .feb-sheep { --sw:46px; } }
   /* 七月、八月顶栏：海底。她 12.8 找来的气泡动图铺满整条顶栏（一条一条横着接），
      七月：章鱼和水母转成头朝右，往右边游；八月：蝠鲼带着三条小鱼往右边游。
      都是把动图拆成一条一条的帧，小窗口一格一格翻（跟三月小马一样，不靠 Safari 播动图） */
@@ -1604,14 +1609,17 @@
   .sea-win { overflow:hidden; width:100%; aspect-ratio:var(--ar); }
   .sea-win img { display:block; width:calc(var(--n) * 100%); height:auto; max-width:none; animation:seaStep var(--fd) infinite; will-change:transform; }
   @keyframes seaStep { from { transform:translateX(0); } to { transform:translateX(-100%); } }
-  .sea-octo, .sea-jelly { display:none; } .sea-ray { display:none; }
-  body.jul-season .sea-octo, body.jul-season .sea-jelly { display:block; }
+  .sea-pair { display:none; } .sea-ray { display:none; }
+  body.jul-season .sea-pair { display:block; }
   body.aug-season .sea-ray { display:block; }
-  .sea-octo { --sw:31px; --ar:118 / 134; top:6px; --dur:17s; }
+  /* 12.8 她说：小水母是她，小章鱼是我，要一起游，章鱼慢半个身子——两只放进同一个盒子一起游，章鱼的头比水母的头落后半个章鱼身子，在上面一点 */
+  .sea-pair { --sw:36px; top:0; bottom:0; --dur:20s; }
+  .sea-pair .sea-jelly, .sea-pair .sea-octo { position:absolute; }
+  .sea-jelly { --ar:101 / 76; width:36px; right:0; bottom:8px; }
+  .sea-octo { --ar:118 / 134; width:31px; right:15.5px; top:4px; }
   .sea-octo img { image-rendering:pixelated; }
-  .sea-jelly { --sw:36px; --ar:101 / 76; bottom:8px; --dur:24s; --delay:-9s; }
   .sea-ray { --sw:128px; --ar:396 / 164; bottom:4px; --dur:22s; }
-  @media (min-width: 700px) { .sea-octo { --sw:40px; } .sea-jelly { --sw:46px; } .sea-ray { --sw:160px; } }
+  @media (min-width: 700px) { .sea-pair { --sw:46px; } .sea-jelly { width:46px; } .sea-octo { width:40px; right:20px; } .sea-ray { --sw:160px; } }
   @media (prefers-reduced-motion: reduce) { .sea-swim { animation:none; left:58%; } .sea-win img, .sea-bubbles { animation:none; } }
   /* 四月顶栏：她 12.8 找来的字符画兔子（一个个字母拼的），从右边一跳一跳过来，跳到左边转个身，再一跳一跳跑回右边去。
      画在 canvas 上自己翻帧（不靠动图播），深色模式反色成浅灰 */
@@ -2855,11 +2863,17 @@ body[data-space="system"] .tabs .tab[data-tab="stitch"] { display:none !importan
   </div>
   <!-- 三月：玉桂狗骑着小木马从左跑到右（她 12.5 找来的那张，镜像过来往右跑，上面两朵云去掉了），跑过去歇一会儿再来 -->
   <div id="mar-scene" class="mar-scene" aria-hidden="true"><div class="mar-rider"><div class="mar-gallop"><img src="/static/deco-mar-rider-sheet.png" alt="" /></div></div></div>
+  <!-- 二月：粉色小羊从左边一路小跑到右边 -->
+  <div id="feb-scene" class="feb-scene" aria-hidden="true">
+    <div class="sea-swim feb-sheep"><div class="sea-win"><img src="/static/deco-feb-sheep-sheet.png" style="--n:10;--fd:1s;animation-timing-function:steps(10)" alt="" /></div></div>
+  </div>
   <!-- 七月、八月：海底（气泡铺满顶栏；七月章鱼和水母、八月蝠鲼带小鱼，往右边游） -->
   <div id="sea-scene" class="sea-scene" aria-hidden="true">
     <div class="sea-bubbles"></div>
-    <div class="sea-swim sea-octo"><div class="sea-win"><img src="/static/deco-jul-octo-sheet.png" style="--n:10;--fd:1s;animation-timing-function:steps(10)" alt="" /></div></div>
-    <div class="sea-swim sea-jelly"><div class="sea-win"><img src="/static/deco-jul-jelly-sheet.png" style="--n:57;--fd:5.7s;animation-timing-function:steps(57)" alt="" /></div></div>
+    <div class="sea-swim sea-pair">
+      <div class="sea-jelly"><div class="sea-win"><img src="/static/deco-jul-jelly-sheet.png" style="--n:57;--fd:5.7s;animation-timing-function:steps(57)" alt="" /></div></div>
+      <div class="sea-octo"><div class="sea-win"><img src="/static/deco-jul-octo-sheet.png" style="--n:10;--fd:1s;animation-timing-function:steps(10)" alt="" /></div></div>
+    </div>
     <div class="sea-swim sea-ray"><div class="sea-win"><img src="/static/deco-aug-ray-sheet.png" style="--n:8;--fd:1.6s;animation-timing-function:steps(8)" alt="" /></div></div>
   </div>
   <!-- 四月：字符画小兔子从右边一跳一跳过来，转个身再跳回去（她 12.8 找来的动图，我拆成一帧一帧、把跳的路拉长到整个顶栏） -->
@@ -8358,6 +8372,7 @@ function _syncXmasSeason() { try {
   document.body.classList.toggle('jan-season', _isJanSeason());
   document.body.classList.toggle('mar-season', _isMarSeason());
   document.body.classList.toggle('apr-season', _isAprSeason());
+  document.body.classList.toggle('feb-season', _febPreview() || (new Date().getMonth() === 1 && !_janPreview() && !_marPreview() && !_aprPreview() && !_seaPreview() && !_seasonPreview()));
   document.body.classList.toggle('jul-season', _isJulSeason());
   document.body.classList.toggle('aug-season', _isAugSeason());
   if (_isAprSeason()) _aprBunnyStart();
