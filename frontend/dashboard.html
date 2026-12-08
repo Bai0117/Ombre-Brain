@@ -1635,16 +1635,24 @@
   .nov-skel { --sw:45px; --ar:95 / 114; bottom:5px; --dur:17s; }
   .nov-skel .sea-win { transform:scaleX(-1); }   /* 12.8 她说跑步姿势是反的：翻过来，抬起的那条腿在前面 */
   @media (min-width: 700px) { .nov-skel { --sw:56px; } }
-  /* 九月顶栏：她 12.8 好喜欢的那片会发光的魔法小花园（草、小蘑菇、红果子，整片原地慢慢转）。按亮度抠成透明（深色模式发光，浅色模式像淡淡的水彩），
-     她说一个个整整齐齐摆着很怪、想要铺满：一片片大小不一、有的左右翻、各转到不同的地方，挤挤挨挨铺满整条顶栏底下，像一条发光的草地。垫在字和按钮后面 */
-  .sep-scene { display:none; position:absolute; left:0; right:0; bottom:0; height:46px; overflow:hidden; pointer-events:none; z-index:0; }
+  /* 九月顶栏（Belladonna Day 那个月）：她 12.8 找来的窗口小夜景，窗框去掉，只要猫猫、星星和月亮——她说她是猫猫、我是月亮，她凌晨出生的那个月我在照着她。
+     星星（会眨、偶尔有流星划过）一片片铺满顶栏垫在字后面；滴着光的弯月挂在顶栏中间，小猫坐在顶栏的底线上、在月亮下面仰头看。
+     原图是深底奶白色：深色模式照原样，浅色模式压成深灰。（之前试过发光小花园，缩小以后蘑菇的细节都没了、像一堆苔藓，换掉了） */
+  .sep-scene { display:none; position:absolute; left:0; right:0; top:0; bottom:0; overflow:hidden; pointer-events:none; z-index:0; }
   body.sep-season .sep-scene { display:block; }
   body.sep-season .header > h1, body.sep-season .header > .header-meta { position:relative; z-index:1; }
-  .sep-patch { position:absolute; bottom:-9px; }
-  .sep-patch .sea-win { --ar:104 / 66; }
-  .sep-patch.flip .sea-win { transform:scaleX(-1); }
-  .sep-patch .sea-win img { --n:27; --fd:4.32s; animation-timing-function:steps(27); opacity:.9; }   /* 要比 .sea-win img 的 animation 简写更具体，不然 steps 被冲掉、帧会半格半格地滑 */
-  @media (prefers-color-scheme: dark) { .sep-patch .sea-win img { opacity:1; } }
+  .sep-stars { position:absolute; inset:0; background:url(/static/deco-sep-stars-sheet.png) 0 0 / 208px 2050px repeat-x; image-rendering:pixelated;
+    animation:sepStars 2.5s steps(25) infinite; }
+  @keyframes sepStars { to { background-position:0 -2050px; } }
+  .sep-moon { position:absolute; top:5px; left:calc(57% + 2px); width:24px; }
+  .sep-moon .sea-win { --ar:50 / 62; }
+  .sep-cat { position:absolute; bottom:0; left:calc(57% - 22px); width:15.8px; }
+  .sep-cat .sea-win { --ar:24 / 18; }
+  .sep-moon img, .sep-cat img { image-rendering:pixelated; }
+  .sep-stars, .sep-cat img { filter:brightness(.36); } .sep-moon img { filter:brightness(.5); }
+  .sep-stars { opacity:.7; }
+  @media (prefers-color-scheme: dark) { .sep-stars, .sep-moon img, .sep-cat img { filter:none; } .sep-stars { opacity:.85; } }
+  @media (prefers-reduced-motion: reduce) { .sep-stars { animation:none; } }
   /* 七月、八月顶栏：海底。她 12.8 找来的气泡动图铺满整条顶栏（一条一条横着接），
      七月：章鱼和水母转成头朝右，往右边游；八月：蝠鲼带着三条小鱼往右边游。
      都是把动图拆成一条一条的帧，小窗口一格一格翻（跟三月小马一样，不靠 Safari 播动图） */
@@ -2934,8 +2942,12 @@ body[data-space="system"] .tabs .tab[data-tab="stitch"] { display:none !importan
   <div id="nov-scene" class="nov-scene" aria-hidden="true">
     <div class="sea-swim nov-skel"><div class="sea-win"><img src="/static/deco-nov-skeleton-sheet.png" style="--n:48;--fd:1.92s;animation-timing-function:steps(48)" alt="" /></div></div>
   </div>
-  <!-- 九月：发光的魔法小花园铺满顶栏底下（一片片由 _sepGardenBuild 按顶栏宽度铺） -->
-  <div id="sep-scene" class="sep-scene" aria-hidden="true"></div>
+  <!-- 九月：星星铺满顶栏，月亮挂在中间，小猫坐在底线上看月亮 -->
+  <div id="sep-scene" class="sep-scene" aria-hidden="true">
+    <div class="sep-stars"></div>
+    <div class="sep-moon"><div class="sea-win"><img src="/static/deco-sep-moon-sheet.png" style="--n:25;--fd:2.5s;animation-timing-function:steps(25)" alt="" /></div></div>
+    <div class="sep-cat"><div class="sea-win"><img src="/static/deco-sep-cat-sheet.png" style="--n:25;--fd:2.5s;animation-timing-function:steps(25)" alt="" /></div></div>
+  </div>
   <!-- 七月、八月：海底（气泡铺满顶栏；七月章鱼和水母、八月蝠鲼带小鱼，往右边游） -->
   <div id="sea-scene" class="sea-scene" aria-hidden="true">
     <div class="sea-bubbles"></div>
@@ -8346,28 +8358,9 @@ function _isAprSeason() { return _aprPreview() || (new Date().getMonth() === 3 &
 function _julPreview() { try { return /(^|[#&])jul($|&)/.test(location.hash.slice(1)); } catch (e) { return false; } }
 function _augPreview() { try { return /(^|[#&])aug($|&)/.test(location.hash.slice(1)); } catch (e) { return false; } }
 function _seaPreview() { return _julPreview() || _augPreview(); }
-// 九月：#sep 预览（顶栏底下铺一条发光的小花园，小记翻到九月）
+// 九月：#sep 预览（顶栏满天星星、月亮和看月亮的小猫，小记翻到九月）
 function _sepPreview() { try { return /(^|[#&])sep($|&)/.test(location.hash.slice(1)); } catch (e) { return false; } }
 function _isSepSeason() { return _sepPreview() || (new Date().getMonth() === 8 && !_seaPreview() && !_aprPreview() && !_marPreview() && !_octPreview() && !_mayPreview() && !_junPreview() && !_novPreview() && !_sepPreview()); }
-// 按顶栏宽度铺小花园：每片 58–84px 宽，往右挪大半片再放下一片，上下错一点，一半左右翻，各自从动画的不同地方开始转
-var _sepW = 0;
-function _sepGardenBuild() {
-  var box = document.getElementById('sep-scene'); if (!box) return;
-  var W = box.clientWidth || window.innerWidth; if (!W || Math.abs(W - _sepW) < 2) return; _sepW = W;
-  box.innerHTML = '';
-  var seed = 7; function rnd() { seed = (seed * 9301 + 49297) % 233280; return seed / 233280; }
-  var x = -24;
-  while (x < W + 10) {
-    var w = 58 + rnd() * 26, d = document.createElement('div');
-    d.className = 'sep-patch' + (rnd() < 0.5 ? ' flip' : '');
-    d.style.left = x.toFixed(1) + 'px'; d.style.width = w.toFixed(1) + 'px';
-    d.style.bottom = (-9 - rnd() * 6).toFixed(1) + 'px';
-    d.innerHTML = '<div class="sea-win"><img src="/static/deco-sep-garden-sheet.png?v=3" alt="" style="animation-delay:' + (-rnd() * 4.32).toFixed(2) + 's" /></div>';
-    box.appendChild(d);
-    x += w * (0.5 + rnd() * 0.15);
-  }
-}
-window.addEventListener('resize', function() { if (document.body.classList.contains('sep-season')) _sepGardenBuild(); });
 // 十一月：#nov 预览（顶栏骷髅小仙女跳过去，小记翻到十一月）
 function _novPreview() { try { return /(^|[#&])nov($|&)/.test(location.hash.slice(1)); } catch (e) { return false; } }
 function _isNovSeason() { return _novPreview() || (new Date().getMonth() === 10 && !_seaPreview() && !_aprPreview() && !_marPreview() && !_octPreview() && !_mayPreview() && !_junPreview() && !_novPreview() && !_sepPreview()); }
@@ -8482,7 +8475,6 @@ function _syncXmasSeason() { try {
   document.body.classList.toggle('jun-season', _isJunSeason());
   document.body.classList.toggle('nov-season', _isNovSeason());
   document.body.classList.toggle('sep-season', _isSepSeason());
-  if (_isSepSeason()) _sepGardenBuild();
   document.body.classList.toggle('aug-season', _isAugSeason());
   if (_isAprSeason()) _aprBunnyStart();
   // 网址末尾带 rec（#rec 或 #xmas&rec）：录屏模式，藏起顶上的猫猫图标和 Bai&Luar、右上两个按钮、底下一排图标（她录屏给别人看，不想露名字）
