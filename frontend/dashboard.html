@@ -7385,8 +7385,8 @@ var NOTES_DECO = {
     // 三月：玉桂狗月的小挂饰花边（STITCH 之外的像素小图，一格画成一个方块）。手机上一格 1.15 像素，边大约 30 像素宽
     // 第一版是我随机串的（style:'charms'，代码留着），她嫌不好看，自己摆了一整张参考图，第二版直接照她那张（style:'marFrame'）
     3: { style: 'marFrame', cell: [1, 1], deco: 'mar' },
-    // 四月：她 12.8 画的兔子花带（深灰空心小菱形 + 浅灰小兔子），一格一个小方块，绕一圈兔子追着跑
-    4: { style: 'rabbit', cell: [1.3, 2], colors: { d: '#6D6D6D', p: '#D1D1D1' } },
+    // 四月：她 12.8 画的兔子花带（深灰空心小菱形 + 浅灰小兔子），一格一个小方块，绕一圈兔子追着跑；四个角各一颗小爱心（她说四月是兔兔繁殖的季节）
+    4: { style: 'rabbit', corner: 'heart', cell: [1.3, 2], colors: { d: '#6D6D6D', p: '#D1D1D1' } },
     2: { style: 'lace2', cell: [0.17, 0.26], color: '#F4B6F2', alpha: 0.95, deco: 'feb' }
   }
 };
@@ -7606,6 +7606,61 @@ var STITCH = {
   rabbit: {
     depth: 23,
     dia: ['.x.', 'x.x', '.x.'],
+    // 四个角的小图（15×15，摆在两圈小菱形中间那个方格里）：她挑一个
+    corners: {
+      star: { col: 'd', rows: [
+        '.......x.......',
+        '......x.x......',
+        '.....x...x.....',
+        '....x..x..x....',
+        '...x..x.x..x...',
+        '..x..x...x..x..',
+        '.x..x..x..x..x.',
+        'x..x..x.x..x..x',
+        '.x..x..x..x..x.',
+        '..x..x...x..x..',
+        '...x..x.x..x...',
+        '....x..x..x....',
+        '.....x...x.....',
+        '......x.x......',
+        '.......x.......'
+      ] },
+      bunny: { col: 'p', rows: [
+        '...xx.....xx...',
+        '..x..x...x..x..',
+        '..x..x...x..x..',
+        '..x..x...x..x..',
+        '..x..x...x..x..',
+        '..xx.x...x.xx..',
+        '...xxxxxxxxx...',
+        '..xxxxxxxxxxx..',
+        '.xxxxxxxxxxxxx.',
+        '.xxx.xxxxx.xxx.',
+        '.xxxxxxxxxxxxx.',
+        '.xxxxxx.xxxxxx.',
+        '..xxxxxxxxxxx..',
+        '...xxxxxxxxx...',
+        '.....xxxxx.....'
+      ] },
+      // 12.8 她挑了爱心，要小一圈（11×9），摆在方格正中
+      heart: { col: 'p', rows: [
+        '...............',
+        '...............',
+        '...............',
+        '...xxx...xxx...',
+        '..xxxxx.xxxxx..',
+        '..xxxxxxxxxxx..',
+        '..xxxxxxxxxxx..',
+        '...xxxxxxxxx...',
+        '....xxxxxxx....',
+        '.....xxxxx.....',
+        '......xxx......',
+        '.......x.......',
+        '...............',
+        '...............',
+        '...............'
+      ] }
+    },
     a: [
       '...............',
       '......xx.......',
@@ -7732,7 +7787,7 @@ function _stitchRoseCornerCells(Wc, Hc) {
 // 四月兔子花带的一圈：返回 { d: 深灰小菱形, p: 浅灰兔子 }。
 // 小菱形是两圈长方形（外圈贴边、里圈往里 20 格），每条边上平均摆，四个角正好各一个；
 // 兔子在两圈中间：上边朝左跑，左边转过来往下跑，下边朝右跑，右边往上跑——一圈兔子绕着小记追着跑，耳朵都朝外
-function _stitchRabbitCells(Wc, Hc) {
+function _stitchRabbitCells(Wc, Hc, corner) {
   var R = STITCH.rabbit, out = { d: [], p: [] }, seen = {};
   function set(x, y, col) { if (x < 0 || y < 0 || x >= Wc || y >= Hc) return; var k = x + ',' + y; if (seen[k]) return; seen[k] = 1; out[col].push([x, y]); }
   function dia(x0, y0) { for (var r = 0; r < 3; r++) for (var q = 0; q < 3; q++) if (R.dia[r].charAt(q) === 'x') set(x0 + q, y0 + r, 'd'); }
@@ -7749,6 +7804,11 @@ function _stitchRabbitCells(Wc, Hc) {
       for (var r = 0; r < 15; r++) for (var q = 0; q < 15; q++) if (g[r].charAt(q) === 'x') put(u0 + q, 4 + r);
     }
   }
+  var cm = R.corners[corner];
+  if (cm) [[0, 0], [1, 0], [0, 1], [1, 1]].forEach(function(cr) {   // 四个角：上面两个原样，下面两个也是正着的（兔子脸、爱心都不倒过来），右边的左右翻
+    for (var r = 0; r < 15; r++) for (var q = 0; q < 15; q++) if (cm.rows[r].charAt(cr[0] ? 14 - q : q) === 'x')
+      set(cr[0] ? Wc - 19 + q : 4 + q, cr[1] ? Hc - 19 + r : 4 + r, cm.col);
+  });
   var a = 21;
   run(Wc - 2 * a, function(u, v) { set(a + u, v, 'p'); });                          // 上：朝左
   run(Wc - 2 * a, function(u, v) { set(Wc - 1 - a - u, Hc - 23 + v, 'p'); });       // 下：左右翻过来，朝右
@@ -8396,7 +8456,7 @@ function renderNotesStitchFrame() {
     // 四月兔子花带：像素画，一格一个小方块
     ctx.clearRect(0, 0, Wc, Hc);
     ctx.globalAlpha = f.alpha || 1;
-    var rc = _stitchRabbitCells(Wc, Hc), rcol = f.colors || {};
+    var rc = _stitchRabbitCells(Wc, Hc, f.corner), rcol = f.colors || {};
     [['d', rcol.d || '#6D6D6D'], ['p', rcol.p || '#D1D1D1']].forEach(function(pr) {
       ctx.fillStyle = pr[1]; rc[pr[0]].forEach(function(xy) { ctx.fillRect(xy[0] - .08, xy[1] - .08, 1.16, 1.16); });   // 方块稍微多盖一点，手机上格子之间不露缝
     });
