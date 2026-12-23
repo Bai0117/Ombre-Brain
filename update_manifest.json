@@ -12,8 +12,8 @@
     },
     {
       "path": "frontend/dashboard.html",
-      "sha256": "93c6b4ec7b83a3cee63e164ea0f16fed2fe93da149eac8cd2809ac76cd54edf1",
-      "size": 843216
+      "sha256": "98f0b750892c0c94a6cc5f85d5a117fb59d4f71368cfaa39e7b184581d404c9d",
+      "size": 843095
     },
     {
       "path": "frontend/favicon-64.png",
@@ -1532,8 +1532,8 @@
     },
     {
       "path": "src/web/dashboard.py",
-      "sha256": "539b2582bedd44521b041a956ae5379d643d38cd580abb7ed1eb379728e3c06c",
-      "size": 8469
+      "sha256": "30102db7ba88563637064fd241eca46ceddd79ea96a7c09f6094001d520d6e18",
+      "size": 8451
     },
     {
       "path": "src/web/days.py",
