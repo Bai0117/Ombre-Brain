@@ -1462,6 +1462,8 @@
   .note-sticker-big img { width:100%; height:100%; object-fit:contain; }
   .note-box-text { font-size:14px; line-height:1.85; white-space:pre-wrap; }
   .note-thread { padding:4px 4px 0; }
+  /* 一整个月连着翻，条和条之间留大一点的空，评论才看得出是上面那条的 */
+  #notes-day .note-thread + .note-box { margin-top:64px; }
   /* 十二月飘雪：在内容上面、弹层下面，点不到。
      每片雪三层套着：外层往下落、中层左右飘、里层转圈，全用 transform（只动图层不重新排版），
      原来动的是 top / margin-left，每一帧都要重排整页，手机上会卡（11.30 她录屏发现卡卡的） */
