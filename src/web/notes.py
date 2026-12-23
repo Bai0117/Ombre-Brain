@@ -4,6 +4,7 @@ web/notes.py — 后台「小记」页
 ========================================
 
 GET  /api/notes?month=YYYY-MM          那个月两块板的全部小记（带评论、带 author）；不给 month 就是全部
+GET  /api/notes/{note_id}/history       他改过的那条，之前的几版（旧的在前）；她点小时钟时才取
 POST /api/notes                        她在自己的板上写一条 {content, mood?, date?, tag?}
 PATCH /api/notes/{note_id}             她改自己的小记 {content?, mood?, date?, tag?}（旧版本留在 history）
 DELETE /api/notes/{note_id}            她删自己的小记（只改可见性，原文留在文件里）
@@ -12,7 +13,7 @@ POST /api/notes/seen                   她点开看过了 {note_ids: [...]}，�
 DELETE /api/notes/{note_id}/comments/{comment_id}
                                        她删掉自己的评论（只改可见性，原文留在文件里）
 
-他的板只有他（MCP 的 note 工具）能写，这里改不了也删不了他的小记和评论；
+他的板只有他（MCP 的 note 工具）能写、能改、能删，这里改不了也删不了他的小记和评论；
 她的板只有她在这里写，她能改能删自己的。
 实现在 tools/note（和 MCP 的 note 工具同一份数据）。
 对外暴露：register(mcp)
@@ -45,7 +46,9 @@ def register(mcp) -> None:
         unseen_by_board = {"ai": 0, "user": 0}
         for n in notes:
             n["author"] = note_author(n)
-            n.pop("history", None)          # 改之前的版本不发给页面
+            old = n.pop("history", None) or []   # 改之前的版本不跟着列表发，只说有几版
+            if n["author"] == "ai":
+                n["versions"] = len(old)         # 她自己的不提：打错字的旧版本她不想看见
             unseen_by_board[n["author"]] += sum(
                 1 for c in n["comments"] if c.get("author") == "ai" and not c.get("seen")
             )
@@ -69,6 +72,20 @@ def register(mcp) -> None:
             "unseen_replies": unseen_total,
             "unseen_by_board": unseen_by_board,
         })
+
+    @mcp.custom_route("/api/notes/{note_id}/history", methods=["GET"])
+    async def api_note_history(request: Request) -> Response:
+        from starlette.responses import JSONResponse
+        from tools.note import is_deleted, load_notes, note_author
+
+        err = sh._require_auth(request)
+        if err:
+            return err
+        note_id = request.path_params["note_id"]
+        note = next((n for n in load_notes() if n["id"] == note_id and not is_deleted(n)), None)
+        if note is None or note_author(note) != "ai":
+            return JSONResponse({"error": f"没有 id 是 {note_id} 的小记"}, status_code=404)
+        return JSONResponse({"history": note.get("history") or []})
 
     @mcp.custom_route("/api/notes", methods=["POST"])
     async def api_note_create(request: Request) -> Response:

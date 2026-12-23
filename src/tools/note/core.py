@@ -19,9 +19,9 @@ tools/note/core.py — 小记
   content   正文，原样保存
   created   写下的时间
   seen      （只她的小记有）我看过没有：breath 或 note 里带出来一次就算看过；她改过就重新算没看过
-  edited    （只她的小记有）最后改的时间
-  history   （只她的小记有）改之前的版本 [{content, mood, date, until}]——改了不抹旧的
-  deleted   （只她的小记有）她删掉了：两边都看不见，原文留在文件里
+  edited    最后改的时间
+  history   改之前的版本 [{content, mood, date, tag, until}]——默认都留；我改几个字的小修改可以 keep_old=False 不留
+  deleted   写它的人删掉了：两边都看不见，原文留在文件里
   comments  评论串，平铺：
     id        c_xxxxxx
     author    user（她）/ ai（我）
@@ -34,18 +34,20 @@ tools/note/core.py — 小记
               原文仍留在文件里——只改可见性，不抹去（呼应 rule.md 第 1、9 条）
 
 规矩：
-- 我的板只有我能写（MCP 的 note 工具），写下不能改、不能删；她能看、能评论。
+- 我的板只有我能写（MCP 的 note 工具），我能改能删自己的（她会把写得不好的打回来重写）；
+  她能看、能评论，改不了我的。
 - 她的板只有她能写（后台），她能改能删自己的；我能看、能评论。
-- 小记和评论都不合并、不压缩、不衰减。她删掉的小记和评论只改可见性，
-  原文仍留在文件里；她改过的小记，旧版本留在 history 里。
+- 小记和评论都不合并、不压缩、不衰减。删掉的小记和评论只改可见性，
+  原文仍留在文件里；改过的小记，旧版本留在 history 里（她在后台点框右下角的小时钟能翻），
+  只有我说了 keep_old=False 的小修改不留。
 - 不进普通 breath 浮现和 dream；无参 breath 的「小记」段带我最近一条、
   她还没被我看过的新小记、她还没被我看过的评论，都只提醒一次。
 
 进 GitHub 备份（github_sync 的 sidecar 白名单）。
 
 对外暴露：MOOD_MIN / MOOD_MAX / load_notes / note_author / add_note / edit_note /
-          delete_note / add_comment / delete_comment / is_deleted / mark_seen /
-          notes_section / dispatch
+          delete_note / patch_note / add_comment / delete_comment / is_deleted /
+          mark_seen / notes_section / dispatch
 ========================================
 """
 
@@ -149,7 +151,7 @@ def note_author(note: dict) -> str:
 
 
 def _live(notes: list[dict], whose: str | None = None) -> list[dict]:
-    """去掉她删掉的；whose 给了就只留那块板的。"""
+    """去掉删掉的；whose 给了就只留那块板的。"""
     return [n for n in notes if not is_deleted(n) and (whose is None or note_author(n) == whose)]
 
 
@@ -209,10 +211,11 @@ def _find_own(notes: list[dict], note_id: str, author: str) -> dict:
     return note
 
 
-def edit_note(note_id: str, author: str = "user", content=None, mood=None, note_date=None, tag=None) -> dict:
-    """她改自己的小记。改之前的版本存进 history，不抹掉；改完我要重新看一次。"""
-    if author != "user":
-        raise PermissionError("我的小记写下就不改")
+def edit_note(note_id: str, author: str = "user", content=None, mood=None, note_date=None, tag=None,
+              keep_old: bool = True) -> dict:
+    """改自己板上的小记。改之前的版本存进 history（keep_old=False 的小修改不存）；她改完，我要重新看一次。"""
+    if author not in _AUTHORS:
+        raise ValueError("author 只能是 user 或 ai")
     with _LOCK:
         notes = load_notes()
         note = _find_own(notes, note_id, author)
@@ -224,19 +227,38 @@ def edit_note(note_id: str, author: str = "user", content=None, mood=None, note_
         if (new_content, new_mood, new_date, new_tag) == old:
             return note
         now = _now().isoformat(timespec="seconds")
-        note.setdefault("history", []).append({
-            "content": old[0], "mood": old[1], "date": old[2], "tag": old[3], "until": now,
-        })
+        if keep_old:
+            note.setdefault("history", []).append({
+                "content": old[0], "mood": old[1], "date": old[2], "tag": old[3], "until": now,
+            })
         note.update({"content": new_content, "mood": new_mood, "date": new_date, "tag": new_tag,
-                     "edited": now, "seen": False})
+                     "edited": now})
+        if author == "user":
+            note["seen"] = False
         _save_all(notes)
     return note
 
 
+def patch_note(note_id: str, old_str: str, new_str: str, author: str = "ai", **changes) -> dict:
+    """只换正文里的一段（和 trace 的 old_str / new_str 一样）：old_str 必须逐字、只出现一次。"""
+    if not old_str:
+        raise ValueError("old_str 不能是空的")
+    if old_str == new_str:
+        raise ValueError("old_str 和 new_str 一模一样，没有东西要改")
+    with _LOCK:
+        content = _find_own(load_notes(), note_id, author)["content"]
+        hits = content.count(old_str)
+        if hits == 0:
+            raise ValueError("正文里没找到 old_str，没有改。先 note(note_id=...) 读原文，再逐字抄一段")
+        if hits > 1:
+            raise ValueError(f"old_str 在正文里出现了 {hits} 次，没有改。多带一点前后文，让它只出现一次")
+        return edit_note(note_id, author, content=content.replace(old_str, new_str), **changes)
+
+
 def delete_note(note_id: str, author: str = "user") -> dict:
-    """她删自己的小记：两边都看不见，原文和评论都留在文件里。"""
-    if author != "user":
-        raise PermissionError("我的小记写下就不删")
+    """删自己板上的小记：两边都看不见，原文和评论都留在文件里。"""
+    if author not in _AUTHORS:
+        raise ValueError("author 只能是 user 或 ai")
     with _LOCK:
         notes = load_notes()
         note = _find_own(notes, note_id, author)
@@ -278,7 +300,7 @@ def add_comment(note_id: str, author: str, content: str, reply_to: str = "") -> 
 
 
 def is_deleted(item: dict) -> bool:
-    """评论或小记被她删掉了没有。"""
+    """评论或小记被删掉了没有。"""
     return bool(item.get("deleted"))
 
 
@@ -385,8 +407,10 @@ def _board(note: dict) -> str:
 
 def _render(note: dict, with_comments: bool = True) -> str:
     head = f"[id={note['id']}] {_md(note.get('date', ''))} · {_mood_text(note)}"
+    if note.get("edited"):
+        head += "（改过）"
     if note_author(note) == "user":
-        head = "她的 " + head + ("（改过）" if note.get("edited") else "")
+        head = "她的 " + head
     out = [head, note.get("content", "")]
     if with_comments and any(not is_deleted(c) for c in note["comments"]):
         out += _comment_lines(note)
@@ -538,6 +562,39 @@ def _recent_text(limit: int = 7, whose: str = "ai") -> str:
     return f"=== 最近 {len(shown)} 条{board} ===\n" + "\n\n".join(_render(n) for n in shown)
 
 
+def _change_own(note_id: str, *, content: str, mood, note_date: str, tag: str,
+                old_str: str, new_str: str | None, delete: bool, keep_old: bool) -> str:
+    """改或删我自己的一条小记。没给的字段不动；mood=0 和空 tag 都算没给。"""
+    patching = bool(old_str) or new_str is not None
+    fields = bool(content or patching or mood or note_date or tag)
+    if delete:
+        if fields:
+            raise ValueError("delete 要单独给，不能和要改的内容一起")
+        note = delete_note(note_id, "ai")
+        hers = sum(1 for c in note["comments"] if c.get("author") == "user" and not is_deleted(c))
+        return f"删掉了 [id={note['id']}]，两边都看不见了，原文还在文件里。" + (
+            f"底下她的 {hers} 条评论也跟着看不见了。" if hers else "")
+    if content and patching:
+        raise ValueError("整篇重写（content）和只换一段（old_str / new_str）只能选一个")
+    if patching and (not old_str or new_str is None):
+        raise ValueError("只换一段要同时给 old_str 和 new_str；new_str 给空字符串就是删掉那一段")
+    changes = {"mood": mood or None, "note_date": note_date or None, "tag": tag or None, "keep_old": keep_old}
+
+    def shape(n: dict) -> tuple:
+        return n["content"], n.get("mood", 0), n["date"], n.get("tag", "")
+
+    with _LOCK:
+        before = shape(_find_own(load_notes(), note_id, "ai"))
+        if patching:
+            note = patch_note(note_id, old_str, new_str, "ai", **changes)
+        else:
+            note = edit_note(note_id, "ai", content=content or None, **changes)
+    if shape(note) == before:
+        return "和原来一样，没有改：\n" + _render(note, with_comments=False)
+    kept = "旧的那版存进小时钟了" if keep_old else "小修改，旧的那版没有留"
+    return f"改好了（{kept}）：\n" + _render(note, with_comments=False)
+
+
 async def dispatch(
     content: str = "",
     mood: int = 0,
@@ -549,6 +606,10 @@ async def dispatch(
     comments: bool = False,
     her: bool = False,
     tag: str = "",
+    old_str: str = "",
+    new_str: str | None = None,
+    delete: bool = False,
+    keep_old: bool = True,
 ) -> str:
     content = str(content or "").strip()
     whose = "user" if her else "ai"
@@ -559,8 +620,21 @@ async def dispatch(
             raise ValueError("写小记（content）和回评论（reply）请分两次调")
         if content and her:
             raise ValueError("她的小记只有她能写（后台小记页）；我能评论：note(note_id=..., reply=\"...\")")
+        patching = bool(old_str) or new_str is not None
+        if (patching or delete) and not note_id:
+            raise ValueError("改或删要给 note_id（哪条小记）")
+        if (patching or delete) and (reply or comment_id):
+            raise ValueError("改、删小记和回评论请分两次调")
+        if note_id and not reply and not comment_id and not comments and (
+            content or patching or delete or mood or date or tag
+        ):
+            return _change_own(
+                note_id, content=content, mood=mood, note_date=str(date or "").strip(),
+                tag=str(tag or "").strip(), old_str=str(old_str or ""), new_str=new_str, delete=delete,
+                keep_old=keep_old,
+            )
         if tag and not content:
-            raise ValueError("tag 是写小记时贴的心情小标签，要和 content 一起给")
+            raise ValueError("tag 是心情小标签，写新的要和 content 一起给，改旧的要给 note_id")
         if content:
             note = add_note(content, mood=mood, note_date=date, tag=tag)
             return "写下了：\n" + _render(note, with_comments=False)

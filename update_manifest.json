@@ -12,8 +12,8 @@
     },
     {
       "path": "frontend/dashboard.html",
-      "sha256": "bb1f11fbf73744eb10297dcadbb539f98eb65cef657312823beb29ea66e6d3c5",
-      "size": 693111
+      "sha256": "2ef0ecc6f1a6c89249df0949fef75e698672e55168145a1ec42e52a262b69ffb",
+      "size": 843052
     },
     {
       "path": "frontend/favicon-64.png",
@@ -51,14 +51,434 @@
       "size": 554
     },
     {
+      "path": "frontend/month-font-OFL.txt",
+      "sha256": "29f8e1ec512ca39afb6adc6e9d84e831b2e9a968ca5120c6d4f4b6e7b0141c71",
+      "size": 4389
+    },
+    {
+      "path": "frontend/month-font.woff2",
+      "sha256": "3e1f69a201572cad4aabea7ccf720f093a7dbc005380b2a1b89e0b94476d3e42",
+      "size": 39044
+    },
+    {
       "path": "frontend/onboarding.html",
       "sha256": "421dac5d9c4a7fd5093296891b092115a8f4e172deabf3212ad3a9700f5c32e9",
       "size": 10589
     },
     {
+      "path": "frontend/stickers/deco-apr-bunny-sheet.png",
+      "sha256": "d3a3e8a2e6e0ff6e0e7b799fca92791df9db41784be27e15b816541d71fe29bb",
+      "size": 240260
+    },
+    {
+      "path": "frontend/stickers/deco-apr-bunny.png",
+      "sha256": "c99db063464e2d549b3fa55382c3e60971c645732891aced95ad88eb6384e047",
+      "size": 10063
+    },
+    {
+      "path": "frontend/stickers/deco-apr-flower.png",
+      "sha256": "e04f27bd7763e1173c5f34e68a050da76956302c626fd343720fa018a93de88d",
+      "size": 108582
+    },
+    {
+      "path": "frontend/stickers/deco-apr-sheep.png",
+      "sha256": "1df5d82fb8a6676346ee9d45cf595a70402cb45af0677b06245d6470d42861ee",
+      "size": 28407
+    },
+    {
+      "path": "frontend/stickers/deco-aug-ray-sheet.png",
+      "sha256": "d06702f81e5ad448cedb67fc1eb8337b647310fb57795b9a0c92095ce1f09df2",
+      "size": 133767
+    },
+    {
+      "path": "frontend/stickers/deco-cocoa.png",
+      "sha256": "80312d6e836f68a2b616c8e5649ac0b5c08d1ff8299e85bb97ba13a04b1f1ece",
+      "size": 176065
+    },
+    {
+      "path": "frontend/stickers/deco-feb-angels.png",
+      "sha256": "8eed145adf13f354f88c5ba75cc375e80af96503c5d4534e02c4d30475f75577",
+      "size": 135157
+    },
+    {
+      "path": "frontend/stickers/deco-feb-corner.png",
+      "sha256": "0a8664367df4a88331e9461cb7331b89e5fe4e614dbe6a23ee668268a681da8d",
+      "size": 387
+    },
+    {
+      "path": "frontend/stickers/deco-feb-cupid.png",
+      "sha256": "41185eca10e866fca15faf749fa0768af095b9daca4638d710fd4ebd7394b5a8",
+      "size": 50226
+    },
+    {
+      "path": "frontend/stickers/deco-feb-fall-blossom.png",
+      "sha256": "2f6300344d742fa8aeea9dc63002dfbf1c2d1c615d24c1e1e4a464b32894ee3a",
+      "size": 12382
+    },
+    {
+      "path": "frontend/stickers/deco-feb-fall-leaf-1.png",
+      "sha256": "e05d9c84e073b4e4623584d868cbbe1c7cec0a995e30c78637fe47f9203060d5",
+      "size": 6945
+    },
+    {
+      "path": "frontend/stickers/deco-feb-fall-leaf-2.png",
+      "sha256": "c73b08939cdf95613ae18b05aab5927740523ca0c8240f4625c38257056dc06a",
+      "size": 6573
+    },
+    {
+      "path": "frontend/stickers/deco-feb-fall-petal-1.png",
+      "sha256": "555015520687360eac3347a6823af546dad37f05a8c4fb81d9c3fe8eebe92f81",
+      "size": 4166
+    },
+    {
+      "path": "frontend/stickers/deco-feb-fall-petal-2.png",
+      "sha256": "ad69661eb9b86d38dbd9baa15913f17304edab87548b8f161cb39a963d2f177e",
+      "size": 4463
+    },
+    {
+      "path": "frontend/stickers/deco-feb-fall-petal-3.png",
+      "sha256": "d9a904ed7d2e5183c7b14ac1fc72f1b8421801eba9e904e4d0bbd23c6d0dc3d0",
+      "size": 7047
+    },
+    {
+      "path": "frontend/stickers/deco-feb-fall-petal-4.png",
+      "sha256": "ade842f41bf84711a1ecebfb25aed5c07be84879f094d4ad0dbc571c453f4528",
+      "size": 12290
+    },
+    {
+      "path": "frontend/stickers/deco-feb-fall-rose-1.png",
+      "sha256": "f79df7f0a9710724052051721c59a35114e2383f165aa62763f2b81add71d236",
+      "size": 32955
+    },
+    {
+      "path": "frontend/stickers/deco-feb-fall-rose-3.png",
+      "sha256": "46639192a22050b4b56c165d185050d273a38c2f9e25f02811d0addfe79ec81c",
+      "size": 38509
+    },
+    {
+      "path": "frontend/stickers/deco-feb-fall-sakura-1.png",
+      "sha256": "e933624323a540e1082e74e43209ff8fabe402e20fdc6e678a5c84df80ed355a",
+      "size": 31861
+    },
+    {
+      "path": "frontend/stickers/deco-feb-fall-sakura-2.png",
+      "sha256": "c2517ea174d00bbd58aa9a0853f7e01710670014b11e093d670d3095dc8b7085",
+      "size": 30345
+    },
+    {
+      "path": "frontend/stickers/deco-feb-fall-star.png",
+      "sha256": "d252d13a1444e012ffc63cf00faf239d5b2f4def6f5a74104804404d22259b59",
+      "size": 20162
+    },
+    {
+      "path": "frontend/stickers/deco-feb-frame.png",
+      "sha256": "106137ebd8950784201c88012f7685fbaf640e3bcd4181abb4f4f9b9f6013329",
+      "size": 2468
+    },
+    {
+      "path": "frontend/stickers/deco-feb-heart.png",
+      "sha256": "b2efd237d89cc5fb61be7ee30763f14717e8811ac9d531f6386ac53af0b592c3",
+      "size": 6628
+    },
+    {
+      "path": "frontend/stickers/deco-feb-putto-l.png",
+      "sha256": "cbc3b2a752db4a6ad1dd4d4308997b605560170330baed55063e376706ad6e43",
+      "size": 61761
+    },
+    {
+      "path": "frontend/stickers/deco-feb-putto-r.png",
+      "sha256": "3c7e94223bba92d1b406cd4a33a2f8f5a51245951914d97e1b8de75bc15dc130",
+      "size": 54263
+    },
+    {
+      "path": "frontend/stickers/deco-feb-rose-1.png",
+      "sha256": "afa476fc4f0d969fdb89595e1de5766c47a3a3d6258cf8ff6cda7fe8b6cf1f9a",
+      "size": 59219
+    },
+    {
+      "path": "frontend/stickers/deco-feb-rose-2.png",
+      "sha256": "e2fa152465f65b60e29856642772ffa2d683511bdd8007e94d627ce92d40bfac",
+      "size": 40652
+    },
+    {
+      "path": "frontend/stickers/deco-feb-sheep-sheet.png",
+      "sha256": "e7365a4cbaf1fca84a2e1c00a20cde9fe8eaba9c6480cb4eef78fa756f60e9bc",
+      "size": 70977
+    },
+    {
+      "path": "frontend/stickers/deco-flake-lace.png",
+      "sha256": "be537aa2fbfe2d3d21a7ba484d7dc846b778e936f26347caf24b3d474be25e43",
+      "size": 70350
+    },
+    {
+      "path": "frontend/stickers/deco-flake-pixel.png",
+      "sha256": "65a2ac369668d718e43366877f3ef0712763593edb0f5bbf14eaf7d1043dd7cb",
+      "size": 212
+    },
+    {
+      "path": "frontend/stickers/deco-flake-star.png",
+      "sha256": "878c8d0626e260aad21e8ada06de48c30b4ee10ce701477038b21037ed278933",
+      "size": 123196
+    },
+    {
       "path": "frontend/stickers/deco-holly.png",
       "sha256": "c0324e41a98196923e3cb624c6a27443353d944d7e7ec33eca6cf75f94ac9f81",
       "size": 36564
+    },
+    {
+      "path": "frontend/stickers/deco-jan-candle-sheet.png",
+      "sha256": "0f0a85dd538c1bac532e6503158bb5b5ce5d04fc03773df351954b9872db0660",
+      "size": 136266
+    },
+    {
+      "path": "frontend/stickers/deco-jul-jelly-sheet.png",
+      "sha256": "ceb77e79fcb53993335b5d08fa29491ce6f8fc3cad32b87d73d7b429af538b72",
+      "size": 267777
+    },
+    {
+      "path": "frontend/stickers/deco-jul-octo-sheet.png",
+      "sha256": "a6487c3c94d6e4a1d5fdbc5217def3b0d1270fa84ecec128724d6ab208bf5bdf",
+      "size": 5308
+    },
+    {
+      "path": "frontend/stickers/deco-jun-cloud-sheet.png",
+      "sha256": "b428f99122172597dea9ab5cc0dd260467c076c3235e40a38a17da8aedc68c3b",
+      "size": 12340
+    },
+    {
+      "path": "frontend/stickers/deco-lantern-halo.png",
+      "sha256": "aebe818aee813f69ae3c0e1d8eed7de9d1b27318ee914089e15b258428b30a22",
+      "size": 4265
+    },
+    {
+      "path": "frontend/stickers/deco-lantern.png",
+      "sha256": "f47d781439d21719a9b3117ac28e92433e2a00eec6305e960dfb354c6fdcd377",
+      "size": 90592
+    },
+    {
+      "path": "frontend/stickers/deco-mar-angel.png",
+      "sha256": "3622e7278ab67e790fe8ff9952eabe32943a523bbafd2477635a2271f835d43d",
+      "size": 934
+    },
+    {
+      "path": "frontend/stickers/deco-mar-badge.png",
+      "sha256": "dcb55c959244f92b886f6717be42095575881639270b4186ef6107fcaa005858",
+      "size": 235
+    },
+    {
+      "path": "frontend/stickers/deco-mar-big.png",
+      "sha256": "0fdaa085d5eff26ece3c355406783423b69f9ced816bc6b3973a3678273b3c63",
+      "size": 110900
+    },
+    {
+      "path": "frontend/stickers/deco-mar-bow.png",
+      "sha256": "34043fee58d48824c769ee82e799cb76dec9098a05580ad7e5ce6658a8494487",
+      "size": 585
+    },
+    {
+      "path": "frontend/stickers/deco-mar-cinna-heart.png",
+      "sha256": "afda0e9f04cb8fa1188d0ba1f5d2ac1c07a02efebb01d9013ac8b96d2a84cca1",
+      "size": 485
+    },
+    {
+      "path": "frontend/stickers/deco-mar-cinna-lying.png",
+      "sha256": "c9c835aa40f845ff102d152062d6ac9f000bd0bcc6cea8c85f3f2f0a6558c08e",
+      "size": 489
+    },
+    {
+      "path": "frontend/stickers/deco-mar-cinna-sit.png",
+      "sha256": "fcf4327dd1f05e97846a85907db354d7931a6497c032dc1408a2b341fb4884b5",
+      "size": 572
+    },
+    {
+      "path": "frontend/stickers/deco-mar-cloud.png",
+      "sha256": "c6b34237b131e3221184f54274d74a959936ef72a4b07240755870127c110298",
+      "size": 360
+    },
+    {
+      "path": "frontend/stickers/deco-mar-egg.png",
+      "sha256": "5ac1eda99cba22ae3a44ff603eb40dc88b7e87c5174a2cd6c02785cb9e43f103",
+      "size": 521
+    },
+    {
+      "path": "frontend/stickers/deco-mar-fall-candy-blue.png",
+      "sha256": "01844ce44e596b63c52dc990859adda05e4841d735de6c7f46b2344dd42ffc50",
+      "size": 20912
+    },
+    {
+      "path": "frontend/stickers/deco-mar-fall-candy-pink.png",
+      "sha256": "e20f16d7013befdf0f4123207d3cef9ac053d326eff62c62401eeaf5619d87ff",
+      "size": 20990
+    },
+    {
+      "path": "frontend/stickers/deco-mar-fall-cup.png",
+      "sha256": "b310dcd5563b6e830671b4b4e96dc2b1f7f06b3f09fb5f825edb9bbf6739bca7",
+      "size": 17953
+    },
+    {
+      "path": "frontend/stickers/deco-mar-fall-donut.png",
+      "sha256": "6b0731d2046b94b4c9b2440cb29f39fdee2f43760a44a9167f9761574317b848",
+      "size": 19207
+    },
+    {
+      "path": "frontend/stickers/deco-mar-fall-lolli.png",
+      "sha256": "8029daa803ddb5eecc344526fab4fa0f35f0c411e878bcb66287ce39450c0c34",
+      "size": 15531
+    },
+    {
+      "path": "frontend/stickers/deco-mar-fall-roll.png",
+      "sha256": "fb74cf0aae9f4b222100b6e8caa70212a27b438b2a12d6570cc5df27faa25e96",
+      "size": 26317
+    },
+    {
+      "path": "frontend/stickers/deco-mar-frame.png",
+      "sha256": "be34541c7328e57187a9839f4b26e7d3400cc8a53fd1eb47d4bf676f163be78b",
+      "size": 111296
+    },
+    {
+      "path": "frontend/stickers/deco-mar-halo.png",
+      "sha256": "91c39051fe01924cab59774441403738d559f0c3a37f9b39f81e1c14428f135b",
+      "size": 8105
+    },
+    {
+      "path": "frontend/stickers/deco-mar-heart.png",
+      "sha256": "40a5ac52397ba5d8926cbcc39b9c1d46a07294ba29b92b8e7b8062dbb44429d5",
+      "size": 208
+    },
+    {
+      "path": "frontend/stickers/deco-mar-lolli.png",
+      "sha256": "4463513ab37c071fbde5c209724733ca50bbf25ce58bd6b638a5d754c014445a",
+      "size": 357
+    },
+    {
+      "path": "frontend/stickers/deco-mar-nap.png",
+      "sha256": "648082694cc7f7171b7e411935815d205304fd7357860514096bb5583bf87fef",
+      "size": 39552
+    },
+    {
+      "path": "frontend/stickers/deco-mar-rider-sheet.png",
+      "sha256": "b6dafddb1262ab08989e04bcf3975e89c96eb3798ea76cca0a04fd3a1923c7d4",
+      "size": 6279
+    },
+    {
+      "path": "frontend/stickers/deco-mar-rider.png",
+      "sha256": "3685673740b05292491a59e471d96e82ea6688a4166cd2e0a2ed595ed1776934",
+      "size": 24491
+    },
+    {
+      "path": "frontend/stickers/deco-mar-skull.png",
+      "sha256": "e0faed7516aece64616925535025a4e7086591540f06320b90f167958134616f",
+      "size": 422
+    },
+    {
+      "path": "frontend/stickers/deco-mar-sparkles.png",
+      "sha256": "ee253bc6aef896c46da2817e6234df922c194258f4f8d4eea2f50e2bf1bfefcd",
+      "size": 303
+    },
+    {
+      "path": "frontend/stickers/deco-mar-wing-l.png",
+      "sha256": "24aa8b3922783801233ad49357aad35f67885db805822ee622cecc1221e595ca",
+      "size": 16668
+    },
+    {
+      "path": "frontend/stickers/deco-mar-wing-r.png",
+      "sha256": "c8633986f064d553d21c95ed7f9bc71e36cb5595048d6824a18d44dae5a724bd",
+      "size": 16683
+    },
+    {
+      "path": "frontend/stickers/deco-mar-wings.png",
+      "sha256": "2dc6db7f78b55fbffaa2e3c3d2b29bf5ca06b8ac1944b10b08431adc96bbea38",
+      "size": 427
+    },
+    {
+      "path": "frontend/stickers/deco-may-butterfly-sheet.png",
+      "sha256": "828b3daff7d94a03a4f334806455cf72b15a25ee0d2634b2d08349cfd3564f69",
+      "size": 333253
+    },
+    {
+      "path": "frontend/stickers/deco-may-corner.png",
+      "sha256": "a06db49d8f70a4197e60aa91ac585117c5eccb0e89f548754a260c648d291ed9",
+      "size": 766
+    },
+    {
+      "path": "frontend/stickers/deco-may-vine.png",
+      "sha256": "d2f4518b879d2d0398abf71c441815802b3474c406f2c0035834405f5bfd26e3",
+      "size": 1071
+    },
+    {
+      "path": "frontend/stickers/deco-moon.png",
+      "sha256": "147fd3b482d886bc3cc38a709f0cea5219f2a5f6eda6da5e15c85704dd6fadb8",
+      "size": 35697
+    },
+    {
+      "path": "frontend/stickers/deco-nov-skeleton-sheet.png",
+      "sha256": "b29444492dc4596d8183ce39a034550906c8db20244da28e47b003cc7ef92a97",
+      "size": 87102
+    },
+    {
+      "path": "frontend/stickers/deco-oct-ghost-sheet.png",
+      "sha256": "9a663fde8d092bf84a4688590ec580140921bfc5f440ae97e0bf2a57ba56697e",
+      "size": 82001
+    },
+    {
+      "path": "frontend/stickers/deco-oct-vamp-sheet.png",
+      "sha256": "6460532ee1e24dcb3a79af011793d182cc74cc6ab992cd8d1c22db565fad1edf",
+      "size": 58145
+    },
+    {
+      "path": "frontend/stickers/deco-papercut-1.png",
+      "sha256": "7597038202d719ae847c7f8cfef8ef35acca90e5acdb2236b9d7eed5865f212e",
+      "size": 31282
+    },
+    {
+      "path": "frontend/stickers/deco-papercut-2.png",
+      "sha256": "e5d383071193814234417bd70bb2f45888182a3b53ecccfa2581f031c8a531b8",
+      "size": 31273
+    },
+    {
+      "path": "frontend/stickers/deco-papercut-3.png",
+      "sha256": "fd4f99dbb22c118b7a7d07536b9f958207ee3826e8d8d0659560a9ebbccaf17d",
+      "size": 28352
+    },
+    {
+      "path": "frontend/stickers/deco-pixel-tree.png",
+      "sha256": "2faa3c36b8e6ddf6197833406b1ae08196360f8c98ba1c15a3c75aaac74b3e2a",
+      "size": 413
+    },
+    {
+      "path": "frontend/stickers/deco-rose.png",
+      "sha256": "76da7bdcbcd6cf05248741a062981fc6cf3f203cc9f7ec31a01bb0d17dad7f83",
+      "size": 170521
+    },
+    {
+      "path": "frontend/stickers/deco-sea-bubbles-sheet.png",
+      "sha256": "0ca1325e1558c8f8ccc967750bce172b98250d997edb46a88f737ef511491002",
+      "size": 136501
+    },
+    {
+      "path": "frontend/stickers/deco-sep-cat-sheet.png",
+      "sha256": "706b672a784fa74985138a3587160300068c0235dd5d0f6000da5ac785345516",
+      "size": 327
+    },
+    {
+      "path": "frontend/stickers/deco-sep-moon-sheet.png",
+      "sha256": "5bfa95ab55953f675792824e0a4a12dbf8d3d78b74f34ac7bf12d25e59fb06c3",
+      "size": 1090
+    },
+    {
+      "path": "frontend/stickers/deco-sep-stars-sheet.png",
+      "sha256": "8a2147d34b7e242795ed1e9b3c3a0e4d6fb4776c22c16dad23fd5732b27dbfea",
+      "size": 32969
+    },
+    {
+      "path": "frontend/stickers/deco-sky.png",
+      "sha256": "000c1920950b490bc1e7e8e45b5b0091454c51d824602e08581141448128ef0a",
+      "size": 49320
+    },
+    {
+      "path": "frontend/stickers/deco-sleigh.png",
+      "sha256": "e40aa2de3d925ff2ef2e648090ab21a26a824f1c6c6850e75a2fe205766e0b1e",
+      "size": 659
     },
     {
       "path": "frontend/stickers/deco-snow-1.png",
@@ -79,6 +499,16 @@
       "path": "frontend/stickers/deco-snow-4.png",
       "sha256": "f87acc3e76c9e75511e75632d26e1e3c854a659e98833e81482eaa57ac8b3527",
       "size": 73849
+    },
+    {
+      "path": "frontend/stickers/deco-snow-globe.png",
+      "sha256": "fa42cd0af5ecd9b19fb7893ec3985b90b1c231b56c9bbef258857535d3b42ea1",
+      "size": 328965
+    },
+    {
+      "path": "frontend/stickers/deco-snow-ground.png",
+      "sha256": "02dfe9ee7d928f608d403a9630fe40f8f67c8d6164701a7c2807e22efd0fe8c4",
+      "size": 101
     },
     {
       "path": "frontend/stickers/deco-snow-soft-1.png",
@@ -106,9 +536,34 @@
       "size": 63547
     },
     {
+      "path": "frontend/stickers/deco-teacups.png",
+      "sha256": "71d5d4b69ee3d7602c029594021cab5d1b610ea5b7bc3464244621d101d143b8",
+      "size": 25959
+    },
+    {
+      "path": "frontend/stickers/deco-teapot.png",
+      "sha256": "951437608fa9fdf5651c34c6382f74b190f1d60ac539242979a6598377aceb9e",
+      "size": 174751
+    },
+    {
       "path": "frontend/stickers/deco-tree.png",
       "sha256": "cf67abf5d9ae5edcfa0adfdae89c168c2fdde96b91482edcd38d12346abd48c9",
       "size": 69690
+    },
+    {
+      "path": "frontend/stickers/deco-village.png",
+      "sha256": "205ac7dd0c52d4de1088273310fd043ca8ce30deb4439247d6299f3f3834c185",
+      "size": 78570
+    },
+    {
+      "path": "frontend/stickers/deco-xmas27-sleigh-sheet.png",
+      "sha256": "935266ccfd3b80d075da5c206cb4e1dfd94bd92e3155ae88c24025912ed64db7",
+      "size": 145858
+    },
+    {
+      "path": "frontend/stickers/deco-xmas27-snow-sheet.png",
+      "sha256": "183c21210c42470833af558e8559937c37927b5211f6c226766be7c6ace606d5",
+      "size": 88538
     },
     {
       "path": "frontend/stickers/sticker-both-10.png",
@@ -742,8 +1197,8 @@
     },
     {
       "path": "src/server.py",
-      "sha256": "20e95bdaeb00c1e72251f7bb56a1426e3796518af63d7b6f10d208da8c179186",
-      "size": 89410
+      "sha256": "01d7d39d266057c5e85e1f521ed212ed9c108e23b20eb9a894c6d342c0a38e3f",
+      "size": 90445
     },
     {
       "path": "src/server_app.py",
@@ -947,13 +1402,13 @@
     },
     {
       "path": "src/tools/note/__init__.py",
-      "sha256": "a38a10d08a19d3d2d704d6f1be1bab83dd8089209edd8f85826b7b0bcc9ad7eb",
-      "size": 876
+      "sha256": "6ae7d722e38b2e6f76c6190506d8b946e76c680e56438f7299961122ede7f135",
+      "size": 905
     },
     {
       "path": "src/tools/note/core.py",
-      "sha256": "df02bc26d31932daa71740e93897eb1f68b19e6c39c5ef4ab372e72fff2195d0",
-      "size": 24701
+      "sha256": "1419607e7fd96efddd9deadd7b803e69832016780ceb2ab8e97c6fcfe519a9ee",
+      "size": 28753
     },
     {
       "path": "src/tools/now/__init__.py",
@@ -1077,8 +1532,8 @@
     },
     {
       "path": "src/web/dashboard.py",
-      "sha256": "02ca78271663e90f63ce4ed43749bccb71903bdfcf0fb8f64312a6e2550b09e8",
-      "size": 8244
+      "sha256": "539b2582bedd44521b041a956ae5379d643d38cd580abb7ed1eb379728e3c06c",
+      "size": 8469
     },
     {
       "path": "src/web/days.py",
@@ -1117,8 +1572,8 @@
     },
     {
       "path": "src/web/notes.py",
-      "sha256": "ef4948ba0d954f70b3238b8866d011098f36950fc155d249904eb88a95419ae7",
-      "size": 8073
+      "sha256": "2cc47625bc02bafb0a936511d9e550c5c88a334bd407e4f5e364005da8862217",
+      "size": 9084
     },
     {
       "path": "src/web/oauth.py",

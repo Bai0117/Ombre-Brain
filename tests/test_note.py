@@ -449,3 +449,97 @@ async def test_mood_tag_on_both_boards(vault):
     assert stored["tag"] == "还好" and stored["history"][-1]["tag"] == "好累"
     month = await note.dispatch(her=True, month=note_core._today().strftime("%Y-%m"))
     assert "1「还好」" in month
+
+
+# ---------------- 我改、删自己的小记 ----------------
+
+@pytest.mark.asyncio
+async def test_i_can_rewrite_my_note_in_place(vault):
+    n = note.add_note("流水账", mood=5, tag="随便")
+    note.add_comment(n["id"], "user", "打回去重写")
+    out = await note.dispatch(note_id=n["id"], content="月光落在她手背上", mood=8, tag="重写")
+    assert out.startswith("改好了") and "月光落在她手背上" in out and "（改过）" in out
+    stored = _stored(vault)
+    assert len(stored) == 1                                              # 没有另写一条
+    assert (stored[0]["content"], stored[0]["mood"], stored[0]["tag"]) == ("月光落在她手背上", 8, "重写")
+    assert stored[0]["history"][0]["content"] == "流水账" and stored[0]["history"][0]["mood"] == 5
+    assert [c["content"] for c in stored[0]["comments"]] == ["打回去重写"]
+    assert "seen" not in stored[0]                                       # seen 只属于她的小记
+    assert (await note.dispatch(note_id=n["id"], content="月光落在她手背上")).startswith("和原来一样")
+    assert len(_stored(vault)[0]["history"]) == 1
+
+
+@pytest.mark.asyncio
+async def test_i_can_patch_one_passage(vault):
+    n = note.add_note("雪很白，雪很轻，风停了", mood=6)
+    await note.dispatch(note_id=n["id"], old_str="风停了", new_str="风还没停")
+    assert _stored(vault)[0]["content"] == "雪很白，雪很轻，风还没停" and _stored(vault)[0]["mood"] == 6
+    await note.dispatch(note_id=n["id"], old_str="，风还没停", new_str="")
+    assert _stored(vault)[0]["content"] == "雪很白，雪很轻"
+    before = _stored(vault)
+    for bad in (
+        {"old_str": "雪很", "new_str": "雨很"},          # 出现两次
+        {"old_str": "没有这句", "new_str": "x"},
+        {"old_str": "雪很白"},                           # 缺 new_str
+        {"new_str": "x"},
+        {"old_str": "雪很白", "new_str": "x", "content": "整篇"},
+        {"old_str": "雪很白，雪很轻", "new_str": ""},     # 改空了
+        {"mood": 11},
+        {"delete": True, "content": "x"},
+    ):
+        with pytest.raises(ToolInputError):
+            await note.dispatch(note_id=n["id"], **bad)
+    assert _stored(vault) == before
+    with pytest.raises(ToolInputError):
+        await note.dispatch(old_str="雪", new_str="雨")
+    with pytest.raises(ToolInputError):
+        await note.dispatch(delete=True)
+
+
+@pytest.mark.asyncio
+async def test_i_can_change_only_sticker_or_day_and_delete_mine_only(vault):
+    n = note.add_note("只换团子", mood=3)
+    hers = note.add_note("她的", mood=4, author="user")
+    yesterday = (note_core._today() - timedelta(days=1)).isoformat()
+    await note.dispatch(note_id=n["id"], mood=9)
+    await note.dispatch(note_id=n["id"], date=yesterday)
+    mine = _stored(vault)[0]
+    assert (mine["content"], mine["mood"], mine["date"]) == ("只换团子", 9, yesterday)
+    for change in ({"content": "替她改"}, {"mood": 1}, {"old_str": "她", "new_str": "我"}, {"delete": True}):
+        with pytest.raises(ToolInputError):
+            await note.dispatch(note_id=hers["id"], **change)
+    note.add_comment(n["id"], "user", "看过啦")
+    assert "她的 1 条评论" in await note.dispatch(note_id=n["id"], delete=True)
+    stored = _stored(vault)
+    assert stored[0]["deleted"] is True and stored[0]["content"] == "只换团子"
+    assert stored[1]["content"] == "她的" and not stored[1].get("deleted") and stored[1]["mood"] == 4
+    with pytest.raises(ToolInputError):
+        await note.dispatch(note_id=n["id"], content="删掉的不能改")
+
+
+@pytest.mark.asyncio
+async def test_small_edit_can_skip_keeping_the_old_version(vault, monkeypatch):
+    import web.notes as notes_web
+
+    monkeypatch.setattr(notes_web.sh, "_require_auth", lambda _r: None)
+    mcp = _FakeMCP()
+    notes_web.register(mcp)
+    n = note.add_note("第一版", mood=5)
+    hers = note.add_note("她的错字", author="user")
+    note.edit_note(hers["id"], "user", content="她的")
+    assert "存进小时钟" in await note.dispatch(note_id=n["id"], content="第二板", mood=8)       # 默认留
+    out = await note.dispatch(note_id=n["id"], old_str="板", new_str="版", keep_old=False)
+    assert "没有留" in out and "第二版" in out
+    assert [h["content"] for h in _stored(vault)[0]["history"]] == ["第一版"]
+    fresh = note.add_note("错子")
+    await note.dispatch(note_id=fresh["id"], content="错字", keep_old=False)
+    assert "history" not in _stored(vault)[2] and _stored(vault)[2]["edited"]
+
+    data = json.loads((await mcp.routes[("GET", "/api/notes")](_Req())).body)["notes"]
+    assert {x["id"]: x.get("versions") for x in data} == {n["id"]: 1, hers["id"]: None, fresh["id"]: 0}
+    history = mcp.routes[("GET", "/api/notes/{note_id}/history")]
+    body = json.loads((await history(_Req(path_params={"note_id": n["id"]}))).body)
+    assert [(h["content"], h["mood"]) for h in body["history"]] == [("第一版", 5)]
+    assert (await history(_Req(path_params={"note_id": hers["id"]}))).status_code == 404
+    note.delete_note(n["id"], "ai")
+    assert (await history(_Req(path_params={"note_id": n["id"]}))).status_code == 404

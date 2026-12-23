@@ -1811,6 +1811,18 @@
     box-shadow:none !important; border-radius:50% !important; cursor:pointer; }
   #notes-day-page button.note-act-edit { color:var(--text) !important; }
   #notes-day-page button.note-act-del { color:#e5534b !important; }
+  /* 他的框：右下角贴着边的小时钟，点开是改之前的几版 */
+  .note-hist-row { margin:4px -12px -14px 0; }
+  #notes-day-page button.note-act-hist { color:var(--text) !important; }
+  #notes-day-page button.note-act-hist[aria-expanded="true"] { color:var(--accent) !important; }
+  .note-hist:not(:empty) { margin-top:18px; }
+  .note-hist-item { padding:12px 0; border-top:1px dashed var(--border-strong, var(--border)); }
+  .note-hist-item:last-child { padding-bottom:0; }
+  .note-hist-head { display:flex; align-items:center; gap:8px; font-size:12px; color:var(--text-dim); margin-bottom:6px; }
+  .note-hist-head b { color:var(--text); }
+  .note-hist-head img { width:26px; height:26px; object-fit:contain; }
+  .note-hist-head .when { margin-left:auto; }
+  .note-hist-text { font-size:13px; line-height:1.8; white-space:pre-wrap; color:var(--text-dim); }
   #notes-day-page button.note-act:active { background:var(--g-low, rgba(127,127,127,.15)) !important; transform:none !important; }
   .note-box.is-target { box-shadow:0 0 0 3px var(--border-strong, var(--border)); }
   .notes-day-page { display:flex; flex-direction:column; }
@@ -3513,7 +3525,7 @@ body[data-space="system"] .tabs .tab[data-tab="stitch"] { display:none !importan
   </div>
 </div>
 
-<!-- 小记·一天：点格子打开的一整页，只放这一天；几条各占一个框 --><!-- 小记·一天：点格子打开的一整页，只放这一天；几条各占一个框 -->
+<!-- 小记·翻页：点格子打开的一整页，从点的那天开始，这个月的一路翻（旧的在上、新的在下）；几条各占一个框 -->
 <div id="notes-day-page" class="notes-day-page" style="display:none" role="dialog" aria-modal="true">
   <div class="notes-day-head">
     <button class="btn-secondary" onclick="closeNoteDay()" title="回到月历" style="padding:4px 12px;font-size:16px;">‹</button>
@@ -9145,6 +9157,7 @@ function closeNoteDay() {
   page.style.display = 'none';
   document.body.style.overflow = '';
   _notes.selected = '';
+  _noteHist = {};
   renderNotesMonth();
   _notesSyncFab();
 }
@@ -9172,11 +9185,59 @@ function _noteBigSticker(mood, whose, tag, noLabel, day) {
   return '<div class="note-sticker-big" style="background:' + s.color + ';" title="团子 ' + m + '">' + face + '</div>' + label;
 }
 
-async function openNoteDay(day) {
-  var ns = _notesBoard().filter(function(n) { return n.date === day; });
+// 翻页里的顺序：旧的在上、新的在下；同一天的几条照写下的先后排
+function _noteFeedNotes() {
+  return _notesBoard().map(function(n, i) { return { n: n, i: i }; }).sort(function(a, b) {
+    return a.n.date === b.n.date ? a.i - b.i : (a.n.date < b.n.date ? -1 : 1);
+  }).map(function(x) { return x.n; });
+}
+
+// 他改之前的几版：点框右下角的小时钟在框里展开，再点收起。旧的在上，和翻页一个方向
+var _noteHist = {};   // 展开着的：小记 id → [{content, mood, date, tag, until}]
+
+function _noteHistHtml(nid) {
+  var list = _noteHist[nid];
+  if (!list) return '';
+  return list.map(function(v, i) {
+    var s = _noteSticker(Number(v.mood || 0), 'ai', v.date);
+    var word = String(v.tag || '').trim() || (s && s.label) || '';
+    var t = String(v.until || '');
+    var when = t.length >= 16 ? Number(t.slice(5, 7)) + '.' + Number(t.slice(8, 10)) + ' ' + t.slice(11, 16) + ' 改掉的' : '';
+    return '<div class="note-hist-item"><div class="note-hist-head">' +
+        (s && s.src ? '<img src="' + escAttr(s.src) + '" alt="">' : '') +
+        '<b>第 ' + (i + 1) + ' 版</b>' + (word ? '<span>' + esc(word) + '</span>' : '') + '<span class="when">' + esc(when) + '</span></div>' +
+      '<div class="note-hist-text">' + esc(v.content) + '</div></div>';
+  }).join('');
+}
+
+async function toggleNoteHistory(nid) {
+  if (_noteHist[nid]) delete _noteHist[nid];
+  else {
+    try {
+      var res = await authFetch(BASE + '/api/notes/' + encodeURIComponent(nid) + '/history');
+      if (!res) return;
+      var d = await res.json().catch(function() { return {}; });
+      if (!res.ok) { alert(d.error || '没翻出来'); return; }
+      _noteHist[nid] = d.history || [];
+    } catch (e) { alert('没翻出来：' + (e && e.message ? e.message : e)); return; }
+  }
+  var box = document.querySelector('#notes-day .note-hist[data-hist="' + CSS.escape(nid) + '"]');
+  if (!box) return;
+  box.innerHTML = _noteHistHtml(nid);
+  box.parentNode.querySelector('.note-act-hist').setAttribute('aria-expanded', _noteHist[nid] ? 'true' : 'false');
+}
+
+function openNoteDay(day) {
+  var ns = _noteFeedNotes();
   if (!ns.length) { closeNoteDay(); return; }
-  if (_notes.selected !== day || !ns.some(function(n) { return n.id === _noteCompose.noteId; })) {
-    _noteCompose = { noteId: ns[ns.length - 1].id, replyTo: '', who: '' };
+  // 那天的刚删光：停在旁边最近的一天，不把她踢回月历
+  if (!ns.some(function(n) { return n.date === day; })) {
+    day = (ns.filter(function(n) { return n.date < day; }).pop() || ns[0]).date;
+  }
+  var jump = !_noteDayIsOpen() || _notes.selected !== day;
+  if (jump || !ns.some(function(n) { return n.id === _noteCompose.noteId; })) {
+    var sameDay = ns.filter(function(n) { return n.date === day; });
+    _noteCompose = { noteId: sameDay[sameDay.length - 1].id, replyTo: '', who: '' };
   }
   _notes.selected = day;
   renderNotesMonth();
@@ -9184,17 +9245,17 @@ async function openNoteDay(day) {
   var box = document.getElementById('notes-day');
   var wasOpen = _noteDayIsOpen();
   var scrollY = page.scrollTop;
-  var parts = day.split('-');
-  var wd = ['Sun.', 'Mon.', 'Tue.', 'Wed.', 'Thu.', 'Fri.', 'Sat.'][new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2])).getDay()];
-  document.getElementById('notes-day-title').textContent = parts[0] + '.' + parts[1] + '.' + parts[2];
+  document.getElementById('notes-day-title').textContent = day.replace(/-/g, '.');
   box.innerHTML = ns.map(function(n) {
+    var parts = n.date.split('-');
+    var wd = ['Sun.', 'Mon.', 'Tue.', 'Wed.', 'Thu.', 'Fri.', 'Sat.'][new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2])).getDay()];
     var byId = {};
     (n.comments || []).forEach(function(c) { byId[c.id] = c; });
     var comments = (n.comments || []).filter(function(c) { return !c.deleted; }).map(function(c) {
       var target = c.reply_to ? byId[c.reply_to] : null;
       var head = _noteWho(c.author) + (target ? ' 回 ' + _noteWho(target.author) + (target.deleted ? '（已删）' : '') : '');
       var isNew = c.author === 'ai' && !c.seen;
-      return '<div class="note-comment' + (c.author === 'ai' ? ' from-ai' : '') + '">' +
+      return '<div class="note-comment' + (c.author === 'ai' ? ' from-ai' : '') + '" data-comment="' + escAttr(c.id) + '"' + (isNew ? ' data-new="' + escAttr(n.id) + '"' : '') + '>' +
         '<span style="font-weight:600;">' + esc(head) + '</span>' +
         '<span style="color:var(--text-dim);font-size:11px;margin-left:6px;">' + esc(_noteTime(c.created)) + '</span>' +
         (isNew ? '<span class="note-new">新</span>' : '') +
@@ -9203,7 +9264,7 @@ async function openNoteDay(day) {
         (c.author === 'user' ? '<a href="javascript:void(0)" style="font-size:11px;color:var(--text-dim);margin-left:12px;" data-note="' + escAttr(n.id) + '" data-comment="' + escAttr(c.id) + '" onclick="deleteNoteComment(this)">删除</a>' : '') +
       '</div>';
     }).join('');
-    return '<div class="note-box' + (n.id === _noteCompose.noteId && ns.length > 1 ? ' is-target' : '') + '" data-note="' + escAttr(n.id) + '" onclick="noteSetTarget(this.dataset.note)">' +
+    return '<div class="note-box' + (n.id === _noteCompose.noteId && ns.length > 1 ? ' is-target' : '') + '" data-note="' + escAttr(n.id) + '" data-day="' + escAttr(n.date) + '" onclick="noteSetTarget(this.dataset.note)">' +
         '<div class="note-box-top">' +
           '<div class="note-box-date"><div class="wd">' + wd + '</div><div class="md">' + esc(parts[1] + '.' + parts[2]) + '</div></div>' +
           '<div class="note-box-tools">' + esc(_noteTime(n.created)) + (n.edited ? ' · 改过' : '') + '</div>' +
@@ -9219,49 +9280,123 @@ async function openNoteDay(day) {
                 '<svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true"><path d="M4 7h16M9.5 7V4.8h5V7M6 7l1 12.2a1.8 1.8 0 0 0 1.8 1.6h6.4a1.8 1.8 0 0 0 1.8-1.6L18 7M10 11v6M14 11v6" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>' +
               '</button>' +
             '</div>'
-          : '') +
+          : (n.versions ? '<div class="note-box-actions note-hist-row">' +
+              '<button class="note-act note-act-hist" data-note="' + escAttr(n.id) + '" onclick="event.stopPropagation();toggleNoteHistory(this.dataset.note)" title="之前的版本" aria-label="之前的版本" aria-expanded="' + (_noteHist[n.id] ? 'true' : 'false') + '">' +
+                '<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M5.2 8.2A8.2 8.2 0 1 1 3.9 13M4.6 4.4l.4 4 4-.4M12 8.4v4l2.7 1.7" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>' +
+              '</button>' +
+            '</div>' +
+            '<div class="note-hist" data-hist="' + escAttr(n.id) + '">' + _noteHistHtml(n.id) + '</div>' : '')) +
       '</div>' +
       '<div class="note-thread">' + comments + '</div>';
   }).join('');
   _noteComposeHint();
   if (!wasOpen) {
     page.style.display = '';
-    page.scrollTop = 0;
     document.body.style.overflow = 'hidden';
     _notesSyncFab();
-  } else {
-    page.scrollTop = scrollY;   // 发完评论重画时别跳回顶上
   }
-  // 点开就算看过了：把主人的回复标成已读
-  var withNew = ns.filter(function(n) { return (n.comments || []).some(function(c) { return c.author === 'ai' && !c.seen; }); })
-    .map(function(n) { return n.id; });
-  if (withNew.length) {
-    try {
-      var res = await fetch(BASE + '/api/notes/seen', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({ note_ids: withNew }) });
-      if (res.ok) {
-        _notes.notes.forEach(function(n) { if (withNew.indexOf(n.id) >= 0) (n.comments || []).forEach(function(c) { if (c.author === 'ai') c.seen = true; }); });
-        renderNotesMonth();
-      }
-    } catch (e) { /* 标已读失败不打扰她，下次点开再标 */ }
+  if (jump) _noteScrollToDay(day);
+  else page.scrollTop = scrollY;   // 发完评论重画时别跳走
+  _noteFeedTop = page.scrollTop;
+  _noteMarkSeenInView();
+}
+
+var _noteFeedTop = -1;      // 页面自己滚到的位置；她真的翻动了才让框跟着走
+var _noteFeedTick = false;
+
+function _noteFeedBoxes() { return Array.prototype.slice.call(document.querySelectorAll('#notes-day .note-box')); }
+
+function _noteScrollToDay(day) {
+  var page = document.getElementById('notes-day-page');
+  var first = _noteFeedBoxes().filter(function(b) { return b.dataset.day === day; })[0];
+  if (!first) return;
+  var head = page.querySelector('.notes-day-head').getBoundingClientRect().bottom;
+  page.scrollTop += first.getBoundingClientRect().top - head - 8;
+}
+
+// 正在写评论（点进了输入框、打了字、或者在回某一条）：评的是哪条就钉住，翻到哪都不换
+function _noteComposeLocked() {
+  var input = document.getElementById('notes-compose-input');
+  return !!_noteCompose.replyTo || !!input.value.trim() || document.activeElement === input;
+}
+
+// 翻到哪条：看视线那条线落在谁身上。平时在上面三分之一；翻到头尾时线跟着挪，第一条和最后一条才轮得到
+function _noteBoxInView() {
+  var page = document.getElementById('notes-day-page');
+  var head = page.querySelector('.notes-day-head').getBoundingClientRect().bottom;
+  var foot = page.querySelector('.notes-compose').getBoundingClientRect().top;
+  var span = Math.max(1, foot - head);
+  var left = page.scrollHeight - page.clientHeight - page.scrollTop;
+  var at = 0.33;
+  if (left < span * 0.67) at = 1 - left / span;
+  else if (page.scrollTop < span * 0.33) at = page.scrollTop / span;
+  var line = head + span * at;
+  var hit = null;
+  _noteFeedBoxes().forEach(function(b, i) { if (i === 0 || b.getBoundingClientRect().top <= line) hit = b; });
+  return hit;
+}
+
+function _noteFeedScrolled() {
+  _noteFeedTick = false;
+  var page = document.getElementById('notes-day-page');
+  if (!_noteDayIsOpen() || Math.abs(page.scrollTop - _noteFeedTop) < 2) return;
+  _noteFeedTop = page.scrollTop;
+  var box = _noteBoxInView();
+  if (box) {
+    _notes.selected = box.dataset.day;
+    document.getElementById('notes-day-title').textContent = box.dataset.day.replace(/-/g, '.');
+    if (!_noteComposeLocked()) _noteCompose = { noteId: box.dataset.note, replyTo: '', who: '' };
+    _noteComposeHint();
   }
+  _noteMarkSeenInView();
+}
+
+document.getElementById('notes-day-page').addEventListener('scroll', function() {
+  if (_noteFeedTick) return;
+  _noteFeedTick = true;
+  requestAnimationFrame(_noteFeedScrolled);
+}, { passive: true });
+
+// 主人的新回复：真的翻到、露在屏幕里了才算看过，没翻到的那几天小红点还留着
+async function _noteMarkSeenInView() {
+  var page = document.getElementById('notes-day-page');
+  var head = page.querySelector('.notes-day-head').getBoundingClientRect().bottom;
+  var foot = page.querySelector('.notes-compose').getBoundingClientRect().top;
+  var ids = [];
+  document.querySelectorAll('#notes-day .note-comment[data-new]').forEach(function(el) {
+    var r = el.getBoundingClientRect();
+    if (r.top < foot && r.bottom > head && ids.indexOf(el.dataset.new) < 0) ids.push(el.dataset.new);
+  });
+  if (!ids.length) return;
+  var marks = Array.prototype.filter.call(document.querySelectorAll('#notes-day .note-comment[data-new]'), function(el) { return ids.indexOf(el.dataset.new) >= 0; });
+  marks.forEach(function(el) { el.removeAttribute('data-new'); });   // 先摘掉，翻的时候不会重复发
+  try {
+    var res = await fetch(BASE + '/api/notes/seen', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({ note_ids: ids }) });
+    if (res.ok) {
+      _notes.notes.forEach(function(n) { if (ids.indexOf(n.id) >= 0) (n.comments || []).forEach(function(c) { if (c.author === 'ai') c.seen = true; }); });
+      renderNotesMonth();
+    }
+  } catch (e) { /* 标已读失败不打扰她，下次点开再标 */ }
 }
 
 // 底部只有一个评论框：评哪条小记、回哪条评论，记在这里
 var _noteCompose = { noteId: '', replyTo: '', who: '' };
 
-function _noteDayNotes() { return _notesBoard().filter(function(n) { return n.date === _notes.selected; }); }
-
 function _noteComposeHint() {
   var hint = document.getElementById('notes-compose-hint');
-  var ns = _noteDayNotes();
+  var boxes = _noteFeedBoxes();
   var text = '';
   if (_noteCompose.replyTo) text = '回复 ' + esc(_noteCompose.who);
-  // 评论的是哪一条，看外面那圈框就知道，不再写一行字
+  // 评论的是哪一条，看外面那圈框就知道，不再写一行字；只有写到一半翻去了别的日子，才提醒一句是写给哪天的
+  else if (_noteComposeLocked()) {
+    var mine = boxes.filter(function(b) { return b.dataset.note === _noteCompose.noteId; })[0];
+    if (mine && mine.dataset.day !== _notes.selected) text = '写给 ' + Number(mine.dataset.day.slice(5, 7)) + '.' + Number(mine.dataset.day.slice(8)) + ' 那条';
+  }
   if (_noteCompose.replyTo) text += '<a href="javascript:void(0)" onclick="noteCancelReply()">取消</a>';
   hint.innerHTML = text;
   hint.style.display = text ? '' : 'none';
-  document.querySelectorAll('#notes-day .note-box').forEach(function(b) {
-    b.classList.toggle('is-target', ns.length > 1 && b.dataset.note === _noteCompose.noteId);
+  boxes.forEach(function(b) {
+    b.classList.toggle('is-target', boxes.length > 1 && b.dataset.note === _noteCompose.noteId);
   });
 }
 
@@ -9451,9 +9586,8 @@ async function saveNoteWrite() {
     closeNoteWrite();
     var parts = day.split('-');
     _notes.year = Number(parts[0]); _notes.month = Number(parts[1]);
-    var wasOpen = _noteDayIsOpen();
     await loadNotesView();
-    if (!wasOpen) openNoteDay(day);
+    if (_notes.selected !== day || !_noteDayIsOpen()) openNoteDay(day);
   } catch (e) {
     alert('没贴上：' + (e && e.message ? e.message : e));
   }
@@ -9486,8 +9620,18 @@ async function postNoteComment() {
     input.value = ''; noteComposeGrow(input);
     _noteCompose.replyTo = ''; _noteCompose.who = '';
     await loadNotesView();
-    var page = document.getElementById('notes-day-page');
-    page.scrollTop = page.scrollHeight;   // 发完滚到最底，看见刚发的那句
+    // 发完让刚发的那句露出来（下面还有别的日子，不能直接滚到最底）
+    var sent = d.comment && document.querySelector('#notes-day .note-comment[data-comment="' + CSS.escape(d.comment.id) + '"]');
+    if (sent) {
+      var page = document.getElementById('notes-day-page');
+      var over = sent.getBoundingClientRect().bottom + 12 - page.querySelector('.notes-compose').getBoundingClientRect().top;
+      var under = sent.getBoundingClientRect().top - 12 - page.querySelector('.notes-day-head').getBoundingClientRect().bottom;
+      if (over > 0) page.scrollTop += over; else if (under < 0) page.scrollTop += under;
+      _noteFeedTop = page.scrollTop;
+      var on = _notes.notes.filter(function(n) { return n.id === nid; })[0];
+      if (on) { _notes.selected = on.date; document.getElementById('notes-day-title').textContent = on.date.replace(/-/g, '.'); }
+      _noteComposeHint();
+    }
   } catch (e) {
     alert('没发出去：' + (e && e.message ? e.message : e));
   }
