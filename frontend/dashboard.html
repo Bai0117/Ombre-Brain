@@ -1817,6 +1817,7 @@
   .note-hist-row { margin:4px -12px -14px 0; }
   #notes-day-page button.note-act-hist { color:var(--text) !important; }
   .notes-hist-page { z-index:9002; }
+  #notes-day-page, #notes-hist-page { box-shadow:-14px 0 36px rgba(0,0,0,.28); }   /* 只有滑动时左边沿才露出来 */
   #notes-hist .note-box { cursor:default; }
   #notes-hist .note-box + .note-box { margin-top:64px; }
   #notes-day-page button.note-act:active { background:var(--g-low, rgba(127,127,127,.15)) !important; transform:none !important; }
@@ -9154,27 +9155,25 @@ function _noteWho(a) { return a === 'user' ? '我' : '主人'; }
 
 function _noteTime(iso) { var t = String(iso || ''); return t.length >= 16 ? t.slice(11, 16) : ''; }
 
-// 小记的整页开合：从点的那个东西（团子 / 小时钟）轻轻长出来，退回去时缩回它那里。
+// 小记的整页开合：像翻页，打开从右边推进来，退回往右边滑走。
 // 正在收的那一小会儿就算已经关了（data-closing），中途再点开也接得上；系统开了「减弱动态效果」就直接切
 function _notePageShown(page) { return page.style.display !== 'none' && !page.dataset.closing; }
 
-function _notePageMotion(page, from, frames, opts) {
+function _notePageMotion(page, frames, opts) {
   if (page._motion) { page._motion.cancel(); page._motion = null; }
   if (!page.animate || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return null;
-  var r = from && from.getBoundingClientRect();
-  page.style.transformOrigin = r && r.width ? (r.left + r.width / 2) + 'px ' + (r.top + r.height / 2) + 'px' : '50% 50%';
   return (page._motion = page.animate(frames, opts));
 }
 
-function _notePageIn(page, from) {
+function _notePageIn(page) {
   delete page.dataset.closing;
   page.style.display = '';
-  var m = _notePageMotion(page, from, [{ opacity: 0, transform: 'scale(.82)' }, { opacity: 1, offset: .55 }, { opacity: 1, transform: 'none' }],
-    { duration: 440, easing: 'cubic-bezier(.3,.7,.2,1)' });
+  var m = _notePageMotion(page, [{ transform: 'translateX(100%)' }, { transform: 'none' }],
+    { duration: 420, easing: 'cubic-bezier(.32,.72,0,1)' });
   if (m) m.onfinish = function() { page._motion = null; };
 }
 
-function _notePageOut(page, from, done) {
+function _notePageOut(page, done) {
   page.dataset.closing = '1';
   var end = function() {
     page.style.display = 'none';
@@ -9182,12 +9181,10 @@ function _notePageOut(page, from, done) {
     if (page._motion) { page._motion.cancel(); page._motion = null; }
     if (done) done();
   };
-  var m = _notePageMotion(page, from, [{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'scale(.86)' }],
-    { duration: 280, easing: 'cubic-bezier(.4,0,.6,.6)', fill: 'forwards' });
+  var m = _notePageMotion(page, [{ transform: 'none' }, { transform: 'translateX(100%)' }],
+    { duration: 340, easing: 'cubic-bezier(.32,.72,0,1)', fill: 'forwards' });
   if (m) m.onfinish = end; else end();
 }
-
-function _noteCellOf(day) { return document.querySelector('#notes-view .note-cell[data-day="' + day + '"]'); }
 
 function _noteDayIsOpen() { return _notePageShown(document.getElementById('notes-day-page')); }
 
@@ -9195,7 +9192,7 @@ function closeNoteDay() {
   var page = document.getElementById('notes-day-page');
   if (!page || !_noteDayIsOpen()) return;
   closeNoteHistory();
-  _notePageOut(page, _noteCellOf(_notes.selected));
+  _notePageOut(page);
   document.body.style.overflow = '';
   _notes.selected = '';
   renderNotesMonth();
@@ -9258,8 +9255,7 @@ async function openNoteHistory(nid) {
     if (!_noteDayIsOpen()) return;   // 等的时候她已经退回月历了
     document.getElementById('notes-hist').innerHTML = _noteHistHtml(d.history || []);
     var page = document.getElementById('notes-hist-page');
-    _notePageIn(page, _noteClockOf(nid));
-    page.dataset.note = nid;
+    _notePageIn(page);
     page.scrollTop = 0;
   } catch (e) { alert('没翻出来：' + (e && e.message ? e.message : e)); }
 }
@@ -9268,10 +9264,8 @@ async function openNoteHistory(nid) {
 function closeNoteHistory() {
   var page = document.getElementById('notes-hist-page');
   if (!_notePageShown(page)) return;
-  _notePageOut(page, _noteClockOf(page.dataset.note), function() { document.getElementById('notes-hist').innerHTML = ''; });
+  _notePageOut(page, function() { document.getElementById('notes-hist').innerHTML = ''; });
 }
-
-function _noteClockOf(nid) { return document.querySelector('#notes-day .note-act-hist[data-note="' + CSS.escape(nid || '') + '"]'); }
 
 function openNoteDay(day) {
   var ns = _noteFeedNotes();
@@ -9346,7 +9340,7 @@ function openNoteDay(day) {
   else page.scrollTop = scrollY;   // 发完评论重画时别跳走
   _noteFeedTop = page.scrollTop;
   _noteMarkSeenInView();
-  if (!wasOpen) _notePageIn(page, _noteCellOf(day));   // 位置都量好了再动
+  if (!wasOpen) _notePageIn(page);   // 位置都量好了再动
 }
 
 var _noteFeedTop = -1;      // 页面自己滚到的位置；她真的翻动了才让框跟着走
